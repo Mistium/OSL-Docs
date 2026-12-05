@@ -46,6 +46,8 @@ start
 next
 ```
 
+A write is also durable by default: it returns only once the new contents, and the directory entry that names them, are on disk, so a power cut right after can't undo it. Pass `{durable: false}` to skip the wait for files you can rebuild, such as caches. The write stays atomic either way. `appendFile` flushes nothing; call `syncFile` when appended lines have to survive a power cut. For a file `appendFile` created, `syncFile` also flushes its directory. `mkdir` flushes the directory holding each one it creates, so a file written durably inside a new directory survives with it.
+
 ## Files that are not there
 
 A missing file is not a crash, it is an error value with a `kind`. Check for it and decide what to do.
