@@ -344,7 +344,7 @@ ParseError
 
 ## Copy, rename, remove
 
-`copy` copies a file, or a whole directory. It refuses to overwrite an existing destination file unless you pass `{overwrite: true}`. `rename` moves or renames, and replaces an existing file at the destination. Renames of directories from different threads run one at a time, so `syncFile` afterwards knows where each one ended up. A symlink written with a trailing separator, as `link/`, fails with `IOError` on every system rather than renaming the link on some and its target on others; write `link` to rename the link itself. `remove` deletes a file or a directory and everything in it.
+`copy` copies a file, or a whole directory. It refuses to overwrite an existing destination file unless you pass `{overwrite: true}`. `rename` moves or renames, and replaces an existing file at the destination. Renames of directories from different threads run one at a time, so `syncFile` afterwards knows where each one ended up. A symlink or Windows junction written with a trailing separator, as `link/`, fails with `IOError` on every system rather than renaming the link on some and its target on others; write `link` to rename the link itself. `remove` deletes a file or a directory and everything in it.
 
 ```osl
 import "std:fs"
