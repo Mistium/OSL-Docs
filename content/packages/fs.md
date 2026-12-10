@@ -46,6 +46,14 @@ start
 next
 ```
 
+A write is also durable by default: it returns only once the new contents, and the directory entry that names them, are on disk, so a power cut right after can't undo it. If only the directory flush fails, the write returns an error saying the file holds the new contents; `mkdir` and `crypto.secureErase` likewise say the directory was created or the file removed.
+
+In a directory the program can't open to read, or on a filesystem that can't flush a directory, such as CIFS, vboxsf, some FUSE mounts or SMB on macOS, the name can't be flushed and the write, `mkdir` or `crypto.secureErase` goes on without it. On Windows the directory flush is best effort: it's skipped where a directory can't be opened for writing, and NTFS doesn't promise the entry is on disk even when it runs.
+
+Pass `{durable: false}` for files you can rebuild, such as caches, to skip the flush that survives a power cut. It doesn't make the write free: on macOS, and on Linux with ext4, XFS or btrfs, it still waits for the data to be written out, and on other systems and filesystems it flushes in full. The write stays atomic either way. Writing through a symlink to a file replaces that file; a symlink to nothing is replaced by the new file.
+
+`appendFile` flushes nothing; call `syncFile` when appended lines have to survive a power cut. For a file created by `appendFile` or `open`, or written with `{durable: false}`, `syncFile` also flushes its directory, once. `mkdir` flushes the directory holding each one it creates, so a file written durably inside a new directory survives with it; if that flush fails, calling `mkdir` again finds the directory there and flushes nothing, so `syncFile` the parent to try again. `remove` and `rename` flush nothing; `syncFile` on the directory afterwards makes them durable, and a `rename` from one directory to another needs both flushed. Unlike the writes, `mkdir` and `crypto.secureErase`, `syncFile` on a directory that can't be flushed fails, and so does `syncPending` after `syncLater` on one, with `PermissionError` or `IOError`, so a program that must know its removals and renames are on disk can check.
+
 ## Files that are not there
 
 A missing file is not a crash, it is an error value with a `kind`. Check for it and decide what to do.
@@ -362,7 +370,7 @@ ParseError
 
 ## Copy, rename, remove
 
-`copy` copies a file, or a whole directory. It refuses to overwrite an existing destination file unless you pass `{overwrite: true}`. `rename` moves or renames, and replaces an existing file at the destination. `remove` deletes a file or a directory and everything in it.
+`copy` copies a file, or a whole directory. It refuses to overwrite an existing destination file unless you pass `{overwrite: true}`. `rename` moves or renames, and replaces an existing file at the destination. Renames of directories from different threads run one at a time, so `syncFile` afterwards knows where each one ended up. A symlink or Windows junction written with a trailing separator, as `link/`, fails with `IOError` on every system rather than renaming the link on some and its target on others; write `link` to rename the link itself. `remove` deletes a file or a directory and everything in it.
 
 ```osl
 import "std:fs"
