@@ -17,7 +17,7 @@ Needs [bun](https://bun.sh), Go and git.
 
 ```bash
 bun install
-bun osl:assets      # build the compiler osl.json pins, osl.wasm and the package API
+bun osl:assets      # build the compiler osl.json pins, osl.wasm.gz and the package API
 bun examples        # compile and run new or changed examples, record their output
 bun dev             # serves on port 5180
 ```
@@ -85,7 +85,7 @@ bun examples --force
 Run on an edited example or in the playground needs nothing but the browser.
 `bun osl:assets` builds what it uses into `public/osl/`:
 
-- `osl.wasm`: the compiler's front end. `oslBuild` gives the Go files a
+- `osl.wasm.gz`: the compiler's front end, gzipped because the raw wasm is over Cloudflare Pages' 25 MiB file limit. `oslBuild` gives the Go files a
   js/wasm build of the program compiles: the generated `main.go` and the
   runtime sources it asks for, picked by build constraints.
 - `go/compile.wasm.gz` and `go/link.wasm.gz`: Go's compile and link commands

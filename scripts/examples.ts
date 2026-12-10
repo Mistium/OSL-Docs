@@ -76,7 +76,7 @@ const g = globalThis as any;
 const savedFs = g.fs;
 await import(join(root, "public/osl/wasm_exec.js"));
 const go = new g.Go();
-const wasm = await WebAssembly.instantiate(readFileSync(join(root, "public/osl/osl.wasm")), go.importObject);
+const wasm = await WebAssembly.instantiate(Bun.gunzipSync(readFileSync(join(root, "public/osl/osl.wasm.gz"))), go.importObject);
 void go.run(wasm.instance);
 while (!g.oslReady) await new Promise((r) => setTimeout(r, 10));
 g.fs = savedFs;
@@ -87,7 +87,15 @@ const scratch = join(tmpdir(), `osl-docs-examples-${process.pid}`);
 mkdirSync(scratch, { recursive: true });
 
 async function exec(cmd: string[], cwd: string, timeoutMs: number, stdin = ""): Promise<{ out: string; code: number; timedOut: boolean }> {
-  const proc = Bun.spawn(["sh", "-c", 'exec "$@" 2>&1', "sh", ...cmd], { cwd, stdin: new TextEncoder().encode(stdin), stdout: "pipe", env: { ...process.env, NO_COLOR: "1", OSL_NO_PROGRESS: "1", TERM: "dumb" } });
+  const proc = Bun.spawn(["sh", "-c", 'exec "$@" 2>&1', "sh", ...cmd], {
+    cwd,
+    stdin: new TextEncoder().encode(stdin),
+    stdout: "pipe",
+    // Examples run headless: SDL draws into memory and audio goes nowhere,
+    // as the compiler's own test harness does, so a machine without a
+    // display or sound card records the same output.
+    env: { ...process.env, NO_COLOR: "1", OSL_NO_PROGRESS: "1", TERM: "dumb", SDL_VIDEODRIVER: "offscreen", SDL_AUDIODRIVER: "dummy" },
+  });
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;

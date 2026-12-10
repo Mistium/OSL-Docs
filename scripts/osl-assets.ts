@@ -2,7 +2,7 @@
    pins:
 
      .osl/bin/osl            the compiler, for scripts/examples.ts
-     public/osl/osl.wasm     the compiler's front end for the browser
+     public/osl/osl.wasm.gz  the compiler's front end for the browser
      public/osl/wasm_exec.js Go's loader for it
      generated/api.json      every std: package's API, for the reference
      public/osl/go/          Go's compiler and linker built to WebAssembly,
@@ -72,7 +72,12 @@ console.log("building osl");
 await $`go build -trimpath -o ${join(bin, "osl")} .`.cwd(src);
 console.log("building osl.wasm");
 mkdirSync(join(root, "public/osl"), { recursive: true });
-await $`go build -trimpath -ldflags=${flags} -o ${join(root, "public/osl/osl.wasm")} ./cmd/osl-docs-wasm`.cwd(src).env({ ...process.env, GOOS: "js", GOARCH: "wasm" });
+const wasm = join(root, "public/osl/osl.wasm");
+await $`go build -trimpath -ldflags=${flags} -o ${wasm} ./cmd/osl-docs-wasm`.cwd(src).env({ ...process.env, GOOS: "js", GOARCH: "wasm" });
+// The compiler is over Cloudflare Pages' 25 MiB file limit raw, so it is
+// stored gzipped and the worker inflates it before WebAssembly.instantiate.
+writeFileSync(`${wasm}.gz`, Bun.gzipSync(new Uint8Array(readFileSync(wasm)), { level: 9 }));
+rmSync(wasm);
 const goroot = (await $`go env GOROOT`.text()).trim();
 cpSync(join(goroot, "lib/wasm/wasm_exec.js"), join(root, "public/osl/wasm_exec.js"));
 console.log("dumping the package API");

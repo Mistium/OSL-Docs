@@ -483,9 +483,8 @@ for i in 1 to 3 (
 `DeprecationWarning` (`OSL-DEPRECATED`, `OSL-DEPRECATED-IMPORT`) is reported for a function, method, option, constant or import that still works but has a replacement. The message names the replacement. `osl/name` imports are the old spelling of `std:name`.
 
 ```osl norun
-import "std:fs"
-
-log fs.getBase("docs/page.md")
+auto items = [1, 2, 3].toSet().toArr()
+log items.len
 ```
 
 Each package page marks its deprecated members, and the [API reference](../packages/index.md) says what replaces them.

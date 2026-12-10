@@ -272,6 +272,32 @@ src true
 IOError
 ```
 
+## Temporary paths
+
+`fs.tmpDir()` creates a uniquely named directory in the system temp directory, and `fs.tmpFile()` creates an empty file there. Both return `result<string, error>`, and the caller owns the path and removes it with `fs.remove`. Options: `dir` creates it under another directory, and `prefix` sets the start of the name (default `"osl-"`).
+
+```osl
+import "std:fs"
+
+string dir = fs.tmpDir().unwrap()
+string file = fs.tmpFile({dir: dir, prefix: "note-"}).unwrap()
+log fs.isDir(dir)
+log fs.isFile(file)
+log fs.base(dir).startsWith("osl-")
+log fs.base(file).startsWith("note-")
+fs.writeFile(file, "scratch").unwrap()
+log fs.readFile(file).unwrap()
+fs.remove(dir).unwrap()
+```
+
+```output
+true
+true
+true
+true
+scratch
+```
+
 ## Walking a tree
 
 `fs.walkTree(path)` visits everything below a directory, depth first and in name order, and the directory itself is not included. Each item is the same record that `entries` gives, so you can filter on `ext` or `isDir` as you go.
@@ -387,7 +413,7 @@ auto f = fs.open("handle.txt").unwrap()
 log f.readLine().unwrap()
 log f.eof()
 log f.read(3).unwrap()
-log f.seek(0).unwrap()
+log f.seek(1).unwrap()
 log f.head(2).unwrap()
 log f.tail(1).unwrap()
 f.close().unwrap()
@@ -397,12 +423,12 @@ f.close().unwrap()
 first
 false
 sec
-0
+1
 ["first","second"]
 ["third"]
 ```
 
-`readLine` returns the next line, and reports an error at the end of the file, so loop with `for line in f.lines()` or check `eof()`. `seek(offset, from)` moves the cursor and takes `"start"`, `"current"` or `"end"`. Offsets are distances in bytes, so `0` is the start of the file.
+`readLine` returns the next line, and reports an error at the end of the file, so loop with `for line in f.lines()` or check `eof()`. `seek(offset, from)` moves the cursor and takes `"start"`, `"current"` or `"end"`. Positions count from 1, so `1` is the start of the file; an offset from `"current"` or `"end"` can be negative or zero.
 
 `fs.openText(text)` gives you a handle over a string, so code that reads from a file handle can be tested without a file:
 

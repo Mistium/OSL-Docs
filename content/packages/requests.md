@@ -185,7 +185,7 @@ the server said no
 
 ## Failures that are failures
 
-When no response arrives, you get an error whose `kind` says why: `NetworkError` (refused or reset), `NotFoundError` (unknown host), `TimeoutError`, `ParseError` (malformed URL), `UnsupportedError` (a scheme other than http and https) or `IOError` (a body over `maxBytes`). The `timeoutMs` option sets the limit and defaults to 30 seconds:
+When no response arrives, you get an error whose `kind` says why: `NetworkError` (refused or reset), `NotFoundError` (unknown host), `TimeoutError`, `ParseError` (malformed URL), `UnsupportedError` (a scheme other than http and https) or `IOError` (a body over `maxBytes`). The `timeout` option sets the limit and defaults to 30 seconds:
 
 ```osl
 import "std:serve"
@@ -199,7 +199,7 @@ app.get("/slow", def(*serve.Context c) (
 ))
 app.start("127.0.0.1:8795").unwrap()
 
-auto slow = requests.get("http://127.0.0.1:8795/slow", {timeoutMs: 100})
+auto slow = requests.get("http://127.0.0.1:8795/slow", {timeout: 100})
 log slow.isErr() slow.unwrapErr().kind
 
 auto closed = requests.get("http://127.0.0.1:1/")
@@ -208,7 +208,7 @@ log closed.unwrapErr().kind
 auto odd = requests.get("gopher://example.com/")
 log odd.unwrapErr().kind
 
-switch requests.get("http://127.0.0.1:8795/slow", {timeoutMs: 2000}) (
+switch requests.get("http://127.0.0.1:8795/slow", {timeout: 2000}) (
   case ok(r)
     log "got" r.body
   case err(e)
@@ -333,7 +333,7 @@ line: working
 line: done
 ```
 
-A stream with an error status is still a stream: check `stream.ok()` before reading. The `timeoutMs` of a stream defaults to no limit and covers reading the body, so set one if the server might go quiet.
+A stream with an error status is still a stream: check `stream.ok()` before reading. The `timeout` of a stream defaults to no limit and covers reading the body, so set one if the server might go quiet.
 
 ## Server-sent events
 

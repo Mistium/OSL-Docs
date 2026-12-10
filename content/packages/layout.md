@@ -38,13 +38,13 @@ for box in layout.boxes(Panel(), {width: 400, height: 200}) (
 
 ```output
 column 1 1 400 200
-row 21 21 360 23
-text 21 21 31.45 23
-spacer 52.45 21 293.02 23
-text 345.47 21 35.53 23
-row 21 54 360 41
-input 21 54 290.88 41
-button 321.88 54 59.13 39
+row 21 21 360 22.4
+text 21 21 31.45 22.4
+spacer 52.45 21 293.02 0
+text 345.47 21 35.53 22.4
+row 21 53.4 360 40.4
+input 21 53.4 290.88 40.4
+button 321.88 53.4 59.13 38.4
 ```
 
 The outer column fills the 400 by 200 screen. Inside its 20 pixel padding the rows are 360 wide. In the first row the spacer takes all the room the two texts leave. In the second, the input fills what the button leaves.
@@ -128,8 +128,8 @@ log narrow.height > wide.height
 ```
 
 ```output
-{"height":23,"width":183.42}
-{"height":46,"width":97.2}
+{"height":22.4,"width":183.42}
+{"height":44.8,"width":100}
 true
 ```
 
@@ -194,8 +194,8 @@ for box in layout.boxes(list) (
 ```output
 column 1 
 text 11 Ada
-text 40 Grace
-text 69 Edsger
+text 39.4 Grace
+text 67.8 Edsger
 ```
 
 ## Searching and editing a tree

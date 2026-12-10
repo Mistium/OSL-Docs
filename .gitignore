@@ -3,6 +3,7 @@ dist
 dist-ssr
 .osl
 public/osl/osl.wasm
+public/osl/osl.wasm.gz
 public/osl/wasm_exec.js
 .DS_Store
 *.tsbuildinfo

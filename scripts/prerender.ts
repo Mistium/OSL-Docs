@@ -10,14 +10,15 @@ const template = readFileSync(join(dist, "index.html"), "utf8");
 
 // The in-browser compiler is built by `bun osl:assets`, not committed. A site
 // without it would deploy fine and then fail in every editor.
-const wasm = join(dist, "osl/osl.wasm");
+const wasm = join(dist, "osl/osl.wasm.gz");
 if (!existsSync(wasm) || !existsSync(join(dist, "osl/wasm_exec.js"))) {
-  throw new Error("dist/osl/osl.wasm is missing: run `bun osl:assets` before building");
+  throw new Error("dist/osl/osl.wasm.gz is missing: run `bun osl:assets` before building");
 }
-// Cloudflare Pages serves files up to 25 MiB.
+// Cloudflare Pages serves files up to 25 MiB. osl.wasm is over that raw, so
+// osl:assets stores it gzipped and the worker inflates it.
 const wasmSize = statSync(wasm).size;
 if (wasmSize > 25 * 1024 * 1024) {
-  throw new Error(`osl.wasm is ${(wasmSize / 1048576).toFixed(1)} MiB, over the 25 MiB file limit`);
+  throw new Error(`osl.wasm.gz is ${(wasmSize / 1048576).toFixed(1)} MiB, over the 25 MiB file limit`);
 }
 const server = await import(join(root, "dist-ssr/entry-server.js"));
 

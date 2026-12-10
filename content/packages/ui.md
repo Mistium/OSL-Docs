@@ -210,7 +210,7 @@ grid 1 1
 box 1 1
 box 269 1
 box 537 1
-box 1 35
+box 1 303
 ```
 
 The grid spreads three equal columns across the 800 pixel screen, so the fourth cell wraps to the next row.

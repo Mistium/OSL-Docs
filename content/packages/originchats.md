@@ -22,7 +22,7 @@ client.command("!ping", def(*originchats.Message msg) (
   msg.reply("pong, " ++ msg.user()).unwrap()
 ))
 
-client.run("your rotur token").unwrap()
+client.run().unwrap()
 ```
 
 Send `!ping` in a channel the bot can see and it answers. The handler receives a `Message`. `msg.user()` is who wrote it, `msg.content()` is the text with the prefix removed, and `msg.args()` splits it into words.
@@ -46,7 +46,7 @@ client.command("!add", def(*originchats.Message msg) (
   msg.reply("= " ++ total).unwrap()
 ))
 
-client.run("your rotur token").unwrap()
+client.run().unwrap()
 ```
 
 Messages have more to look at: `isReply()`, `mentionsMe()`, `attachments()`, `embeds()` and `reactions()`. They can be acted on, too: `react("👍")`, `edit(text)`, `pin()` and `delete()`.
@@ -68,7 +68,7 @@ client.on("message", def(*originchats.Message msg) (
   )
 ))
 
-client.run("your rotur token").unwrap()
+client.run().unwrap()
 ```
 
 :::quiz
@@ -100,7 +100,7 @@ client.slashCommand("roll")
     call.respond("You rolled " ++ random.int(1, sides)).unwrap()
   ))
 
-client.run("your rotur token").unwrap()
+client.run().unwrap()
 ```
 
 `addString`, `addBoolean`, `addNumber`, `addUser` and `addChoices` make other inputs, `ephemeral(true)` makes the answer visible only to the caller, and `whitelistRoles` limits who may run it. In the handler, `call.argStr`, `call.argNum`, `call.argBool` and `call.arg` read the inputs, and `call.invoker()` says who ran it.

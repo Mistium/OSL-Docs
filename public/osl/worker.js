@@ -4,12 +4,19 @@
 
 importScripts("wasm_exec.js");
 
+async function fetchWasm() {
+  const response = await fetch("osl.wasm.gz");
+  if (!response.ok) throw new Error(`couldn't load osl.wasm.gz (${response.status})`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  // A server may have decoded it already; only inflate real gzip data.
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes.buffer;
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).arrayBuffer();
+}
+
 const ready = (async () => {
   const go = new Go();
-  const response = fetch("osl.wasm");
-  const { instance } = WebAssembly.instantiateStreaming
-    ? await WebAssembly.instantiateStreaming(response, go.importObject).catch(async () => WebAssembly.instantiate(await (await fetch("osl.wasm")).arrayBuffer(), go.importObject))
-    : await WebAssembly.instantiate(await (await response).arrayBuffer(), go.importObject);
+  const { instance } = await WebAssembly.instantiate(await fetchWasm(), go.importObject);
   go.run(instance);
   for (let i = 0; i < 200 && !self.oslReady; i++) await new Promise((r) => setTimeout(r, 10));
   if (!self.oslReady) throw new Error("the compiler didn't start");
