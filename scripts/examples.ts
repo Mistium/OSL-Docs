@@ -19,6 +19,7 @@ import { tmpdir } from "node:os";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import type { Diagnostic, Recorded } from "../src/lib/types.ts";
 import { contentFiles } from "../vite/content.ts";
+import { plainOutput } from "../src/lib/ansi.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
 
 const root = resolve(import.meta.dir, "..");
@@ -59,8 +60,7 @@ for (const file of contentFiles()) {
 if (!filters.length || filters.some((f) => "landing".startsWith(f))) for (const [key, sample] of Object.entries(SAMPLES)) add(sample.example, `landing:${key}`);
 
 const recorded: Record<string, Recorded> = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
-const ansi = /\x1b\[[0-9;]*[A-Za-z]/g;
-const strip = (text: string, dir: string) => text.replace(ansi, "").split(`${dir}/`).join("").split(dir).join(".");
+const cleanPaths = (text: string, dir: string) => text.split(`${dir}/`).join("").split(dir).join(".");
 
 if (checkOnly) {
   const missing = [...found.values()].filter((j) => recorded[j.example.id]?.osl !== pin.version);
@@ -94,7 +94,7 @@ async function exec(cmd: string[], cwd: string, timeoutMs: number, stdin = ""): 
     // Examples run headless: SDL draws into memory and audio goes nowhere,
     // as the compiler's own test harness does, so a machine without a
     // display or sound card records the same output.
-    env: { ...process.env, NO_COLOR: "1", OSL_NO_PROGRESS: "1", TERM: "dumb", SDL_VIDEODRIVER: "offscreen", SDL_AUDIODRIVER: "dummy" },
+    env: { ...process.env, NO_COLOR: cmd[0] === OSL ? "1" : undefined, OSL_NO_PROGRESS: "1", TERM: "xterm-256color", SDL_VIDEODRIVER: "offscreen", SDL_AUDIODRIVER: "dummy" },
   });
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -123,7 +123,7 @@ async function runOne(job: Job): Promise<Outcome> {
     const entry = example.files[0].name;
     const built = await exec([OSL, "compile", entry, "-o", "app"], dir, 180_000);
     const compiled = built.code === 0 && existsSync(join(dir, "app"));
-    const compilerText = strip(built.out, dir).replace(/^Built .*\n?/gm, "").trim();
+    const compilerText = plainOutput(cleanPaths(built.out, dir)).replace(/^Built .*\n?/gm, "").trim();
     if (example.mode === "error") {
       if (compiled) return { id: example.id, ok: false, message: "should fail to compile, but it compiled", warnings };
       return { id: example.id, ok: true, warnings: [], record: { output: compilerText, exit: built.code, diagnostics, osl: pin.version } };
@@ -131,18 +131,19 @@ async function runOne(job: Job): Promise<Outcome> {
     if (!compiled) return { id: example.id, ok: false, message: `doesn't compile:\n${compilerText}`, warnings };
     if (example.mode === "norun") return { id: example.id, ok: true, warnings, record: { output: "", exit: 0, diagnostics, osl: pin.version } };
     const ran = await exec(["./app"], dir, 20_000, example.stdin ?? "");
-    const output = strip(ran.out, dir);
+    const output = cleanPaths(ran.out, dir);
+    const visible = plainOutput(output);
     if (ran.timedOut) return { id: example.id, ok: false, message: "didn't finish within 20 seconds: mark it norun?", warnings };
-    if (ran.code !== 0 && !example.fails) return { id: example.id, ok: false, message: `exited with status ${ran.code}:\n${output}`, warnings };
+    if (ran.code !== 0 && !example.fails) return { id: example.id, ok: false, message: `exited with status ${ran.code}:\n${visible}`, warnings };
     /* Run it again: a program whose output changes between runs (map order,
        timing, randomness) can't have a fixed output block, and a recording of
        one run would mislead readers. */
-    const again = strip((await exec(["./app"], dir, 20_000, example.stdin ?? "")).out, dir);
+    const again = cleanPaths((await exec(["./app"], dir, 20_000, example.stdin ?? "")).out, dir);
     if (again !== output && !example.varies) {
-      return { id: example.id, ok: false, message: `printed different output on a second run, so its output isn't fixed (map order? randomness?):\n--- first\n${output}\n--- second\n${again}`, warnings };
+      return { id: example.id, ok: false, message: `printed different output on a second run, so its output isn't fixed (map order? randomness?):\n--- first\n${visible}\n--- second\n${plainOutput(again)}`, warnings };
     }
-    if (example.expect !== undefined && output.trimEnd() !== example.expect.trimEnd()) {
-      return { id: example.id, ok: false, message: `printed something other than its output block.\n--- expected\n${example.expect}\n--- got\n${output}`, warnings };
+    if (example.expect !== undefined && visible.trimEnd() !== example.expect.trimEnd()) {
+      return { id: example.id, ok: false, message: `printed something other than its output block.\n--- expected\n${example.expect}\n--- got\n${visible}`, warnings };
     }
     return { id: example.id, ok: true, warnings, record: { output, exit: ran.code, diagnostics, osl: pin.version } };
   } finally {

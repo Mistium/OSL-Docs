@@ -1241,6 +1241,18 @@ pre {
   letter-spacing: 0;
   font-weight: 500;
 }
+.output__text,
+.codeblock--output pre {
+  line-height: 1.1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .output__blink {
+    animation: output-blink 1.2s step-end infinite;
+  }
+}
+@keyframes output-blink {
+  50% { visibility: hidden; }
+}
 .output__text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
