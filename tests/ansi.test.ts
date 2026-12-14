@@ -37,3 +37,10 @@ test("program output stays text even when coloured", () => {
   expect(output).not.toContain("<img");
   expect(html("\x1b[38;5;999mordinary")).toBe(html("ordinary"));
 });
+
+test("black text stays legible on the default panel and black on a chosen background", () => {
+  expect(html("\x1b[30mtext")).toBe(html("\x1b[90mtext"));
+  expect(html("\x1b[38;5;0mtext")).toBe(html("\x1b[90mtext"));
+  expect(html("\x1b[30;47mtext")).toContain("color:#111116;background-color:#dcdce2;");
+  expect(html("\x1b[40mtext")).toContain("background-color:#111116;");
+});

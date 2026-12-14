@@ -56,10 +56,10 @@ function apply(style: Style, params: string) {
 
 function run(text: string, { fg, bg, effects }: Style) {
   if (!fg && !bg && !effects.size) return text;
-  const css: JSX.CSSProperties = {
-    color: effects.has(7) ? bg ?? "var(--shade-2)" : fg,
-    backgroundColor: effects.has(7) ? fg ?? "#dcdce2" : bg,
-  };
+  if (effects.has(7)) [fg, bg] = [bg ?? "var(--shade-2)", fg ?? "#dcdce2"];
+  // Use bright black for black text on the panel's own dark background.
+  if (!bg && fg === palette[0]) fg = palette[8];
+  const css: JSX.CSSProperties = { color: fg, backgroundColor: bg };
   if (effects.has(1)) css.fontWeight = 700;
   if (effects.has(2)) css.opacity = 0.65;
   if (effects.has(3)) css.fontStyle = "italic";
