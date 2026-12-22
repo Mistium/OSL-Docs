@@ -167,8 +167,11 @@
   height: clamp(44px, 4vw, 52px);
   padding: 0 clamp(14px, 1.8vw, 24px);
 }
-/* Other lines to run, or what's happening to this one, in the same place. */
+/* Other lines to run, or what's happening to this one, in the same place.
+   Above the headline, whose room for letter tails reaches over this row. */
 .hero__under {
+  position: relative;
+  z-index: 1;
   display: grid;
   margin-top: 8px;
   padding: 0 clamp(12px, 1.8vw, 24px);
