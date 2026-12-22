@@ -330,6 +330,11 @@
 .talker__line:focus-within {
   background: var(--lilac-pale);
 }
+/* The ring goes round the whole field, not the text inside it. */
+.talker__line:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
 .talker__line input {
   flex: 1;
   min-width: 0;
@@ -341,6 +346,8 @@
   font-size: clamp(1.05rem, 3.2vw, 2.6rem);
   font-weight: 650;
   letter-spacing: -0.02em;
+}
+.hero .talker__line input:focus-visible {
   outline: none;
 }
 .talker__line .ink-btn {
