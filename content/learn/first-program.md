@@ -39,7 +39,7 @@ two three
 
 Each line is one statement, and there are no semicolons. Comments start with `//` and run to the end of the line:
 
-```osl
+```osl step
 // Work out how long a trip takes.
 number distance = 150   // kilometres
 number speed = 60       // kilometres an hour
@@ -49,6 +49,8 @@ log distance / speed
 ```output
 2.5
 ```
+
+That one is open in the step view. Press the arrow to run a line at a time and watch the values appear, or drag the bar to go back and forth. **Step through** opens the same view under other examples, including ones you've changed.
 
 The lines that start with a type, like `number distance = 150`, declare *variables*. They are the subject of the next lesson.
 

@@ -70,7 +70,7 @@ Ada: 100 HP, carrying map, lamp
 
 Assigning an instance to another name, or passing it to a function, shares it:
 
-```osl
+```osl step
 class Counter (
   int count = 0
   def bump() (

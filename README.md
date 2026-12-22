@@ -19,6 +19,7 @@ Needs [bun](https://bun.sh), Go and git.
 bun install
 bun osl:assets      # build the compiler osl.json pins, osl.wasm.gz and the package API
 bun examples        # compile and run new or changed examples, record their output
+bun steps           # record the steps of examples for the step view
 bun dev             # serves on port 5180
 ```
 
@@ -46,13 +47,14 @@ compiler's repository); `bun dev` doesn't run it.
 | `content/build/` | Code-along projects (`layout: project`, one step per `##`) |
 | `content/packages/` | A page per `std:` package; the API tables come from `generated/api.json` |
 | `content/reference/` | Language and tool reference, and the legacy OSL pages |
+| `members/` | A short example for each member of a package, shown in its reference (see its README) |
 | `src/` | The Preact app: pages, editor, quizzes, exercises, navigation |
 | `src/landing/` | The home page; `home.ts` holds the programs it shows |
 | `src/nav.ts` | Sidebar order and labels |
 | `vite/` | Content loading, the `.md` copy of every page, `llms.txt` |
-| `scripts/` | `osl-assets`, `examples` and the prerender step |
+| `scripts/` | `osl-assets`, `examples`, `steps` and the prerender step |
 | `tools/` | The wasm and API-dump commands, built inside the pinned compiler |
-| `tests/` | `bun test`: the Markdown parser, share links, the router and the in-browser filesystem |
+| `tests/` | `bun test`: the Markdown parser, the package reference, the explorers, share links, the router and the in-browser filesystem |
 | `www/` | The Worker that sends www.osl-lang.org to osl-lang.org |
 | `osl.json` | The OSL commit and version the site documents |
 
@@ -65,12 +67,15 @@ projects). Fenced `osl` blocks are examples:
 - `osl norun` is compiled but not run (servers, windows, files);
 - `osl error` must fail to compile, `osl fails` must exit with a failure;
 - `osl fragment` is shown but not compiled;
-- `osl varies` runs but its output isn't pinned (random numbers, time).
+- `osl varies` runs but its output isn't pinned (random numbers, time);
+- `osl step` opens already in the step view.
 
 The full list of flags is at the top of `src/lib/markdown.ts`. Quizzes and
 exercises are `:::quiz` and `:::exercise` containers closed by a `:::` line;
 see any lesson in `content/learn/` for the shape. After editing examples, run
-`bun examples` and commit `generated/examples.json` with the page.
+`bun examples` and `bun steps`, and commit what they write to `generated/` with
+the page. A package page's `glance` in its frontmatter is one line of it in use,
+for the list of packages, and must appear in one of its examples.
 
 Every page is also served as Markdown at its path plus `.md`, and the whole
 site as `/llms.txt` and `/llms-full.txt`.
@@ -82,6 +87,7 @@ Point `osl.json` at the new commit and version, then:
 ```bash
 bun osl:assets
 bun examples --force
+bun steps
 ```
 
 ## Running code in the browser

@@ -50,11 +50,11 @@ A third argument takes options:
 :::quiz
 `osl.compile("missing.osl", "app")` runs, but there's no file called `missing.osl`. What do you get?
 
-- [x] An error result whose `kind` is `RuntimeError`.
+- [x] An error result whose `kind` is `NotFoundError`.
 - [ ] The program stops with a crash you can't catch.
 - [ ] An empty executable.
 
-A missing file and a program that doesn't compile both give a `RuntimeError`, and its message says which it was. `NotFoundError` means there's no compiler to call.
+The same kind means there's no compiler to call, and the message says which of the two is missing. A program that doesn't compile gives a `RuntimeError`, with what the compiler said about it.
 :::
 
 ## See the Go
