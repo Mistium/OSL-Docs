@@ -1,44 +1,16 @@
-/* osl-lang.org's front page. A pair of brackets that says what you type, the
-   reader's own language beside OSL, five programs to play with, what's in the
-   standard library, and where to start.
-
-   One rule holds the colours together: a solid colour is something to play
-   with, and black is something to read. */
+/* osl-lang.org's front page. A line of OSL and the headline it prints, the
+   reader's own language beside OSL, things made with it, what's in the
+   standard library, and where to start. */
 
 import index from "virtual:docs-index";
 import { CopyButton } from "../components/CodeExample";
 import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug } from "../nav";
 import { Compare } from "./Compare";
-import { Talker } from "./Talker";
-import { Toys } from "./Toys";
+import { Hero } from "./Hero";
+import { Made } from "./Made";
 
 /* rotur-ui's SWATCHES, one to a group of packages, going round. */
 const SWATCHES = ["#56c6e8", "#ffc35a", "#74d48f", "#ff8a80", "#8aa2ff", "#c299cf"];
-
-function Hero() {
-  return (
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__inner">
-        <h1 id="hero-title">Meet OSL</h1>
-        <div class="hero__words">
-          <p>
-            A small language that does a lot. Write one line or a whole web server, and either way
-            you get a fast native program.
-          </p>
-          <div class="hero__actions">
-            <a class="ink-btn ink-btn--lg" href="/learn">
-              Start learning
-            </a>
-            <a class="light-btn light-btn--lg" href="/install">
-              Install OSL {index.version}
-            </a>
-          </div>
-        </div>
-        <Talker />
-      </div>
-    </section>
-  );
-}
 
 function Box() {
   const about = new Map(index.packages.map((p) => [p.import, p.description]));
@@ -115,7 +87,7 @@ export function Landing() {
     <div class="home">
       <Hero />
       <Compare />
-      <Toys />
+      <Made />
       <Box />
       <Start />
     </div>

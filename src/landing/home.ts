@@ -6,12 +6,12 @@
 
 import { sample, type Sample } from "./samples";
 
-/* What the brackets in the hero can say. Each is one line. */
-export const LINES: { label: string; sample: Sample }[] = [
-  { label: "Say hello", sample: sample("Hello", `log "Hello, world"`) },
-  { label: "Sing", sample: sample("Batman", `log "na" * 8 ++ " batman"`) },
-  { label: "Add up 1 to 100", sample: sample("Sum", `log (1 to 100).sum()`) },
-  { label: "Try speaking Python", sample: sample("Python", `print("Hello")`, "error") },
+/* The lines at the top of the page. The first prints the headline. */
+export const LINES: Sample[] = [
+  sample("Headline", `log "Meet OSL"`),
+  sample("Batman", `log "na" * 8 ++ " batman"`),
+  sample("Sum", `log (1 to 100).sum()`),
+  sample("Python", `print("Hello")`, "error"),
 ];
 
 export type Comparison = {
@@ -185,109 +185,4 @@ log stars`,
   },
 ];
 
-/* The programs behind the toys in Toys.tsx. Each toy copies what its program
-   does, so change them together. */
-export const TOYS = {
-  game: sample(
-    "Keep the ball up",
-    `import "std:raylib"
-
-raylib.initWindow(640, 360, "Boing", {fps: 60}).unwrap()
-
-number y = 60
-number speed = 0
-
-while !raylib.windowShouldClose() (
-  if raylib.isMousePressed("left") (
-    speed = -9
-  )
-  speed += 0.4
-  y += speed
-  if y > 320 (
-    y = 320
-    speed *= -0.8
-  )
-  raylib.draw(def() -> (
-    raylib.clear("#ffc35a")
-    raylib.circle({x: 320, y: y}, 40, "#1b1120")
-  ))
-)
-raylib.closeWindow()`,
-    "norun",
-  ),
-  counter: sample(
-    "A desktop app",
-    `import "std:ui"
-import "std:window"
-
-class Counter (
-  int count = 0
-
-  def add() (
-    self.count++
-  )
-
-  def view() ui.node (
-    return <column gap=12 pad=24 align=center>
-      <text size=28 weight=bold>\${self.count}</text>
-      <button on:click=self.add>Add one</button>
-    </column>
-  )
-)
-
-*window.Window win = window.create({title: "Counter"}).unwrap()
-win.show(def() -> Counter())
-window.run()`,
-    "norun",
-  ),
-  server: sample(
-    "A web server",
-    `import "std:serve"
-
-*serve.Router app = serve.new()
-
-app.get("/hello/:name", def(*serve.Context c) -> (
-  c.json(200, {greeting: "Hello, " ++ c.param("name")})
-))
-
-app.run(":8080").unwrap()`,
-    "norun",
-  ),
-  bot: sample(
-    "A chat bot",
-    `import "std:originchats"
-import "std:env"
-
-*originchats.client bot = originchats.new(
-  "wss://chats.mistium.com",
-  {token: env.get("ROTUR_TOKEN")}
-)
-
-bot.command("!roll", def(*originchats.message msg) -> (
-  msg.reply("You rolled " ++ random(1, 6)).unwrap()
-))
-
-bot.run().unwrap()`,
-    "norun",
-  ),
-  words: sample(
-    "Counting words",
-    `string text = "the cat saw the dog and the dog saw the cat"
-
-string[int] counts = {}
-for word in text.split(" ") (
-  counts[word] += 1
-)
-
-string[] words = counts.getKeys().sort().sortBy(w -> -counts[w])
-for word in words.left(4) (
-  log word.padEnd(" ", 5) ++ ("#" * counts[word])
-)`,
-  ),
-};
-
-export const HOME: Sample[] = [
-  ...LINES.map((l) => l.sample),
-  ...COMPARISONS.map((c) => c.osl),
-  ...Object.values(TOYS),
-];
+export const HOME: Sample[] = [...LINES, ...COMPARISONS.map((c) => c.osl)];

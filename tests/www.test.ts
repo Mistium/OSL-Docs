@@ -21,5 +21,5 @@ test("www sends every address to the same one on osl-lang.org", () => {
 });
 
 test("the lines the hero offers fit its one-line field", () => {
-  for (const line of LINES) expect(line.sample.files["main.osl"]).not.toContain("\n");
+  for (const line of LINES) expect(line.files["main.osl"]).not.toContain("\n");
 });

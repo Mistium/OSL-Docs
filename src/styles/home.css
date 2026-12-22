@@ -1,6 +1,5 @@
-/* The home page. A solid colour is something to play with; black is something
-   to read. Text on a solid colour is --ink. Flat throughout: no gradients,
-   outlines or shadows. */
+/* The home page. The top is one solid colour with --ink on it; the rest is
+   black. Flat throughout: no gradients, outlines or shadows. */
 
 /* Recursive Mono Casual (OFL 1.1, see landing/fonts), for the home page's
    code. A Latin subset. */
@@ -107,8 +106,7 @@
   background: var(--lilac-pale);
   color: var(--ink);
 }
-.hero :focus-visible,
-.toy :focus-visible {
+.hero :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -120,25 +118,108 @@
   color: var(--ink);
 }
 .hero__inner {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: clamp(28px, 4vw, 52px) clamp(24px, 5vw, 72px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 clamp(24px, 6vw, 96px);
   width: min(100%, var(--page));
   margin: 0 auto;
-  padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(40px, 5vw, 64px);
+  padding: clamp(28px, 4.5vw, 60px) var(--gutter) clamp(40px, 5vw, 64px);
 }
-.hero h1 {
-  margin: 0 0 0 -0.04em;
+.hero__line,
+.hero__status,
+.hero__printed {
+  grid-column: 1 / -1;
+}
+.hero__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(6px, 0.8vw, 10px);
+  border-radius: 14px;
+  background: var(--lilac-light);
+}
+.hero__line:focus-within {
+  background: var(--lilac-pale);
+}
+/* The ring goes round the whole field, not the text inside it. */
+.hero__line:has(input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.hero__line input {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0 2px clamp(6px, 1vw, 14px);
+  background: none;
+  color: var(--ink);
+  caret-color: var(--ink);
+  font-family: var(--r-font-mono);
+  font-size: clamp(1.05rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.hero .hero__line input:focus-visible {
+  outline: none;
+}
+.hero__line .ink-btn {
+  height: clamp(44px, 4vw, 52px);
+  padding: 0 clamp(14px, 1.8vw, 24px);
+}
+.hero__status {
+  min-height: 1.5em;
+  margin: 10px 0 0;
+  padding-left: clamp(12px, 1.8vw, 24px);
+  font-size: var(--r-text-base);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* What the line printed. The box is as tall as "Meet OSL" whatever it says,
+   so the page stays where it is. */
+.hero__printed {
+  --word: calc(100cqw / 4.12);
+  display: grid;
+  align-items: center;
+  height: var(--word);
+  margin: clamp(8px, 1vw, 12px) 0 clamp(20px, 3vw, 40px);
   font-family: var(--r-font-display);
-  font-size: clamp(4.4rem, 12vw, 10.4rem);
+  font-size: calc(var(--word) * 8 / var(--letters));
   font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 0.84;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+.hero__printed output {
+  max-height: 100%;
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+/* Room for the tails of letters, which a scrolling box would cut off. */
+.hero__printed--line output {
+  max-height: none;
+  margin: -0.15em 0 -0.15em -0.05em;
+  padding: 0.15em 0.05em;
+  overflow: auto hidden;
   white-space: nowrap;
 }
-.hero__words p {
-  max-width: 30rem;
+.hero__printed--sentence {
+  font-size: clamp(1.7rem, 5vw, 4rem);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+.hero__printed--lines {
+  font-family: var(--r-font-mono);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 550;
+  letter-spacing: 0;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+.hero__words > p {
+  max-width: 34rem;
   margin: 0;
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
   font-weight: 500;
@@ -150,237 +231,31 @@
   gap: 10px;
   margin-top: 22px;
 }
-
-/* The brackets. */
-.talker {
-  grid-column: 1 / -1;
+.hero__tries p {
+  margin: 0 0 4px;
+  font-size: var(--r-text-base);
+  font-weight: 500;
 }
-.talker__body {
-  display: grid;
-  grid-template-columns: clamp(28px, 6vw, 84px) minmax(0, 1fr) clamp(28px, 6vw, 84px);
-  gap: clamp(10px, 2vw, 28px);
+.hero__tries ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.bracket {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.bracket path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: clamp(12px, 2vw, 26px);
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.bracket--right {
-  transform: scaleX(-1);
-}
-.talker__inside {
-  display: grid;
-  gap: clamp(20px, 3vw, 36px);
-  min-width: 0;
-  padding: clamp(18px, 3vw, 40px) 0;
-}
-.talker__head {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(20px, 4vw, 52px);
-  min-height: clamp(96px, 13vw, 168px);
-}
-
-.face {
-  --eye: clamp(26px, 4.4vw, 60px);
-  --look-x: 0;
-  --look-y: 0.3;
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--eye) var(--eye);
-  justify-content: space-between;
-  row-gap: calc(var(--eye) * 0.16);
-  width: calc(var(--eye) * 3.1);
-}
-.face__eye {
-  position: relative;
-  height: var(--eye);
-  border-radius: 50%;
-  background: var(--ink);
-  transition: height 160ms var(--r-ease), transform 160ms var(--r-ease);
-  animation: face-blink 5.2s infinite;
-}
-.face__eye::after {
-  content: "";
-  position: absolute;
-  inset: 32%;
-  border-radius: 50%;
-  background: var(--lilac-pale);
-  transform: translate(calc(var(--look-x) * 62%), calc(var(--look-y) * 62%));
-  transition: transform 90ms linear;
-}
-@keyframes face-blink {
-  0%,
-  95%,
-  100% {
-    scale: 1 1;
-  }
-  97.5% {
-    scale: 1 0.08;
-  }
-}
-.face__mouth {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc(var(--eye) * 1.15);
-  overflow: visible;
-}
-.face__mouth path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.face--happy .face__mouth path {
-  fill: var(--ink);
-}
-.face--busy .face__eye::after {
-  animation: face-think 1.1s linear infinite;
-}
-@keyframes face-think {
-  0% {
-    transform: translate(62%, 0);
-  }
-  25% {
-    transform: translate(0, 62%);
-  }
-  50% {
-    transform: translate(-62%, 0);
-  }
-  75% {
-    transform: translate(0, -62%);
-  }
-  100% {
-    transform: translate(62%, 0);
-  }
-}
-.face--worried .face__eye:first-child {
-  transform: scale(0.82) translateY(6%);
-}
-.face--worried .face__eye:nth-child(2) {
-  transform: scale(1.06) translateY(-6%);
-}
-
-.talker__says {
-  display: grid;
-  justify-items: start;
-  min-width: 0;
-}
-.talker__speech {
-  position: relative;
-  max-width: 100%;
-  max-height: 11rem;
-  overflow: auto;
-  padding: clamp(12px, 1.6vw, 20px) clamp(16px, 2.2vw, 28px);
-  border-radius: 22px 22px 22px 4px;
-  background: var(--lilac-pale);
-  font-family: var(--r-font-mono);
-  font-size: clamp(1rem, 2.1vw, 1.75rem);
-  font-weight: 550;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-  transform-origin: 0 100%;
-  animation: speech-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-@keyframes speech-pop {
-  from {
-    transform: scale(0.7);
-  }
-}
-.talker__body--happy .bracket {
-  animation: bracket-left 380ms cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.talker__body--happy .bracket--right {
-  animation-name: bracket-right;
-}
-@keyframes bracket-left {
-  40% {
-    transform: translateX(-10px);
-  }
-}
-@keyframes bracket-right {
-  0%,
-  100% {
-    transform: scaleX(-1);
-  }
-  40% {
-    transform: translateX(10px) scaleX(-1);
-  }
-}
-
-.talker__line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: clamp(8px, 1vw, 12px);
-  border-radius: 18px;
-  background: var(--lilac-light);
-}
-.talker__line:focus-within {
-  background: var(--lilac-pale);
-}
-/* The ring goes round the whole field, not the text inside it. */
-.talker__line:has(input:focus-visible) {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.talker__line input {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 0 2px clamp(6px, 1.2vw, 16px);
+.hero__tries button {
+  min-height: 36px;
+  padding: 0;
   background: none;
   color: var(--ink);
-  caret-color: var(--ink);
   font-family: var(--r-font-mono);
-  font-size: clamp(1.05rem, 3.2vw, 2.6rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-.hero .talker__line input:focus-visible {
-  outline: none;
-}
-.talker__line .ink-btn {
-  height: clamp(44px, 5vw, 60px);
-  padding: 0 clamp(14px, 2vw, 26px);
-}
-.talker__tries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin: clamp(14px, 2vw, 22px) 0 0;
-  padding: 0 calc(clamp(28px, 6vw, 84px) + clamp(10px, 2vw, 28px));
-}
-.talker__tries button {
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink);
   font-size: var(--r-text-base);
   font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
-.talker__tries button:hover,
-.talker__tries button[aria-pressed="true"] {
-  background: var(--lilac-light);
-}
-
-/* The page that isn't there gets the face too, in lilac on black. */
-.notfound .face {
-  --eye: 44px;
-  --ink: var(--lilac);
-  --lilac-pale: #000000;
-  margin: 0 auto 36px;
+.hero__tries button:hover {
+  text-decoration-thickness: 3px;
 }
 
 /* ---------- What do you write now? ---------- */
@@ -495,225 +370,84 @@
   font-weight: 500;
 }
 
-/* ---------- What will you make? ---------- */
+/* ---------- Made with OSL ---------- */
 
-.toys__grid {
+.made {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: clamp(28px, 4vw, 44px);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(56px, 7vw, 96px) clamp(16px, 2vw, 28px);
 }
-.toy {
-  display: flex;
-  flex-direction: column;
-  grid-column: span 2;
-  min-width: 0;
-  height: 25rem;
-  padding: 20px 22px 22px;
-  border-radius: 24px;
-  background: var(--c);
-  color: var(--ink);
+.made > h2,
+.made__place,
+.made__more {
+  grid-column: 1 / -1;
 }
-.toy--game {
-  grid-column: span 4;
+.made__place {
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 24px;
+  margin-top: calc(-1 * clamp(20px, 3vw, 48px));
 }
-.toy__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.made__place img {
+  grid-column: 1 / -1;
+  image-rendering: pixelated;
 }
-.toy__head h3 {
+.made__place h3 {
+  grid-column: span 5;
+}
+.made__place div {
+  grid-column: span 7;
+}
+.made__scratch {
+  grid-column: span 5;
+}
+.made__games {
+  grid-column: span 7;
+}
+.made img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.made h3 {
   margin: 0;
   font-family: var(--r-font-display);
-  font-size: 1.6rem;
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
   font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
 }
-.toy__head button {
-  flex: none;
-  min-height: 36px;
-  margin-right: -10px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink);
-  font-size: var(--r-text-md);
-  font-weight: 600;
+.made__scratch h3 {
+  margin-top: 24px;
 }
-.toy__head button:hover {
-  background: color-mix(in srgb, #ffffff 40%, var(--c));
+.made p {
+  max-width: 36rem;
+  margin: 10px 0 0;
+  color: var(--r-text-muted);
+  font-size: var(--r-text-lg);
+  line-height: 1.6;
 }
-.toy__play {
-  display: grid;
-  flex: 1;
-  min-height: 0;
+.made__place p:first-child {
+  margin-top: 0;
 }
-.toy__code {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-  margin-top: 14px;
+.made a {
+  color: var(--r-text);
 }
-.toy__code pre {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  font-size: 13.5px;
-  font-weight: 550;
-  line-height: 1.55;
-}
-/* Code straight on the colour: ink, with the names of things in bold. */
-.toy .toy__code pre,
-.toy .toy__code pre.hljs [class] {
-  color: var(--ink);
-}
-.toy__code pre .hljs-keyword,
-.toy__code pre .hljs-type,
-.toy__code pre .hljs-built_in {
-  font-weight: 750;
-}
-.toy__code a {
-  align-self: start;
-  color: var(--ink);
-  font-size: var(--r-text-md);
-  font-weight: 600;
-}
-
-.ball {
-  position: relative;
-  display: grid;
-  min-height: 0;
-  margin: 0 -22px -22px;
-  border-radius: 0 0 24px 24px;
-  background: none;
-  color: var(--ink);
-  touch-action: manipulation;
-}
-.ball canvas {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-}
-.ball span {
-  position: absolute;
-  bottom: 22px;
-  left: 22px;
-  font-size: var(--r-text-md);
-  font-weight: 600;
-}
-
-.counter {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 18px;
-}
-.counter__count {
-  font-family: var(--r-font-display);
-  font-size: 8.5rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.05em;
-  line-height: 0.9;
-}
-
-.bot {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 14px;
-  justify-items: start;
-}
-.bot__chat {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
-  width: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.bot__pair {
-  display: grid;
-  gap: 8px;
-}
-.bot p {
-  width: fit-content;
-  margin: 0;
-  padding: 9px 14px;
-  font-size: var(--r-text-base);
-  font-weight: 600;
-}
-.bot__me {
-  justify-self: end;
-  border-radius: 16px 16px 4px 16px;
-  background: color-mix(in srgb, #ffffff 34%, var(--c));
-}
-.bot__it {
-  border-radius: 16px 16px 16px 4px;
-  background: color-mix(in srgb, #ffffff 78%, var(--c));
-}
-.bot__pair:first-child .bot__it {
-  transform-origin: 0 100%;
-  animation: speech-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.server {
-  display: grid;
-  align-content: center;
-  gap: 18px;
-  font-family: var(--r-font-mono);
-  font-weight: 600;
-}
-.server label {
+.made .made__links {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, #ffffff 45%, var(--c));
-  font-size: 15px;
+  gap: 4px 24px;
+  margin-top: 14px;
 }
-.server input {
-  flex: 1;
-  min-width: 5ch;
-  width: 5ch;
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
+.made pre {
+  overflow-x: auto;
+  margin: 28px 0;
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.7;
 }
-.server output {
-  font-size: 1.2rem;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.words {
-  display: grid;
-  align-content: center;
-  gap: 18px;
-}
-.words textarea {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: color-mix(in srgb, #ffffff 45%, var(--c));
-  color: var(--ink);
-  font: 600 15px/1.5 var(--r-font-mono);
-  resize: none;
-}
-.words pre {
-  min-height: 6.4em;
-  overflow: hidden;
-  font-size: 1.2rem;
-  font-weight: 650;
-  line-height: 1.6;
+.made .made__more {
+  max-width: 46rem;
+  margin: 0;
 }
 
 /* ---------- It's already in there ---------- */
@@ -794,15 +528,6 @@
 
 /* ---------- Narrow screens and less motion ---------- */
 
-@media (max-width: 1000px) {
-  .toy,
-  .toy--game {
-    grid-column: span 3;
-  }
-  .toy--game {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 820px) {
   .hero__inner,
   .compare__panel,
@@ -814,51 +539,35 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .hero h1 {
-    font-size: clamp(4rem, 21.5vw, 9rem);
+  .hero__tries {
+    margin-top: 28px;
+  }
+  .made > *,
+  .made__place > h3,
+  .made__place > div {
+    grid-column: 1 / -1;
   }
 }
 @media (max-width: 640px) {
+  .hero__actions a {
+    padding: 0 16px;
+  }
   .compare__tabs {
     margin-left: -8px;
   }
   .compare__tabs button {
     padding: 8px;
   }
-  .toy,
-  .toy--game {
-    grid-column: 1 / -1;
-    height: 23rem;
-  }
-  .talker__body {
-    grid-template-columns: 24px minmax(0, 1fr) 24px;
-    gap: 6px;
-  }
-  .talker__head {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    align-content: start;
-    gap: 16px;
-  }
-  .talker__says {
-    justify-items: center;
-    max-width: 100%;
-  }
-  .talker__speech {
-    border-radius: 18px;
-  }
-  .face {
-    --eye: 38px;
-  }
-  .talker__tries {
-    padding: 0 18px;
+  /* A closer look, since the whole strip would be tiny. */
+  .made__place img {
+    height: 56vw;
+    object-fit: cover;
+    object-position: 0 50%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .home *,
-  .home *::after,
-  .face *,
-  .face *::after {
+  .home *::after {
     animation: none !important;
     transition: none !important;
   }

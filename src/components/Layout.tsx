@@ -10,7 +10,6 @@ import { markPage, useProgress } from "../lib/progress";
 import { Search } from "./Search";
 import { Logo } from "./Logo";
 import { Project } from "./Project";
-import { Face } from "../landing/Face";
 
 export const titleOf = (slug: string) => plain(index.pages[slug]?.title ?? slug);
 
@@ -363,7 +362,6 @@ export function Shell({
 export function NotFound() {
   return (
     <div class="notfound">
-      <Face mood="worried" />
       <h1 class="docs__title">No page here</h1>
       <p class="lede">
         It may have moved, or never been here. Search with <kbd>/</kbd>, or start from one of these.

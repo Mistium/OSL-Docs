@@ -2246,12 +2246,6 @@
   "diagnostics": [],
   "osl": "30.0.12"
  },
- "436033b1bf437": {
-  "output": "the  ####\ncat  ##\ndog  ##\nsaw  ##\n",
-  "exit": 0,
-  "diagnostics": [],
-  "osl": "30.0.12"
- },
  "436529e81a37a": {
   "output": "Launch day  !\nLaunch day [emoji] !\nabc\n",
   "exit": 0,
@@ -3043,6 +3037,12 @@
  },
  "5bc2cd1d69e17": {
   "output": "no middle name\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.12"
+ },
+ "5c98f78ed7e02": {
+  "output": "Meet OSL\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.12"
@@ -3914,12 +3914,6 @@
   "diagnostics": [],
   "osl": "30.0.12"
  },
- "768e9f5c0c8ae": {
-  "output": "",
-  "exit": 0,
-  "diagnostics": [],
-  "osl": "30.0.12"
- },
  "769cc54ad7fcc": {
   "output": "true\ntrue\ntrue\n",
   "exit": 0,
@@ -4735,12 +4729,6 @@
     ]
    }
   ],
-  "osl": "30.0.12"
- },
- "8f578ce33b1e5": {
-  "output": "",
-  "exit": 0,
-  "diagnostics": [],
   "osl": "30.0.12"
  },
  "8f6f1397113b5": {
@@ -8661,12 +8649,6 @@
  },
  "fadfcf49bd553": {
   "output": "ParseError\n",
-  "exit": 0,
-  "diagnostics": [],
-  "osl": "30.0.12"
- },
- "fb30558ae9274": {
-  "output": "",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.12"
