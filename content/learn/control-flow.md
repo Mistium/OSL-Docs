@@ -167,7 +167,7 @@ for year in 2020 to 2023 (
 int n = 27
 int steps = 0
 while n != 1 (
-  n = if n % 2 == 0 then n / 2 else (n * 3) + 1
+  n = if n % 2 == 0 then (n / 2).toInt() else (n * 3) + 1
   steps++
 )
 log steps

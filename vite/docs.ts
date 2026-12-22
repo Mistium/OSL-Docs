@@ -15,7 +15,7 @@ import { relative } from "node:path";
 import type { Plugin, ViteDevServer } from "vite";
 import { examplesOf, parsePage, plain, textOf, type Block } from "../src/lib/markdown.ts";
 import type { Recorded } from "../src/lib/types.ts";
-import { SAMPLES } from "../src/landing/samples.ts";
+import { HOME } from "../src/landing/home.ts";
 import { API, CONTENT, EXAMPLES, contentFiles, loadAPI, readJSON, slugOf } from "./content.ts";
 import { markdownFiles } from "./llm.ts";
 
@@ -115,7 +115,7 @@ export function docs(): Plugin {
         this.addWatchFile(EXAMPLES);
         const recorded = readJSON<Record<string, Recorded>>(EXAMPLES, {});
         const outputs: Record<string, Recorded> = {};
-        for (const sample of Object.values(SAMPLES)) if (recorded[sample.example.id]) outputs[sample.example.id] = recorded[sample.example.id];
+        for (const { example } of HOME) if (recorded[example.id]) outputs[example.id] = recorded[example.id];
         return `export default ${JSON.stringify(outputs)}`;
       }
       const [path, query] = id.split("?");

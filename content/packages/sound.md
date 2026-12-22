@@ -117,7 +117,7 @@ raylib.runWindow(def(ms) (
     music.seek(0).unwrap()
     music.play().unwrap()
   )
-), {background: "#181825"})
+), {background: "#181825"}).unwrap()
 ```
 
 `click.stop()` rewinds it first, so a quick second press restarts the sound.

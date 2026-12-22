@@ -478,7 +478,7 @@
     "length": 5
    }
   ],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "0cd373ed3f48d": {
   "output": "",
@@ -843,7 +843,7 @@
   "output": "the  ####\ncat  ##\ndog  ##\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "1b0ab3e54ff71": {
   "output": "2\n",
@@ -1518,6 +1518,23 @@
   "exit": 0,
   "diagnostics": [],
   "osl": "25.7.0"
+ },
+ "2e9281b89ec14": {
+  "output": "SyntaxError: Function 'print' is not defined; use 'log value' to print\n   |\n 1 | print(\"Hello\")\n   | ^^^^^^^^^^^^^^\nin: main.osl:1",
+  "exit": 1,
+  "diagnostics": [
+   {
+    "severity": "error",
+    "code": "OSL-SYNTAX",
+    "message": "SyntaxError: Function 'print' is not defined; use 'log value' to print",
+    "file": "main.osl",
+    "line": 1,
+    "column": 0,
+    "length": 0,
+    "rendered": "SyntaxError: Function 'print' is not defined; use 'log value' to print\n   |\n 1 | print(\"Hello\")\n   | ^^^^^^^^^^^^^^\nin: main.osl:1"
+   }
+  ],
+  "osl": "30.0.12"
  },
  "2e92f4231afcd": {
   "output": "linux amd64\n12 logical CPUs\n",
@@ -2303,7 +2320,7 @@
   "output": "Hello, world\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "494ee0ef920bf": {
   "output": "2\n",
@@ -2405,7 +2422,7 @@
   "output": "Mercury\nEarth\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "4b6991cea08ec": {
   "output": "",
@@ -2707,7 +2724,7 @@
   "output": "[1,4,9,16]\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "56b1ab4cc3744": {
   "output": "",
@@ -3343,6 +3360,12 @@
   "exit": 0,
   "diagnostics": [],
   "osl": "25.7.0"
+ },
+ "69cf739787ca1": {
+  "output": "5050\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.12"
  },
  "69d83f6f81c8d": {
   "output": "localhost\n",
@@ -4504,7 +4527,7 @@
   "output": "Ada is 36\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "8e7f526cf69f4": {
   "output": "1\nready fired\n0\n",
@@ -5396,11 +5419,28 @@
   "diagnostics": [],
   "osl": "25.7.0"
  },
+ "a7cd8bd810c8e": {
+  "output": "TypeError: Property 'agee' does not exist on struct 'User'; did you mean 'age'?\n   |\n 7 | int nextYear = user.agee + 1\n   |                     ^^^^\nin: main.osl:7",
+  "exit": 1,
+  "diagnostics": [
+   {
+    "severity": "error",
+    "code": "OSL-TYPE",
+    "message": "TypeError: Property 'agee' does not exist on struct 'User'; did you mean 'age'?",
+    "file": "main.osl",
+    "line": 7,
+    "column": 20,
+    "length": 0,
+    "rendered": "TypeError: Property 'agee' does not exist on struct 'User'; did you mean 'age'?\n   |\n 7 | int nextYear = user.agee + 1\n   |                     ^^^^\nin: main.osl:7"
+   }
+  ],
+  "osl": "30.0.12"
+ },
  "a7ddd0025c4b2": {
   "output": "5\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "a85d8727f1b2d": {
   "output": "ada@example.com [\"bob@example.com\"] Lunch?\nFrom: ada@example.com\nTo: bob@example.com\nSubject: Lunch?\n\nHi Bob,\nare you free at noon?\n",
@@ -5819,7 +5859,7 @@
   "output": "",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "b2c421684e7d0": {
   "output": "job a\njob b\njob c\n",
@@ -6275,6 +6315,12 @@
   "diagnostics": [],
   "osl": "25.7.0"
  },
+ "bf8b717f7c22b": {
+  "output": "nananananananana batman\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.12"
+ },
  "bfbb39a9d5e95": {
   "output": "true false\ntrue false\ntrue false\n",
   "exit": 0,
@@ -6437,7 +6483,7 @@
   "output": "",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "c33bb89a65a0c": {
   "output": "",
@@ -7515,11 +7561,23 @@
   "diagnostics": [],
   "osl": "25.7.0"
  },
+ "e116ba1094182": {
+  "output": "400000\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.12"
+ },
  "e1557a44c9278": {
   "output": "true false\ntrue false\ntrue\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "25.7.0"
+ },
+ "e178fa93fd711": {
+  "output": "9\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.12"
  },
  "e18503f2e0ab0": {
   "output": "8 10\n",
@@ -7656,7 +7714,7 @@
   "output": "nananananananana batman\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "e622db3906133": {
   "output": "{\"length\":2,\"shout\":\"HI\"}\n{\"length\":3,\"shout\":\"OSL\"}\n",
@@ -7964,7 +8022,7 @@
   "output": "1. Hello, Ada!\n2. Hello, Grace!\n3. Hello, Linus!\nONE BINARY, NO RUNTIME!\n",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "ed2db40d65ce7": {
   "output": "Ada 36\ntrue ParseError\n",
@@ -8311,6 +8369,23 @@
   "exit": 0,
   "diagnostics": [],
   "osl": "25.7.0"
+ },
+ "f5eaf755fcdf9": {
+  "output": "TypeError: Cannot add string and int\n   |\n 2 |   return item + \" x\" + qty + \": \" + price\n   |          ^^^^^^^^^^^^^^^^^\nin: main.osl:2",
+  "exit": 1,
+  "diagnostics": [
+   {
+    "severity": "error",
+    "code": "OSL-TYPE",
+    "message": "TypeError: Cannot add string and int",
+    "file": "main.osl",
+    "line": 2,
+    "column": 9,
+    "length": 0,
+    "rendered": "TypeError: Cannot add string and int\n   |\n 2 |   return item + \" x\" + qty + \": \" + price\n   |          ^^^^^^^^^^^^^^^^^\nin: main.osl:2"
+   }
+  ],
+  "osl": "30.0.12"
  },
  "f603ed22a0fe6": {
   "output": "1\n5\n",
@@ -8662,7 +8737,7 @@
   "output": "",
   "exit": 0,
   "diagnostics": [],
-  "osl": "25.7.0"
+  "osl": "30.0.12"
  },
  "ff3ec3a646b0e": {
   "output": "name,double\nAda,10\nBo,14\n\n",

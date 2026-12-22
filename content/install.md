@@ -4,26 +4,14 @@ description: Install the compiler, check it works, and set up your editor. About
 
 # Install OSL
 
-OSL compiles your code to Go, and Go turns it into a native executable. So you need two things on the machine where you build: OSL and a recent [Go toolchain](https://go.dev/dl/) (1.25 or newer). The programs you build need neither: they are single files that run on their own.
+One line installs everything on macOS and Linux. The programs you build with OSL need none of it: they are single files that run on their own.
 
 :::steps
-### Install Go
-
-Download it from [go.dev/dl](https://go.dev/dl/), or use your package manager:
-
-```bash
-brew install go          # macOS
-sudo pacman -S go        # Arch
-sudo apt install golang  # Debian and Ubuntu
-```
-
-Check it with `go version`.
-
 ### Install OSL
 
-One line installs both `osl`, the compiler, and `opal`, the project and package manager:
-
 ::install
+
+That sets up `osl`, the compiler, and `opal`, the project and package manager. OSL compiles your code to [Go](https://go.dev), and Go turns it into a native executable, so the installer also adds Go and Git if you don't have them. It adds SDL2 as well, which only windows and games use.
 
 ### Check it
 
@@ -55,6 +43,9 @@ osl run hello.osl
 The first build takes a few seconds while Go compiles OSL's runtime. After that, builds come from a cache and take a fraction of a second.
 :::
 
+> [!note] On Windows
+> The installer doesn't run on Windows. Use it inside [WSL](https://learn.microsoft.com/windows/wsl/install), or try OSL in [the playground](/playground), which needs nothing installed.
+
 ## Set up your editor
 
 `osl lsp` is a language server: diagnostics as you type, completion, hover types, go to definition, rename, formatting and quick fixes. Any editor that speaks the Language Server Protocol can use it. Point the editor's LSP client at the command `osl lsp` for files ending in `.osl`.
@@ -79,7 +70,7 @@ osl lsp check main.osl
 
 ## Build from source
 
-The compiler is open source. To build the newest version yourself:
+The compiler is open source. To build the newest version yourself you need Git and [Go](https://go.dev/dl/) 1.25 or newer:
 
 ```bash
 git clone https://git.rotur.dev/osl/.go osl

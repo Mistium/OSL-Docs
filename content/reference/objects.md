@@ -54,7 +54,9 @@ log {...o, age: 37}.age
 {name, age} = o
 log name age
 string[] keys = o.getKeys().sort()
-for k in keys ( log k ++ "=" ++ o[k] )
+for k in keys (
+  log k ++ "=" ++ o[k]
+)
 ```
 
 ```output
@@ -88,6 +90,14 @@ two words=true
 | `omit(key, ...)` | a new object without those keys | copy |
 | `flip()` | a new object with keys and values swapped | copy |
 | `clone()` | an independent deep copy | copy |
+| `filter(fn)` | a new object of the entries where `fn(key, value)` is `true` | copy |
+| `map(fn)` | a new object with the same keys, each value replaced by `fn(key, value)` | copy |
+| `some(fn)`, `every(fn)` | `true` if `fn(key, value)` is `true` for any entry, or for all of them | |
+| `count(fn)` | how many entries `fn(key, value)` is `true` for | |
+| `groupBy(fn)` | an object of objects: the entries, grouped by what `fn(key, value)` gives | copy |
+| `sum()`, `product()`, `min()`, `max()`, `average()` | worked out over the values, which must be numbers | |
+| `fill(value)` | sets every key to `value` | in place |
+| `isEmpty()` | `true` if there are no keys | |
 | `toStr()` | the object as JSON text | |
 | `toMap()` | the object as a `map` | |
 
@@ -112,6 +122,26 @@ true false
 {"a":1,"b":2} {"b":2,"c":3}
 {"1":"a","2":"b","3":"c"}
 {"a":1,"b":2,"c":3}
+```
+
+The methods that take a function pass it the key and the value, so write it `def(k, v) -> ...`. On a [typed map](#typed-maps) the result is typed too: `map` on a `string[int]` gives a `string[R]`, where `R` is what the function returns.
+
+```osl
+string[int] stock = {apples: 4, pears: 0, plums: 7}
+log stock.filter(def(k, v) -> v > 0)
+string[string] labels = stock.map(def(k, v) -> v ++ " " ++ k)
+log labels
+log stock.sum() stock.max() stock.count(def(k, v) -> v > 0)
+log stock.some(def(k, v) -> v == 0) stock.every(def(k, v) -> v > 0)
+log stock.groupBy(def(k, v) -> if v > 0 then "in" else "out")
+```
+
+```output
+{"apples":4,"plums":7}
+{"apples":"4 apples","pears":"0 pears","plums":"7 plums"}
+11 7 2
+true false
+{"in":{"apples":4,"plums":7},"out":{"pears":0}}
 ```
 
 `delete` and `insert` change the object they are called on and return it. The compiler warns if you assign the result to another name (`b = a.delete("x")`), because both names then refer to the same object; use `omit` for a changed copy.

@@ -314,8 +314,10 @@ string[] logs = ["GET 200 12ms", "POST 500 340ms", "garbage", "GET 404 8ms"]
 int slow = 0
 for entry in logs (
   auto parts = line.findSubmatch(entry)
-  if parts.len == 0 ( continue )
-  if parts[4].as<int> > 100 ( slow++ )
+  if parts.len == 0 continue
+  if parts[4].as<int> > 100 (
+    slow++
+  )
   log parts[2] parts[3]
 )
 log "slow requests:" slow

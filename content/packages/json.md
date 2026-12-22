@@ -59,7 +59,9 @@ string text = `{
 
 Person p = json.parse<Person>(text).unwrap()
 log p.home.city p.home.country
-for v in p.visited ( log v.city "-" v.country )
+for v in p.visited (
+  log v.city "-" v.country
+)
 ```
 
 ```output
@@ -308,18 +310,24 @@ import "std:json"
 import "std:fs"
 
 string[] rows = []
-for i in 1 to 5 ( rows.append(`{"id": ${i}, "payload": {"deep": [1, 2, 3]}}`) )
+for i in 1 to 5 (
+  rows.append(`{"id": ${i}, "payload": {"deep": [1, 2, 3]}}`)
+)
 fs.writeFile("rows.json", "[" ++ rows.join(",") ++ "]").unwrap()
 
 auto s = json.open("rows.json", {maxBytes: 1000000}).unwrap()
 int total = 0
 int records = 0
 for ev in s.events() (
-  if ev.type == "object-start" ( records++ )
+  if ev.type == "object-start" (
+    records++
+  )
   if ev.type == "key" and ev.value == "payload" (
     s.skip().unwrap()
   )
-  if ev.type == "number" ( total += ev.value )
+  if ev.type == "number" (
+    total += ev.value
+  )
 )
 s.close().unwrap()
 log records "records, ids add up to" total
@@ -403,7 +411,9 @@ string text = `{
 }`
 Config c = json.parse<Config>(text).unwrap()
 log c.app
-for s in c.servers ( log s.host ++ ":" ++ s.port )
+for s in c.servers (
+  log s.host ++ ":" ++ s.port
+)
 log c.servers.len
 ```
 
@@ -453,7 +463,11 @@ import "std:json"
 
 string[] inputs = [`{"a": 1}`, `[1, 2]`, `nope`, `{}`]
 for text in inputs (
-  if json.isObject(text) ( log "object" ) else ( log "other" )
+  if json.isObject(text) (
+    log "object"
+  ) else (
+    log "other"
+  )
 )
 ```
 

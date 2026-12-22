@@ -7,11 +7,11 @@
       "functions": [
         {
           "name": "new",
-          "signature": "box2d.new(options?: object) -> *box2d.World",
+          "signature": "box2d.new(options?: {gravity?: object}) -> *box2d.World",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{gravity?: object}",
               "optional": true
             }
           ],
@@ -42,7 +42,7 @@
           "methods": [
             {
               "name": "advance",
-              "signature": "world.advance(ms: number, options?: object) -> result<unit, error>",
+              "signature": "world.advance(ms: number, options?: {positionIterations?: int, velocityIterations?: int}) -> result<unit, error>",
               "params": [
                 {
                   "name": "ms",
@@ -50,7 +50,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{positionIterations?: int, velocityIterations?: int}",
                   "optional": true
                 }
               ],
@@ -73,11 +73,11 @@
             },
             {
               "name": "createBody",
-              "signature": "world.createBody(options?: object) -> *box2d.Body",
+              "signature": "world.createBody(options?: {active?: boolean, allowSleep?: boolean, angle?: number, angularDamping?: number, angularVelocity?: number, awake?: boolean, bullet?: boolean, fixedRotation?: boolean, gravityScale?: number, linearDamping?: number, position?: any, type?: string, velocity?: any, x?: number, y?: number}) -> *box2d.Body",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{active?: boolean, allowSleep?: boolean, angle?: number, angularDamping?: number, angularVelocity?: number, awake?: boolean, bullet?: boolean, fixedRotation?: boolean, gravityScale?: number, linearDamping?: number, position?: any, type?: string, velocity?: any, x?: number, y?: number}",
                   "optional": true
                 }
               ],
@@ -124,7 +124,7 @@
           "methods": [
             {
               "name": "addBox",
-              "signature": "body.addBox(width: number, height: number, options?: object) -> result<unit, error>",
+              "signature": "body.addBox(width: number, height: number, options?: {density?: number, friction?: number, restitution?: number, sensor?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "width",
@@ -136,7 +136,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{density?: number, friction?: number, restitution?: number, sensor?: boolean}",
                   "optional": true
                 }
               ],
@@ -145,7 +145,7 @@
             },
             {
               "name": "addCircle",
-              "signature": "body.addCircle(radius: number, options?: object) -> result<unit, error>",
+              "signature": "body.addCircle(radius: number, options?: {center?: any, density?: number, friction?: number, restitution?: number, sensor?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "radius",
@@ -153,7 +153,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{center?: any, density?: number, friction?: number, restitution?: number, sensor?: boolean}",
                   "optional": true
                 }
               ],
@@ -162,7 +162,7 @@
             },
             {
               "name": "addPolygon",
-              "signature": "body.addPolygon(points: array, options?: object) -> result<unit, error>",
+              "signature": "body.addPolygon(points: array, options?: {density?: number, friction?: number, restitution?: number, sensor?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "points",
@@ -170,7 +170,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{density?: number, friction?: number, restitution?: number, sensor?: boolean}",
                   "optional": true
                 }
               ],
@@ -295,11 +295,11 @@
       "functions": [
         {
           "name": "new",
-          "signature": "cache.new(options?: object) -> *cache.Cache",
+          "signature": "cache.new(options?: {capacity?: int, ttl?: number}) -> *cache.Cache",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{capacity?: int, ttl?: number}",
               "optional": true
             }
           ],
@@ -491,7 +491,7 @@
             },
             {
               "name": "set",
-              "signature": "cache.set(key: string, value: any, options?: object)",
+              "signature": "cache.set(key: string, value: any, options?: {ttl?: number})",
               "params": [
                 {
                   "name": "key",
@@ -503,7 +503,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{ttl?: number}",
                   "optional": true
                 }
               ],
@@ -693,7 +693,7 @@
         },
         {
           "name": "next",
-          "signature": "cron.next(schedule: string, options?: object) -> number",
+          "signature": "cron.next(schedule: string, options?: {from?: number}) -> number",
           "params": [
             {
               "name": "schedule",
@@ -701,7 +701,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{from?: number}",
               "optional": true
             }
           ],
@@ -946,7 +946,7 @@
         },
         {
           "name": "deriveKey",
-          "signature": "crypto.deriveKey(password: string, salt: byte[], options?: object) -> string",
+          "signature": "crypto.deriveKey(password: string, salt: byte[], options?: {hash?: string, iterations?: int, length?: int}) -> string",
           "params": [
             {
               "name": "password",
@@ -958,7 +958,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{hash?: string, iterations?: int, length?: int}",
               "optional": true
             }
           ],
@@ -1074,7 +1074,7 @@
         },
         {
           "name": "hashDirectory",
-          "signature": "crypto.hashDirectory(path: string, options?: object) -> result<string, error>",
+          "signature": "crypto.hashDirectory(path: string, options?: {algorithm?: string}) -> result<string, error>",
           "params": [
             {
               "name": "path",
@@ -1082,7 +1082,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{algorithm?: string}",
               "optional": true
             }
           ],
@@ -1091,7 +1091,7 @@
         },
         {
           "name": "hashFile",
-          "signature": "crypto.hashFile(path: string, options?: object) -> result<string, error>",
+          "signature": "crypto.hashFile(path: string, options?: {algorithm?: string}) -> result<string, error>",
           "params": [
             {
               "name": "path",
@@ -1099,7 +1099,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{algorithm?: string}",
               "optional": true
             }
           ],
@@ -1108,7 +1108,7 @@
         },
         {
           "name": "hashPassword",
-          "signature": "crypto.hashPassword(password: string, options?: object) -> result<string, error>",
+          "signature": "crypto.hashPassword(password: string, options?: {algorithm?: string, cost?: int}) -> result<string, error>",
           "params": [
             {
               "name": "password",
@@ -1116,7 +1116,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{algorithm?: string, cost?: int}",
               "optional": true
             }
           ],
@@ -1331,7 +1331,7 @@
         },
         {
           "name": "parse",
-          "signature": "csv.parse(text: string, options?: object) -> result<object[], error>",
+          "signature": "csv.parse(text: string, options?: {delimiter?: string}) -> result<object[], error>",
           "params": [
             {
               "name": "text",
@@ -1339,7 +1339,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{delimiter?: string}",
               "optional": true
             }
           ],
@@ -1348,7 +1348,7 @@
         },
         {
           "name": "parseFile",
-          "signature": "csv.parseFile(path: string, options?: object) -> result<object[], error>",
+          "signature": "csv.parseFile(path: string, options?: {delimiter?: string}) -> result<object[], error>",
           "params": [
             {
               "name": "path",
@@ -1356,7 +1356,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{delimiter?: string}",
               "optional": true
             }
           ],
@@ -1365,7 +1365,7 @@
         },
         {
           "name": "parseRows",
-          "signature": "csv.parseRows(text: string, options?: object) -> result<string[][], error>",
+          "signature": "csv.parseRows(text: string, options?: {delimiter?: string}) -> result<string[][], error>",
           "params": [
             {
               "name": "text",
@@ -1373,7 +1373,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{delimiter?: string}",
               "optional": true
             }
           ],
@@ -1382,7 +1382,7 @@
         },
         {
           "name": "parseRowsFile",
-          "signature": "csv.parseRowsFile(path: string, options?: object) -> result<string[][], error>",
+          "signature": "csv.parseRowsFile(path: string, options?: {delimiter?: string}) -> result<string[][], error>",
           "params": [
             {
               "name": "path",
@@ -1390,7 +1390,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{delimiter?: string}",
               "optional": true
             }
           ],
@@ -1399,7 +1399,7 @@
         },
         {
           "name": "stringify",
-          "signature": "csv.stringify(data: any, options?: object) -> string",
+          "signature": "csv.stringify(data: any, options?: {columns?: array, delimiter?: string, header?: boolean}) -> string",
           "params": [
             {
               "name": "data",
@@ -1407,7 +1407,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{columns?: array, delimiter?: string, header?: boolean}",
               "optional": true
             }
           ],
@@ -1508,7 +1508,7 @@
         },
         {
           "name": "parse",
-          "signature": "date.parse(text: string, options?: object) -> result<date.DateTime, error>",
+          "signature": "date.parse(text: string, options?: {format?: string, timezone?: string}) -> result<date.DateTime, error>",
           "params": [
             {
               "name": "text",
@@ -1516,7 +1516,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{format?: string, timezone?: string}",
               "optional": true
             }
           ],
@@ -2316,7 +2316,7 @@
             },
             {
               "name": "find",
-              "signature": "collection.find(filter: object, options?: object) -> result<object[], error>",
+              "signature": "collection.find(filter: object, options?: {limit?: int, skip?: int, sort?: object}) -> result<object[], error>",
               "params": [
                 {
                   "name": "filter",
@@ -2324,7 +2324,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int, skip?: int, sort?: object}",
                   "optional": true
                 }
               ],
@@ -2753,7 +2753,7 @@
       "functions": [
         {
           "name": "chars",
-          "signature": "diff.chars(oldText: string, newText: string, options?: object) -> *diff.Diff",
+          "signature": "diff.chars(oldText: string, newText: string, options?: {context?: int}) -> *diff.Diff",
           "params": [
             {
               "name": "oldText",
@@ -2765,7 +2765,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{context?: int}",
               "optional": true
             }
           ],
@@ -2774,7 +2774,7 @@
         },
         {
           "name": "text",
-          "signature": "diff.text(oldText: string, newText: string, options?: object) -> *diff.Diff",
+          "signature": "diff.text(oldText: string, newText: string, options?: {context?: int}) -> *diff.Diff",
           "params": [
             {
               "name": "oldText",
@@ -2786,7 +2786,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{context?: int}",
               "optional": true
             }
           ],
@@ -2795,7 +2795,7 @@
         },
         {
           "name": "words",
-          "signature": "diff.words(oldText: string, newText: string, options?: object) -> *diff.Diff",
+          "signature": "diff.words(oldText: string, newText: string, options?: {context?: int}) -> *diff.Diff",
           "params": [
             {
               "name": "oldText",
@@ -2807,7 +2807,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{context?: int}",
               "optional": true
             }
           ],
@@ -2944,7 +2944,7 @@
             },
             {
               "name": "attachFile",
-              "signature": "email.attachFile(path: string, options?: object) -> result<unit, error>",
+              "signature": "email.attachFile(path: string, options?: {name?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "path",
@@ -2952,7 +2952,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{name?: string}",
                   "optional": true
                 }
               ],
@@ -3048,7 +3048,7 @@
             },
             {
               "name": "send",
-              "signature": "email.send(host: string, options?: object) -> result<unit, error>",
+              "signature": "email.send(host: string, options?: {password?: string, port?: int, timeout?: number, tls?: string, username?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "host",
@@ -3056,7 +3056,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{password?: string, port?: int, timeout?: number, tls?: string, username?: string}",
                   "optional": true
                 }
               ],
@@ -3077,7 +3077,7 @@
             },
             {
               "name": "setBody",
-              "signature": "email.setBody(body: string, options?: object)",
+              "signature": "email.setBody(body: string, options?: {html?: boolean, wrap?: int})",
               "params": [
                 {
                   "name": "body",
@@ -3085,7 +3085,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{html?: boolean, wrap?: int}",
                   "optional": true
                 }
               ],
@@ -3777,11 +3777,11 @@
             },
             {
               "name": "apply",
-              "signature": "file.apply(options?: object) -> result<unit, error>",
+              "signature": "file.apply(options?: {override?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{override?: boolean}",
                   "optional": true
                 }
               ],
@@ -4202,7 +4202,7 @@
         },
         {
           "name": "copy",
-          "signature": "fs.copy(from: string, to: string, options?: object) -> result<unit, error>",
+          "signature": "fs.copy(from: string, to: string, options?: {overwrite?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "from",
@@ -4214,7 +4214,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{overwrite?: boolean}",
               "optional": true
             }
           ],
@@ -4389,7 +4389,7 @@
         },
         {
           "name": "mkdir",
-          "signature": "fs.mkdir(path: string, options?: object) -> result<unit, error>",
+          "signature": "fs.mkdir(path: string, options?: {recursive?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -4397,7 +4397,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{recursive?: boolean}",
               "optional": true
             }
           ],
@@ -4418,7 +4418,7 @@
         },
         {
           "name": "open",
-          "signature": "fs.open(path: string, options?: object) -> result<*fs.File, error>",
+          "signature": "fs.open(path: string, options?: {mode?: string}) -> result<*fs.File, error>",
           "params": [
             {
               "name": "path",
@@ -4426,7 +4426,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{mode?: string}",
               "optional": true
             }
           ],
@@ -4515,7 +4515,7 @@
         },
         {
           "name": "remove",
-          "signature": "fs.remove(path: string, options?: object) -> result<unit, error>",
+          "signature": "fs.remove(path: string, options?: {force?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -4523,7 +4523,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{force?: boolean}",
               "optional": true
             }
           ],
@@ -4750,7 +4750,7 @@
         },
         {
           "name": "writeFile",
-          "signature": "fs.writeFile(path: string, text: string, options?: object) -> result<unit, error>",
+          "signature": "fs.writeFile(path: string, text: string, options?: {durable?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -4762,7 +4762,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{durable?: boolean}",
               "optional": true
             }
           ],
@@ -4771,7 +4771,7 @@
         },
         {
           "name": "writeFileBytes",
-          "signature": "fs.writeFileBytes(path: string, data: any, options?: object) -> result<unit, error>",
+          "signature": "fs.writeFileBytes(path: string, data: any, options?: {durable?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -4783,7 +4783,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{durable?: boolean}",
               "optional": true
             }
           ],
@@ -5071,7 +5071,7 @@
             },
             {
               "name": "removeDir",
-              "signature": "fTP.removeDir(path: string, options?: object) -> result<unit, error>",
+              "signature": "fTP.removeDir(path: string, options?: {recursive?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "path",
@@ -5079,7 +5079,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{recursive?: boolean}",
                   "optional": true
                 }
               ],
@@ -6401,7 +6401,7 @@
       "functions": [
         {
           "name": "evaluate",
-          "signature": "js.evaluate(code: string, options?: object) -> result<any, error>",
+          "signature": "js.evaluate(code: string, options?: {memoryLimit?: int, timeout?: number}) -> result<any, error>",
           "params": [
             {
               "name": "code",
@@ -6409,7 +6409,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{memoryLimit?: int, timeout?: number}",
               "optional": true
             }
           ],
@@ -6463,7 +6463,7 @@
         },
         {
           "name": "open",
-          "signature": "json.open(path: string, options?: object) -> result<*json.Stream, error>",
+          "signature": "json.open(path: string, options?: {maxBytes?: int}) -> result<*json.Stream, error>",
           "params": [
             {
               "name": "path",
@@ -6471,7 +6471,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int}",
               "optional": true
             }
           ],
@@ -6480,7 +6480,7 @@
         },
         {
           "name": "parse",
-          "signature": "json.parse(text: any, options?: object) -> result<any, error>",
+          "signature": "json.parse(text: any, options?: {type?: string}) -> result<any, error>",
           "params": [
             {
               "name": "text",
@@ -6488,7 +6488,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{type?: string}",
               "optional": true
             }
           ],
@@ -6497,7 +6497,7 @@
         },
         {
           "name": "parseFile",
-          "signature": "json.parseFile(path: string, options?: object) -> result<any, error>",
+          "signature": "json.parseFile(path: string, options?: {type?: string}) -> result<any, error>",
           "params": [
             {
               "name": "path",
@@ -6505,7 +6505,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{type?: string}",
               "optional": true
             }
           ],
@@ -6514,7 +6514,7 @@
         },
         {
           "name": "stringify",
-          "signature": "json.stringify(value: any, options?: object) -> string",
+          "signature": "json.stringify(value: any, options?: {indent?: int}) -> string",
           "params": [
             {
               "name": "value",
@@ -6522,7 +6522,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{indent?: int}",
               "optional": true
             }
           ],
@@ -6551,11 +6551,11 @@
             },
             {
               "name": "readObject",
-              "signature": "stream.readObject(options?: object) -> result<object, error>",
+              "signature": "stream.readObject(options?: {maxKeys?: int, stringsOnly?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{maxKeys?: int, stringsOnly?: boolean}",
                   "optional": true
                 }
               ],
@@ -6601,7 +6601,7 @@
         },
         {
           "name": "create",
-          "signature": "jwt.create(claims: object, secret: byte[], options?: object) -> result<string, error>",
+          "signature": "jwt.create(claims: object, secret: byte[], options?: {algorithm?: string, expiresIn?: number}) -> result<string, error>",
           "params": [
             {
               "name": "claims",
@@ -6613,7 +6613,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{algorithm?: string, expiresIn?: number}",
               "optional": true
             }
           ],
@@ -6646,7 +6646,7 @@
         },
         {
           "name": "renew",
-          "signature": "jwt.renew(token: string, secret: byte[], options?: object) -> result<string, error>",
+          "signature": "jwt.renew(token: string, secret: byte[], options?: {algorithm?: string, expiresIn?: number}) -> result<string, error>",
           "params": [
             {
               "name": "token",
@@ -6658,7 +6658,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{algorithm?: string, expiresIn?: number}",
               "optional": true
             }
           ],
@@ -6693,7 +6693,7 @@
         },
         {
           "name": "at",
-          "signature": "layout.at(node: ui.Node, x: number, y: number, options?: object) -> {height: number, key: string, tag: string, text: string, width: number, x: number, y: number}?",
+          "signature": "layout.at(node: ui.Node, x: number, y: number, options?: {height?: number, width?: number}) -> {height: number, key: string, tag: string, text: string, width: number, x: number, y: number}?",
           "params": [
             {
               "name": "node",
@@ -6709,7 +6709,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{height?: number, width?: number}",
               "optional": true
             }
           ],
@@ -6734,7 +6734,7 @@
         },
         {
           "name": "boxes",
-          "signature": "layout.boxes(node: ui.Node, options?: object) -> {height: number, key: string, tag: string, text: string, width: number, x: number, y: number}[]",
+          "signature": "layout.boxes(node: ui.Node, options?: {height?: number, width?: number}) -> {height: number, key: string, tag: string, text: string, width: number, x: number, y: number}[]",
           "params": [
             {
               "name": "node",
@@ -6742,7 +6742,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{height?: number, width?: number}",
               "optional": true
             }
           ],
@@ -6793,6 +6793,19 @@
           ],
           "returns": "ui.Node",
           "doc": "column builds a <column>: children stacked top to bottom.\n\n\tlayout.column({gap: 8, pad: 16}, [layout.text({size: 20}, \"Hi\")])"
+        },
+        {
+          "name": "editor",
+          "signature": "layout.editor(options?: object) -> ui.Node",
+          "params": [
+            {
+              "name": "options",
+              "type": "object",
+              "optional": true
+            }
+          ],
+          "returns": "ui.Node",
+          "doc": "editor builds a multiline code editor with optional syntax colouring."
         },
         {
           "name": "find",
@@ -6886,7 +6899,7 @@
         },
         {
           "name": "measure",
-          "signature": "layout.measure(node: ui.Node, options?: object) -> {height: number, width: number}",
+          "signature": "layout.measure(node: ui.Node, options?: {maxWidth?: number}) -> {height: number, width: number}",
           "params": [
             {
               "name": "node",
@@ -6894,7 +6907,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxWidth?: number}",
               "optional": true
             }
           ],
@@ -7227,7 +7240,7 @@
         },
         {
           "name": "progress",
-          "signature": "log.progress(current: number, total: number, options?: object)",
+          "signature": "log.progress(current: number, total: number, options?: {label?: string, width?: int})",
           "params": [
             {
               "name": "current",
@@ -7239,7 +7252,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{label?: string, width?: int}",
               "optional": true
             }
           ],
@@ -7399,7 +7412,7 @@
       "functions": [
         {
           "name": "eval",
-          "signature": "lua.eval(code: string, options?: object) -> result<any, error>",
+          "signature": "lua.eval(code: string, options?: {timeout?: number}) -> result<any, error>",
           "params": [
             {
               "name": "code",
@@ -7407,7 +7420,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -7416,7 +7429,7 @@
         },
         {
           "name": "evalFile",
-          "signature": "lua.evalFile(path: string, options?: object) -> result<any, error>",
+          "signature": "lua.evalFile(path: string, options?: {timeout?: number}) -> result<any, error>",
           "params": [
             {
               "name": "path",
@@ -7424,7 +7437,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -7433,11 +7446,11 @@
         },
         {
           "name": "new",
-          "signature": "lua.new(options?: object) -> *lua.State",
+          "signature": "lua.new(options?: {timeout?: number}) -> *lua.State",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -7446,7 +7459,7 @@
         },
         {
           "name": "run",
-          "signature": "lua.run(code: string, options?: object) -> result<unit, error>",
+          "signature": "lua.run(code: string, options?: {timeout?: number}) -> result<unit, error>",
           "params": [
             {
               "name": "code",
@@ -7454,7 +7467,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -8391,7 +8404,7 @@
         },
         {
           "name": "standardDeviation",
-          "signature": "math.standardDeviation(numbers: number[], options?: object) -> result<number, error>",
+          "signature": "math.standardDeviation(numbers: number[], options?: {sample?: boolean}) -> result<number, error>",
           "params": [
             {
               "name": "numbers",
@@ -8399,7 +8412,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{sample?: boolean}",
               "optional": true
             }
           ],
@@ -8488,7 +8501,7 @@
         },
         {
           "name": "variance",
-          "signature": "math.variance(numbers: number[], options?: object) -> result<number, error>",
+          "signature": "math.variance(numbers: number[], options?: {sample?: boolean}) -> result<number, error>",
           "params": [
             {
               "name": "numbers",
@@ -8496,7 +8509,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{sample?: boolean}",
               "optional": true
             }
           ],
@@ -8571,7 +8584,7 @@
         },
         {
           "name": "toHTML",
-          "signature": "md.toHTML(text: string, options?: object) -> string",
+          "signature": "md.toHTML(text: string, options?: {unsafe?: boolean}) -> string",
           "params": [
             {
               "name": "text",
@@ -8579,7 +8592,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{unsafe?: boolean}",
               "optional": true
             }
           ],
@@ -8597,7 +8610,7 @@
       "functions": [
         {
           "name": "dump",
-          "signature": "mem.dump(path: string, options?: object) -> result<unit, error>",
+          "signature": "mem.dump(path: string, options?: {profile?: string}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -8605,7 +8618,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{profile?: string}",
               "optional": true
             }
           ],
@@ -8892,7 +8905,7 @@
         },
         {
           "name": "connect",
-          "signature": "net.connect(network: string, address: string, options?: object) -> result<*net.TCPConn, error>",
+          "signature": "net.connect(network: string, address: string, options?: {timeout?: number}) -> result<*net.TCPConn, error>",
           "params": [
             {
               "name": "network",
@@ -8904,7 +8917,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -9046,7 +9059,7 @@
             },
             {
               "name": "write",
-              "signature": "tCPConn.write(data: any, options?: object) -> result<unit, error>",
+              "signature": "tCPConn.write(data: any, options?: {timeout?: number}) -> result<unit, error>",
               "params": [
                 {
                   "name": "data",
@@ -9054,7 +9067,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -9190,7 +9203,7 @@
         },
         {
           "name": "send",
-          "signature": "notify.send(title: string, message: string, options?: object) -> result<unit, error>",
+          "signature": "notify.send(title: string, message: string, options?: {sound?: string}) -> result<unit, error>",
           "params": [
             {
               "name": "title",
@@ -9202,7 +9215,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{sound?: string}",
               "optional": true
             }
           ],
@@ -9229,7 +9242,7 @@
       "functions": [
         {
           "name": "new",
-          "signature": "originchats.new(url: string, options?: object) -> *originchats.Client",
+          "signature": "originchats.new(url: string, options?: {clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, signing?: boolean, timeout?: number, token?: string, username?: string}) -> *originchats.Client",
           "params": [
             {
               "name": "url",
@@ -9237,7 +9250,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, signing?: boolean, timeout?: number, token?: string, username?: string}",
               "optional": true
             }
           ],
@@ -9259,7 +9272,7 @@
         },
         {
           "name": "newPoll",
-          "signature": "originchats.newPoll(question: string, choices: array, options?: object) -> *originchats.Embed",
+          "signature": "originchats.newPoll(question: string, choices: array, options?: {multiselect?: boolean}) -> *originchats.Embed",
           "params": [
             {
               "name": "question",
@@ -9271,7 +9284,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{multiselect?: boolean}",
               "optional": true
             }
           ],
@@ -9314,7 +9327,7 @@
             },
             {
               "name": "call",
-              "signature": "client.call(payload: object, options?: object) -> result<any, error>",
+              "signature": "client.call(payload: object, options?: {wait?: boolean}) -> result<any, error>",
               "params": [
                 {
                   "name": "payload",
@@ -9322,7 +9335,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{wait?: boolean}",
                   "optional": true
                 }
               ],
@@ -9496,7 +9509,7 @@
             },
             {
               "name": "kickUser",
-              "signature": "client.kickUser(username: string, options?: object) -> result<unit, error>",
+              "signature": "client.kickUser(username: string, options?: {reason?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "username",
@@ -9504,7 +9517,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{reason?: string}",
                   "optional": true
                 }
               ],
@@ -9534,7 +9547,7 @@
             },
             {
               "name": "muteUser",
-              "signature": "client.muteUser(username: string, duration: number, options?: object) -> result<unit, error>",
+              "signature": "client.muteUser(username: string, duration: number, options?: {reason?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "username",
@@ -9546,7 +9559,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{reason?: string}",
                   "optional": true
                 }
               ],
@@ -9604,11 +9617,11 @@
             },
             {
               "name": "recentPings",
-              "signature": "client.recentPings(options?: object) -> result<array, error>",
+              "signature": "client.recentPings(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -9847,7 +9860,7 @@
             },
             {
               "name": "updateStatus",
-              "signature": "client.updateStatus(status: string, options?: object) -> result<unit, error>",
+              "signature": "client.updateStatus(status: string, options?: {text?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "status",
@@ -9855,7 +9868,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{text?: string}",
                   "optional": true
                 }
               ],
@@ -9864,7 +9877,7 @@
             },
             {
               "name": "uploadBytes",
-              "signature": "client.uploadBytes(name: string, data: byte[], options?: object) -> result<object, error>",
+              "signature": "client.uploadBytes(name: string, data: byte[], options?: {mimeType?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "name",
@@ -9876,7 +9889,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{mimeType?: string}",
                   "optional": true
                 }
               ],
@@ -9885,7 +9898,7 @@
             },
             {
               "name": "uploadFile",
-              "signature": "client.uploadFile(path: string, options?: object) -> result<object, error>",
+              "signature": "client.uploadFile(path: string, options?: {mimeType?: string, name?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "path",
@@ -9893,7 +9906,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{mimeType?: string, name?: string}",
                   "optional": true
                 }
               ],
@@ -10061,11 +10074,11 @@
             },
             {
               "name": "listThreads",
-              "signature": "channel.listThreads(options?: object) -> result<array, error>",
+              "signature": "channel.listThreads(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -10086,11 +10099,11 @@
             },
             {
               "name": "markRead",
-              "signature": "channel.markRead(options?: object) -> result<unit, error>",
+              "signature": "channel.markRead(options?: {messageID?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{messageID?: string}",
                   "optional": true
                 }
               ],
@@ -10216,7 +10229,7 @@
             },
             {
               "name": "send",
-              "signature": "channel.send(content: string, options?: object) -> result<*originchats.Message, error>",
+              "signature": "channel.send(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean, replyTo?: string}) -> result<*originchats.Message, error>",
               "params": [
                 {
                   "name": "content",
@@ -10224,7 +10237,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean, replyTo?: string}",
                   "optional": true
                 }
               ],
@@ -10341,7 +10354,7 @@
             },
             {
               "name": "edit",
-              "signature": "message.edit(content: string, options?: object) -> result<unit, error>",
+              "signature": "message.edit(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "content",
@@ -10349,7 +10362,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean}",
                   "optional": true
                 }
               ],
@@ -10501,7 +10514,7 @@
             },
             {
               "name": "reply",
-              "signature": "message.reply(content: string, options?: object) -> result<*originchats.Message, error>",
+              "signature": "message.reply(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean}) -> result<*originchats.Message, error>",
               "params": [
                 {
                   "name": "content",
@@ -10509,7 +10522,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean}",
                   "optional": true
                 }
               ],
@@ -10766,7 +10779,7 @@
           "methods": [
             {
               "name": "addBoolean",
-              "signature": "slashCommand.addBoolean(name: string, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addBoolean(name: string, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10774,7 +10787,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10783,7 +10796,7 @@
             },
             {
               "name": "addChoices",
-              "signature": "slashCommand.addChoices(name: string, choices: array, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addChoices(name: string, choices: array, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10795,7 +10808,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10804,7 +10817,7 @@
             },
             {
               "name": "addInteger",
-              "signature": "slashCommand.addInteger(name: string, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addInteger(name: string, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10812,7 +10825,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10821,7 +10834,7 @@
             },
             {
               "name": "addNumber",
-              "signature": "slashCommand.addNumber(name: string, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addNumber(name: string, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10829,7 +10842,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10850,7 +10863,7 @@
             },
             {
               "name": "addString",
-              "signature": "slashCommand.addString(name: string, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addString(name: string, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10858,7 +10871,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10867,7 +10880,7 @@
             },
             {
               "name": "addUser",
-              "signature": "slashCommand.addUser(name: string, options?: object) -> *originchats.SlashCommand",
+              "signature": "slashCommand.addUser(name: string, options?: {description?: string, required?: boolean}) -> *originchats.SlashCommand",
               "params": [
                 {
                   "name": "name",
@@ -10875,7 +10888,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, required?: boolean}",
                   "optional": true
                 }
               ],
@@ -10948,7 +10961,7 @@
           "methods": [
             {
               "name": "addField",
-              "signature": "embed.addField(name: string, value: string, options?: object) -> *originchats.Embed",
+              "signature": "embed.addField(name: string, value: string, options?: {inline?: boolean}) -> *originchats.Embed",
               "params": [
                 {
                   "name": "name",
@@ -10960,7 +10973,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{inline?: boolean}",
                   "optional": true
                 }
               ],
@@ -10969,7 +10982,7 @@
             },
             {
               "name": "asPoll",
-              "signature": "embed.asPoll(question: string, choices: array, options?: object) -> *originchats.Embed",
+              "signature": "embed.asPoll(question: string, choices: array, options?: {multiselect?: boolean}) -> *originchats.Embed",
               "params": [
                 {
                   "name": "question",
@@ -10981,7 +10994,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{multiselect?: boolean}",
                   "optional": true
                 }
               ],
@@ -11117,7 +11130,7 @@
             },
             {
               "name": "withAuthor",
-              "signature": "embed.withAuthor(name: string, options?: object) -> *originchats.Embed",
+              "signature": "embed.withAuthor(name: string, options?: {iconURL?: string, url?: string}) -> *originchats.Embed",
               "params": [
                 {
                   "name": "name",
@@ -11125,7 +11138,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{iconURL?: string, url?: string}",
                   "optional": true
                 }
               ],
@@ -11134,7 +11147,7 @@
             },
             {
               "name": "withFooter",
-              "signature": "embed.withFooter(text: string, options?: object) -> *originchats.Embed",
+              "signature": "embed.withFooter(text: string, options?: {iconURL?: string}) -> *originchats.Embed",
               "params": [
                 {
                   "name": "text",
@@ -11142,7 +11155,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{iconURL?: string}",
                   "optional": true
                 }
               ],
@@ -11152,6 +11165,55 @@
           ]
         }
       ]
+    },
+    {
+      "name": "osl",
+      "import": "std:osl",
+      "description": "Compile and transpile OSL programs with the compiler that built this program.",
+      "functions": [
+        {
+          "name": "compile",
+          "signature": "osl.compile(path: string, output: string, options?: osl.CompileOptions) -> result<unit, error>",
+          "params": [
+            {
+              "name": "path",
+              "type": "string"
+            },
+            {
+              "name": "output",
+              "type": "string"
+            },
+            {
+              "name": "options",
+              "type": "osl.CompileOptions",
+              "optional": true
+            }
+          ],
+          "returns": "result<unit, error>",
+          "doc": "compile builds the OSL project at path into a native executable at output,\nusing the compiler that built this program. Options: noCache (boolean)\npasses --no-cache to the compiler, and optimise (boolean) passes\n--optimise. Fails with NotFoundError when the source or compiler is\nmissing, and RuntimeError with the compiler's output when it fails."
+        },
+        {
+          "name": "transpile",
+          "signature": "osl.transpile(path: string) -> result<string, error>",
+          "params": [
+            {
+              "name": "path",
+              "type": "string"
+            }
+          ],
+          "returns": "result<string, error>",
+          "doc": "transpile returns the Go source for the OSL project at path, using the\ncompiler that built this program. Fails like osl.compile."
+        },
+        {
+          "name": "version",
+          "signature": "osl.version() -> result<string, error>",
+          "params": [],
+          "returns": "result<string, error>",
+          "doc": "version returns the compiler's version string, such as \"25.7.1\"."
+        }
+      ],
+      "constants": [],
+      "types": []
     },
     {
       "name": "pdf",
@@ -11196,11 +11258,11 @@
         },
         {
           "name": "new",
-          "signature": "pdf.new(options?: object) -> *pdf.Document",
+          "signature": "pdf.new(options?: {author?: string, fontSize?: number, height?: number, landscape?: boolean, margin?: number, pageSize?: string, subject?: string, title?: string, width?: number}) -> *pdf.Document",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{author?: string, fontSize?: number, height?: number, landscape?: boolean, margin?: number, pageSize?: string, subject?: string, title?: string, width?: number}",
               "optional": true
             }
           ],
@@ -11231,7 +11293,7 @@
           "methods": [
             {
               "name": "addBookmark",
-              "signature": "document.addBookmark(title: string, page: int, options?: object)",
+              "signature": "document.addBookmark(title: string, page: int, options?: {level?: int})",
               "params": [
                 {
                   "name": "title",
@@ -11243,7 +11305,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{level?: int}",
                   "optional": true
                 }
               ],
@@ -11345,7 +11407,7 @@
             },
             {
               "name": "line",
-              "signature": "document.line(from: object, to: object, options?: object)",
+              "signature": "document.line(from: object, to: object, options?: {color?: any, lineWidth?: number})",
               "params": [
                 {
                   "name": "from",
@@ -11357,7 +11419,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{color?: any, lineWidth?: number}",
                   "optional": true
                 }
               ],
@@ -11520,7 +11582,7 @@
             },
             {
               "name": "text",
-              "signature": "document.text(content: string, options?: object)",
+              "signature": "document.text(content: string, options?: {color?: any, wrap?: boolean, x?: number, y?: number})",
               "params": [
                 {
                   "name": "content",
@@ -11528,7 +11590,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{color?: any, wrap?: boolean, x?: number, y?: number}",
                   "optional": true
                 }
               ],
@@ -11684,7 +11746,7 @@
         },
         {
           "name": "run",
-          "signature": "process.run(command: string, args: array, options?: object) -> result<{code: int, ok: boolean, stderr: string, stdout: string, truncated: boolean}, error>",
+          "signature": "process.run(command: string, args: array, options?: {check?: boolean, cwd?: string, env?: object, input?: string, maxOutput?: int, timeout?: number}) -> result<{code: int, ok: boolean, stderr: string, stdout: string, truncated: boolean}, error>",
           "params": [
             {
               "name": "command",
@@ -11696,7 +11758,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{check?: boolean, cwd?: string, env?: object, input?: string, maxOutput?: int, timeout?: number}",
               "optional": true
             }
           ],
@@ -11721,7 +11783,7 @@
         },
         {
           "name": "start",
-          "signature": "process.start(command: string, args: array, options?: object) -> result<*process.Child, error>",
+          "signature": "process.start(command: string, args: array, options?: {cwd?: string, env?: object, input?: string, maxOutput?: int}) -> result<*process.Child, error>",
           "params": [
             {
               "name": "command",
@@ -11733,7 +11795,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{cwd?: string, env?: object, input?: string, maxOutput?: int}",
               "optional": true
             }
           ],
@@ -12063,7 +12125,7 @@
         },
         {
           "name": "modules",
-          "signature": "qr.modules(text: string, options?: object) -> result<boolean[][], error>",
+          "signature": "qr.modules(text: string, options?: {kind?: string, level?: string}) -> result<boolean[][], error>",
           "params": [
             {
               "name": "text",
@@ -12071,7 +12133,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{kind?: string, level?: string}",
               "optional": true
             }
           ],
@@ -12430,7 +12492,7 @@
         },
         {
           "name": "gridCell",
-          "signature": "raygui.gridCell(bounds: any, spacing: number, options?: object) -> {column: int, row: int}?",
+          "signature": "raygui.gridCell(bounds: any, spacing: number, options?: {subdivisions?: int, text?: string}) -> {column: int, row: int}?",
           "params": [
             {
               "name": "bounds",
@@ -12442,7 +12504,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{subdivisions?: int, text?: string}",
               "optional": true
             }
           ],
@@ -12466,7 +12528,7 @@
         },
         {
           "name": "icon",
-          "signature": "raygui.icon(id: int, position: any, options?: object)",
+          "signature": "raygui.icon(id: int, position: any, options?: {color?: any, scale?: int})",
           "params": [
             {
               "name": "id",
@@ -12478,7 +12540,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{color?: any, scale?: int}",
               "optional": true
             }
           ],
@@ -12502,7 +12564,7 @@
         },
         {
           "name": "inputDialog",
-          "signature": "raygui.inputDialog(bounds: any, state: object, options?: object) -> {button: int?, text: string}",
+          "signature": "raygui.inputDialog(bounds: any, state: object, options?: {buttons?: array, maxLength?: int, message?: string, secret?: boolean, title?: string}) -> {button: int?, text: string}",
           "params": [
             {
               "name": "bounds",
@@ -12514,7 +12576,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{buttons?: array, maxLength?: int, message?: string, secret?: boolean, title?: string}",
               "optional": true
             }
           ],
@@ -12620,7 +12682,7 @@
         },
         {
           "name": "messageDialog",
-          "signature": "raygui.messageDialog(bounds: any, message: string, options?: object) -> int?",
+          "signature": "raygui.messageDialog(bounds: any, message: string, options?: {buttons?: array, title?: string}) -> int?",
           "params": [
             {
               "name": "bounds",
@@ -12632,7 +12694,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{buttons?: array, title?: string}",
               "optional": true
             }
           ],
@@ -12656,7 +12718,7 @@
         },
         {
           "name": "progress",
-          "signature": "raygui.progress(bounds: any, value: number, options?: object)",
+          "signature": "raygui.progress(bounds: any, value: number, options?: {max?: number, min?: number, textLeft?: string, textRight?: string})",
           "params": [
             {
               "name": "bounds",
@@ -12668,7 +12730,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: number, min?: number, textLeft?: string, textRight?: string}",
               "optional": true
             }
           ],
@@ -12676,7 +12738,7 @@
         },
         {
           "name": "scrollSlider",
-          "signature": "raygui.scrollSlider(bounds: any, value: int, options?: object) -> int",
+          "signature": "raygui.scrollSlider(bounds: any, value: int, options?: {max?: int, min?: int}) -> int",
           "params": [
             {
               "name": "bounds",
@@ -12688,7 +12750,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: int, min?: int}",
               "optional": true
             }
           ],
@@ -12697,7 +12759,7 @@
         },
         {
           "name": "scrollView",
-          "signature": "raygui.scrollView(bounds: any, content: any, options?: object) -> {scroll: {x: number, y: number}, view: {height: number, width: number, x: number, y: number}}",
+          "signature": "raygui.scrollView(bounds: any, content: any, options?: {scroll?: any, title?: string}) -> {scroll: {x: number, y: number}, view: {height: number, width: number, x: number, y: number}}",
           "params": [
             {
               "name": "bounds",
@@ -12709,7 +12771,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{scroll?: any, title?: string}",
               "optional": true
             }
           ],
@@ -12781,7 +12843,7 @@
         },
         {
           "name": "spinBox",
-          "signature": "raygui.spinBox(bounds: any, state: object, options?: object) -> {editing: boolean, value: int}",
+          "signature": "raygui.spinBox(bounds: any, state: object, options?: {max?: int, min?: int, text?: string}) -> {editing: boolean, value: int}",
           "params": [
             {
               "name": "bounds",
@@ -12793,7 +12855,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: int, min?: int, text?: string}",
               "optional": true
             }
           ],
@@ -12876,7 +12938,7 @@
         },
         {
           "name": "textField",
-          "signature": "raygui.textField(bounds: any, state: object, options?: object) -> {editing: boolean, text: string}",
+          "signature": "raygui.textField(bounds: any, state: object, options?: {maxLength?: int}) -> {editing: boolean, text: string}",
           "params": [
             {
               "name": "bounds",
@@ -12888,7 +12950,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxLength?: int}",
               "optional": true
             }
           ],
@@ -12955,7 +13017,7 @@
         },
         {
           "name": "valueBar",
-          "signature": "raygui.valueBar(bounds: any, value: number, options?: object) -> number",
+          "signature": "raygui.valueBar(bounds: any, value: number, options?: {max?: number, min?: number, textLeft?: string, textRight?: string}) -> number",
           "params": [
             {
               "name": "bounds",
@@ -12967,7 +13029,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: number, min?: number, textLeft?: string, textRight?: string}",
               "optional": true
             }
           ],
@@ -12976,7 +13038,7 @@
         },
         {
           "name": "valueField",
-          "signature": "raygui.valueField(bounds: any, state: object, options?: object) -> {editing: boolean, value: int}",
+          "signature": "raygui.valueField(bounds: any, state: object, options?: {max?: int, min?: int, text?: string}) -> {editing: boolean, value: int}",
           "params": [
             {
               "name": "bounds",
@@ -12988,7 +13050,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: int, min?: int, text?: string}",
               "optional": true
             }
           ],
@@ -12997,7 +13059,7 @@
         },
         {
           "name": "valueSlider",
-          "signature": "raygui.valueSlider(bounds: any, value: number, options?: object) -> number",
+          "signature": "raygui.valueSlider(bounds: any, value: number, options?: {max?: number, min?: number, textLeft?: string, textRight?: string}) -> number",
           "params": [
             {
               "name": "bounds",
@@ -13009,7 +13071,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{max?: number, min?: number, textLeft?: string, textRight?: string}",
               "optional": true
             }
           ],
@@ -13059,11 +13121,11 @@
         },
         {
           "name": "camera",
-          "signature": "raylib.camera(options?: object) -> *raylib.Camera",
+          "signature": "raylib.camera(options?: {fovy?: number, position?: any, projection?: string, target?: any, up?: any}) -> *raylib.Camera",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{fovy?: number, position?: any, projection?: string, target?: any, up?: any}",
               "optional": true
             }
           ],
@@ -13072,11 +13134,11 @@
         },
         {
           "name": "camera2D",
-          "signature": "raylib.camera2D(options?: object) -> *raylib.Camera2D",
+          "signature": "raylib.camera2D(options?: {offset?: any, rotation?: number, target?: any, zoom?: number}) -> *raylib.Camera2D",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{offset?: any, rotation?: number, target?: any, zoom?: number}",
               "optional": true
             }
           ],
@@ -13085,7 +13147,7 @@
         },
         {
           "name": "circle",
-          "signature": "raylib.circle(center: any, radius: number, color: any, options?: object)",
+          "signature": "raylib.circle(center: any, radius: number, color: any, options?: {lineWidth?: number})",
           "params": [
             {
               "name": "center",
@@ -13101,7 +13163,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{lineWidth?: number}",
               "optional": true
             }
           ],
@@ -13138,7 +13200,7 @@
         },
         {
           "name": "compileShader",
-          "signature": "raylib.compileShader(code: string, options?: object) -> result<*raylib.Shader, error>",
+          "signature": "raylib.compileShader(code: string, options?: {vertex?: string}) -> result<*raylib.Shader, error>",
           "params": [
             {
               "name": "code",
@@ -13146,7 +13208,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{vertex?: string}",
               "optional": true
             }
           ],
@@ -13155,7 +13217,7 @@
         },
         {
           "name": "compileShaderFile",
-          "signature": "raylib.compileShaderFile(path: string, options?: object) -> result<*raylib.Shader, error>",
+          "signature": "raylib.compileShaderFile(path: string, options?: {vertex?: string}) -> result<*raylib.Shader, error>",
           "params": [
             {
               "name": "path",
@@ -13163,7 +13225,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{vertex?: string}",
               "optional": true
             }
           ],
@@ -13172,7 +13234,7 @@
         },
         {
           "name": "cube",
-          "signature": "raylib.cube(center: any, size: any, color: any, options?: object)",
+          "signature": "raylib.cube(center: any, size: any, color: any, options?: {wireframe?: boolean})",
           "params": [
             {
               "name": "center",
@@ -13188,7 +13250,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{wireframe?: boolean}",
               "optional": true
             }
           ],
@@ -13196,7 +13258,7 @@
         },
         {
           "name": "cylinder",
-          "signature": "raylib.cylinder(from: any, to: any, color: any, options?: object)",
+          "signature": "raylib.cylinder(from: any, to: any, color: any, options?: {radius?: number, slices?: int, topRadius?: number, wireframe?: boolean})",
           "params": [
             {
               "name": "from",
@@ -13212,7 +13274,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{radius?: number, slices?: int, topRadius?: number, wireframe?: boolean}",
               "optional": true
             }
           ],
@@ -13468,7 +13530,7 @@
         },
         {
           "name": "line",
-          "signature": "raylib.line(from: any, to: any, color: any, options?: object)",
+          "signature": "raylib.line(from: any, to: any, color: any, options?: {thickness?: number})",
           "params": [
             {
               "name": "from",
@@ -13484,7 +13546,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{thickness?: number}",
               "optional": true
             }
           ],
@@ -13682,7 +13744,7 @@
         },
         {
           "name": "polygon",
-          "signature": "raylib.polygon(points: array, color: any, options?: object)",
+          "signature": "raylib.polygon(points: array, color: any, options?: {lineWidth?: number})",
           "params": [
             {
               "name": "points",
@@ -13694,7 +13756,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{lineWidth?: number}",
               "optional": true
             }
           ],
@@ -13718,7 +13780,7 @@
         },
         {
           "name": "rectangle",
-          "signature": "raylib.rectangle(rect: any, color: any, options?: object)",
+          "signature": "raylib.rectangle(rect: any, color: any, options?: {lineWidth?: number, radius?: number})",
           "params": [
             {
               "name": "rect",
@@ -13730,7 +13792,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{lineWidth?: number, radius?: number}",
               "optional": true
             }
           ],
@@ -13860,7 +13922,7 @@
         },
         {
           "name": "smoothLine",
-          "signature": "raylib.smoothLine(from: any, to: any, color: any, options?: object)",
+          "signature": "raylib.smoothLine(from: any, to: any, color: any, options?: {thickness?: number})",
           "params": [
             {
               "name": "from",
@@ -13876,7 +13938,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{thickness?: number}",
               "optional": true
             }
           ],
@@ -13896,7 +13958,7 @@
         },
         {
           "name": "sphere",
-          "signature": "raylib.sphere(center: any, radius: number, color: any, options?: object)",
+          "signature": "raylib.sphere(center: any, radius: number, color: any, options?: {rings?: int, slices?: int, wireframe?: boolean})",
           "params": [
             {
               "name": "center",
@@ -13912,7 +13974,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{rings?: int, slices?: int, wireframe?: boolean}",
               "optional": true
             }
           ],
@@ -13932,7 +13994,7 @@
         },
         {
           "name": "text",
-          "signature": "raylib.text(text: string, position: any, options?: object)",
+          "signature": "raylib.text(text: string, position: any, options?: {color?: any, size?: number})",
           "params": [
             {
               "name": "text",
@@ -13944,7 +14006,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{color?: any, size?: number}",
               "optional": true
             }
           ],
@@ -13964,7 +14026,7 @@
         },
         {
           "name": "textureFromImage",
-          "signature": "raylib.textureFromImage(image: *img.Image, options?: object) -> result<*raylib.Texture, error>",
+          "signature": "raylib.textureFromImage(image: *img.Image, options?: {premultiplied?: boolean}) -> result<*raylib.Texture, error>",
           "params": [
             {
               "name": "image",
@@ -13972,7 +14034,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{premultiplied?: boolean}",
               "optional": true
             }
           ],
@@ -14052,7 +14114,7 @@
             },
             {
               "name": "drawAt",
-              "signature": "texture.drawAt(position: any, options?: object)",
+              "signature": "texture.drawAt(position: any, options?: {height?: number, origin?: any, rotation?: number, scale?: number, source?: any, tint?: any, width?: number})",
               "params": [
                 {
                   "name": "position",
@@ -14060,7 +14122,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{height?: number, origin?: any, rotation?: number, scale?: number, source?: any, tint?: any, width?: number}",
                   "optional": true
                 }
               ],
@@ -14068,7 +14130,7 @@
             },
             {
               "name": "drawBillboard",
-              "signature": "texture.drawBillboard(camera: *raylib.Camera, position: any, options?: object)",
+              "signature": "texture.drawBillboard(camera: *raylib.Camera, position: any, options?: {size?: number, tint?: any})",
               "params": [
                 {
                   "name": "camera",
@@ -14080,7 +14142,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{size?: number, tint?: any}",
                   "optional": true
                 }
               ],
@@ -14184,11 +14246,11 @@
             },
             {
               "name": "toTexture",
-              "signature": "image.toTexture(options?: object) -> result<*raylib.Texture, error>",
+              "signature": "image.toTexture(options?: {premultiplied?: boolean}) -> result<*raylib.Texture, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{premultiplied?: boolean}",
                   "optional": true
                 }
               ],
@@ -14507,7 +14569,7 @@
             },
             {
               "name": "drawAt",
-              "signature": "renderTexture.drawAt(position: any, options?: object)",
+              "signature": "renderTexture.drawAt(position: any, options?: {height?: number, origin?: any, rotation?: number, scale?: number, source?: any, tint?: any, width?: number})",
               "params": [
                 {
                   "name": "position",
@@ -14515,7 +14577,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{height?: number, origin?: any, rotation?: number, scale?: number, source?: any, tint?: any, width?: number}",
                   "optional": true
                 }
               ],
@@ -14618,7 +14680,7 @@
         },
         {
           "name": "compile",
-          "signature": "regex.compile(pattern: string, options?: object) -> result<*regex.Pattern, error>",
+          "signature": "regex.compile(pattern: string, options?: {dotAll?: boolean, ignoreCase?: boolean, multiline?: boolean}) -> result<*regex.Pattern, error>",
           "params": [
             {
               "name": "pattern",
@@ -14626,7 +14688,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{dotAll?: boolean, ignoreCase?: boolean, multiline?: boolean}",
               "optional": true
             }
           ],
@@ -15260,7 +15322,7 @@
       "functions": [
         {
           "name": "delete",
-          "signature": "requests.delete(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.delete(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15268,7 +15330,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15277,7 +15339,7 @@
         },
         {
           "name": "get",
-          "signature": "requests.get(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.get(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15285,7 +15347,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15294,7 +15356,7 @@
         },
         {
           "name": "head",
-          "signature": "requests.head(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.head(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15302,7 +15364,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15311,7 +15373,7 @@
         },
         {
           "name": "options",
-          "signature": "requests.options(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.options(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15319,7 +15381,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15328,7 +15390,7 @@
         },
         {
           "name": "patch",
-          "signature": "requests.patch(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.patch(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15336,7 +15398,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15345,7 +15407,7 @@
         },
         {
           "name": "post",
-          "signature": "requests.post(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.post(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15353,7 +15415,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15362,7 +15424,7 @@
         },
         {
           "name": "put",
-          "signature": "requests.put(url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.put(url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "url",
@@ -15370,7 +15432,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15379,7 +15441,7 @@
         },
         {
           "name": "request",
-          "signature": "requests.request(method: string, url: string, options?: object) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
+          "signature": "requests.request(method: string, url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<{body: string, headers: string[string], ok: boolean, status: int, statusText: string, url: string}, error>",
           "params": [
             {
               "name": "method",
@@ -15391,7 +15453,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15400,7 +15462,7 @@
         },
         {
           "name": "stream",
-          "signature": "requests.stream(method: string, url: string, options?: object) -> result<*requests.Stream, error>",
+          "signature": "requests.stream(method: string, url: string, options?: {body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}) -> result<*requests.Stream, error>",
           "params": [
             {
               "name": "method",
@@ -15412,7 +15474,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{body?: any, headers?: object, json?: any, maxBytes?: int, publicOnly?: boolean, query?: object, redirects?: boolean, timeout?: number}",
               "optional": true
             }
           ],
@@ -15528,7 +15590,7 @@
       "functions": [
         {
           "name": "call",
-          "signature": "retry.call(fn: any, options?: object) -> result<any, error>",
+          "signature": "retry.call(fn: any, options?: {attempts?: int, delay?: number, factor?: number, jitter?: number, maxDelay?: number}) -> result<any, error>",
           "params": [
             {
               "name": "fn",
@@ -15536,7 +15598,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{attempts?: int, delay?: number, factor?: number, jitter?: number, maxDelay?: number}",
               "optional": true
             }
           ],
@@ -15545,7 +15607,7 @@
         },
         {
           "name": "delayFor",
-          "signature": "retry.delayFor(attempt: int, options?: object) -> number",
+          "signature": "retry.delayFor(attempt: int, options?: {attempts?: int, delay?: number, factor?: number, jitter?: number, maxDelay?: number}) -> number",
           "params": [
             {
               "name": "attempt",
@@ -15553,7 +15615,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{attempts?: int, delay?: number, factor?: number, jitter?: number, maxDelay?: number}",
               "optional": true
             }
           ],
@@ -15571,7 +15633,7 @@
       "functions": [
         {
           "name": "avatarURL",
-          "signature": "rotur.avatarURL(username: string, options?: object) -> string",
+          "signature": "rotur.avatarURL(username: string, options?: {version?: string}) -> string",
           "params": [
             {
               "name": "username",
@@ -15579,7 +15641,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{version?: string}",
               "optional": true
             }
           ],
@@ -15588,7 +15650,7 @@
         },
         {
           "name": "backgroundURL",
-          "signature": "rotur.backgroundURL(username: string, options?: object) -> string",
+          "signature": "rotur.backgroundURL(username: string, options?: {version?: string}) -> string",
           "params": [
             {
               "name": "username",
@@ -15596,7 +15658,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{version?: string}",
               "optional": true
             }
           ],
@@ -15605,7 +15667,7 @@
         },
         {
           "name": "bannerURL",
-          "signature": "rotur.bannerURL(username: string, options?: object) -> string",
+          "signature": "rotur.bannerURL(username: string, options?: {version?: string}) -> string",
           "params": [
             {
               "name": "username",
@@ -15613,7 +15675,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{version?: string}",
               "optional": true
             }
           ],
@@ -15682,7 +15744,7 @@
         },
         {
           "name": "overlayURL",
-          "signature": "rotur.overlayURL(username: string, options?: object) -> string",
+          "signature": "rotur.overlayURL(username: string, options?: {version?: string}) -> string",
           "params": [
             {
               "name": "username",
@@ -15690,7 +15752,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{version?: string}",
               "optional": true
             }
           ],
@@ -15894,7 +15956,7 @@
             },
             {
               "name": "request",
-              "signature": "client.request(method: string, path: string, options?: object) -> result<any, error>",
+              "signature": "client.request(method: string, path: string, options?: {body?: any, query?: object}) -> result<any, error>",
               "params": [
                 {
                   "name": "method",
@@ -15906,7 +15968,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{body?: any, query?: object}",
                   "optional": true
                 }
               ],
@@ -15915,11 +15977,11 @@
             },
             {
               "name": "saveToken",
-              "signature": "client.saveToken(options?: object) -> result<unit, error>",
+              "signature": "client.saveToken(options?: {username?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{username?: string}",
                   "optional": true
                 }
               ],
@@ -16203,7 +16265,7 @@
             },
             {
               "name": "pay",
-              "signature": "me.pay(to: string, amount: number, options?: object) -> result<object, error>",
+              "signature": "me.pay(to: string, amount: number, options?: {note?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "to",
@@ -16215,7 +16277,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{note?: string}",
                   "optional": true
                 }
               ],
@@ -16382,7 +16444,7 @@
             },
             {
               "name": "find",
-              "signature": "posts.find(query: string, options?: object) -> result<array, error>",
+              "signature": "posts.find(query: string, options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "query",
@@ -16390,7 +16452,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -16399,11 +16461,11 @@
             },
             {
               "name": "following",
-              "signature": "posts.following(options?: object) -> result<array, error>",
+              "signature": "posts.following(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -16443,11 +16505,11 @@
             },
             {
               "name": "list",
-              "signature": "posts.list(options?: object) -> result<array, error>",
+              "signature": "posts.list(options?: {limit?: int, offset?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int, offset?: int}",
                   "optional": true
                 }
               ],
@@ -16468,11 +16530,11 @@
             },
             {
               "name": "popular",
-              "signature": "posts.popular(options?: object) -> result<array, error>",
+              "signature": "posts.popular(options?: {limit?: int, period?: number}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int, period?: number}",
                   "optional": true
                 }
               ],
@@ -16727,7 +16789,7 @@
             },
             {
               "name": "create",
-              "signature": "notifications.create(target: string, kind: string, options?: object) -> result<object, error>",
+              "signature": "notifications.create(target: string, kind: string, options?: {actor?: string, data?: object, platform?: string, platformData?: object}) -> result<object, error>",
               "params": [
                 {
                   "name": "target",
@@ -16739,7 +16801,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{actor?: string, data?: object, platform?: string, platformData?: object}",
                   "optional": true
                 }
               ],
@@ -16791,11 +16853,11 @@
             },
             {
               "name": "recent",
-              "signature": "notifications.recent(options?: object) -> result<array, error>",
+              "signature": "notifications.recent(options?: {period?: number}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{period?: number}",
                   "optional": true
                 }
               ],
@@ -16865,7 +16927,7 @@
             },
             {
               "name": "create",
-              "signature": "keys.create(name: string, options?: object) -> result<object, error>",
+              "signature": "keys.create(name: string, options?: {description?: string, frequency?: number, period?: string, price?: number, subscription?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "name",
@@ -16873,7 +16935,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{description?: string, frequency?: number, period?: string, price?: number, subscription?: boolean}",
                   "optional": true
                 }
               ],
@@ -17022,11 +17084,11 @@
             },
             {
               "name": "forSale",
-              "signature": "items.forSale(options?: object) -> result<array, error>",
+              "signature": "items.forSale(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -17160,7 +17222,7 @@
             },
             {
               "name": "create",
-              "signature": "gifts.create(amount: number, options?: object) -> result<object, error>",
+              "signature": "gifts.create(amount: number, options?: {expiresIn?: number, note?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "amount",
@@ -17168,7 +17230,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{expiresIn?: number, note?: string}",
                   "optional": true
                 }
               ],
@@ -17360,7 +17422,7 @@
             },
             {
               "name": "announce",
-              "signature": "groups.announce(tag: string, title: string, body: string, options?: object) -> result<object, error>",
+              "signature": "groups.announce(tag: string, title: string, body: string, options?: {pingMembers?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -17376,7 +17438,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{pingMembers?: boolean}",
                   "optional": true
                 }
               ],
@@ -17397,7 +17459,7 @@
             },
             {
               "name": "askToJoin",
-              "signature": "groups.askToJoin(tag: string, options?: object) -> result<object, error>",
+              "signature": "groups.askToJoin(tag: string, options?: {message?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -17405,7 +17467,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{message?: string}",
                   "optional": true
                 }
               ],
@@ -17434,7 +17496,7 @@
             },
             {
               "name": "banMember",
-              "signature": "groups.banMember(tag: string, userID: string, options?: object) -> result<object, error>",
+              "signature": "groups.banMember(tag: string, userID: string, options?: {reason?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -17446,7 +17508,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{reason?: string}",
                   "optional": true
                 }
               ],
@@ -17499,7 +17561,7 @@
             },
             {
               "name": "create",
-              "signature": "groups.create(tag: string, name: string, options?: object) -> result<object, error>",
+              "signature": "groups.create(tag: string, name: string, options?: {bannerURL?: string, description?: string, iconURL?: string, joinPolicy?: string, public?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -17511,7 +17573,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{bannerURL?: string, description?: string, iconURL?: string, joinPolicy?: string, public?: boolean}",
                   "optional": true
                 }
               ],
@@ -17808,7 +17870,7 @@
             },
             {
               "name": "members",
-              "signature": "groups.members(tag: string, options?: object) -> result<object, error>",
+              "signature": "groups.members(tag: string, options?: {page?: int, perPage?: int, search?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -17816,7 +17878,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{page?: int, perPage?: int, search?: string}",
                   "optional": true
                 }
               ],
@@ -17858,11 +17920,11 @@
             },
             {
               "name": "popular",
-              "signature": "groups.popular(options?: object) -> result<array, error>",
+              "signature": "groups.popular(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -18003,7 +18065,7 @@
             },
             {
               "name": "tip",
-              "signature": "groups.tip(tag: string, amount: number, options?: object) -> result<object, error>",
+              "signature": "groups.tip(tag: string, amount: number, options?: {note?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "tag",
@@ -18015,7 +18077,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{note?: string}",
                   "optional": true
                 }
               ],
@@ -18024,7 +18086,7 @@
             },
             {
               "name": "tipWithdrawals",
-              "signature": "groups.tipWithdrawals(tag: string, options?: object) -> result<array, error>",
+              "signature": "groups.tipWithdrawals(tag: string, options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "tag",
@@ -18032,7 +18094,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -18217,11 +18279,11 @@
             },
             {
               "name": "postActivity",
-              "signature": "stats.postActivity(options?: object) -> result<object, error>",
+              "signature": "stats.postActivity(options?: {period?: number}) -> result<object, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{period?: number}",
                   "optional": true
                 }
               ],
@@ -18237,11 +18299,11 @@
             },
             {
               "name": "topEarners",
-              "signature": "stats.topEarners(options?: object) -> result<array, error>",
+              "signature": "stats.topEarners(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -18250,11 +18312,11 @@
             },
             {
               "name": "topFollowed",
-              "signature": "stats.topFollowed(options?: object) -> result<array, error>",
+              "signature": "stats.topFollowed(options?: {limit?: int}) -> result<array, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{limit?: int}",
                   "optional": true
                 }
               ],
@@ -18392,7 +18454,7 @@
             },
             {
               "name": "waitForToken",
-              "signature": "link.waitForToken(code: string, options?: object) -> result<string, error>",
+              "signature": "link.waitForToken(code: string, options?: {timeout?: number}) -> result<string, error>",
               "params": [
                 {
                   "name": "code",
@@ -18400,7 +18462,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -18481,7 +18543,7 @@
             },
             {
               "name": "give",
-              "signature": "cosmetics.give(id: string, to: string, options?: object) -> result<object, error>",
+              "signature": "cosmetics.give(id: string, to: string, options?: {note?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "id",
@@ -18493,7 +18555,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{note?: string}",
                   "optional": true
                 }
               ],
@@ -18834,7 +18896,7 @@
             },
             {
               "name": "lookup",
-              "signature": "profiles.lookup(username: string, options?: object) -> result<object, error>",
+              "signature": "profiles.lookup(username: string, options?: {includePosts?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "username",
@@ -18842,7 +18904,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{includePosts?: boolean}",
                   "optional": true
                 }
               ],
@@ -19052,7 +19114,7 @@
             },
             {
               "name": "lookupKey",
-              "signature": "signing.lookupKey(userID: string, keyID: string, options?: object) -> result<object, error>",
+              "signature": "signing.lookupKey(userID: string, keyID: string, options?: {refresh?: boolean}) -> result<object, error>",
               "params": [
                 {
                   "name": "userID",
@@ -19064,7 +19126,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{refresh?: boolean}",
                   "optional": true
                 }
               ],
@@ -19641,7 +19703,7 @@
             },
             {
               "name": "broadcast",
-              "signature": "socket.broadcast(room: string, value: any, options?: object) -> result<unit, error>",
+              "signature": "socket.broadcast(room: string, value: any, options?: {listener?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "room",
@@ -19653,7 +19715,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{listener?: string}",
                   "optional": true
                 }
               ],
@@ -19794,7 +19856,7 @@
             },
             {
               "name": "sendPrivate",
-              "signature": "socket.sendPrivate(room: string, to: string, value: any, options?: object) -> result<unit, error>",
+              "signature": "socket.sendPrivate(room: string, to: string, value: any, options?: {listener?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "room",
@@ -19810,7 +19872,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{listener?: string}",
                   "optional": true
                 }
               ],
@@ -19819,7 +19881,7 @@
             },
             {
               "name": "setListening",
-              "signature": "socket.setListening(application: string, media: object, options?: object) -> result<unit, error>",
+              "signature": "socket.setListening(application: string, media: object, options?: {title?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "application",
@@ -19831,7 +19893,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{title?: string}",
                   "optional": true
                 }
               ],
@@ -19868,11 +19930,11 @@
             },
             {
               "name": "start",
-              "signature": "socket.start(options?: object) -> result<unit, error>",
+              "signature": "socket.start(options?: {timeout?: number}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -19887,7 +19949,7 @@
             },
             {
               "name": "updateStatus",
-              "signature": "socket.updateStatus(status: string, options?: object) -> result<unit, error>",
+              "signature": "socket.updateStatus(status: string, options?: {presence?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "status",
@@ -19895,7 +19957,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{presence?: string}",
                   "optional": true
                 }
               ],
@@ -19934,12 +19996,11 @@
       "functions": [
         {
           "name": "new",
-          "signature": "s3.new(options?: object) -> *s3.Client",
+          "signature": "s3.new(options: {endpoint: string, bucket: string, region?: string, accessKeyId?: string, secretAccessKey?: string, sessionToken?: string, publicURL?: string, timeout?: number}) -> *s3.Client",
           "params": [
             {
               "name": "options",
-              "type": "object",
-              "optional": true
+              "type": "{endpoint: string, bucket: string, region?: string, accessKeyId?: string, secretAccessKey?: string, sessionToken?: string, publicURL?: string, timeout?: number}"
             }
           ],
           "returns": "*s3.Client",
@@ -20007,7 +20068,7 @@
             },
             {
               "name": "presignURL",
-              "signature": "client.presignURL(key: string, options?: object) -> string",
+              "signature": "client.presignURL(key: string, options?: {contentLength?: int, expires?: number, method?: string}) -> string",
               "params": [
                 {
                   "name": "key",
@@ -20015,7 +20076,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{contentLength?: int, expires?: number, method?: string}",
                   "optional": true
                 }
               ],
@@ -20043,7 +20104,7 @@
             },
             {
               "name": "upload",
-              "signature": "client.upload(key: string, data: any, options?: object) -> result<unit, error>",
+              "signature": "client.upload(key: string, data: any, options?: {cacheControl?: string, contentEncoding?: string, contentType?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "key",
@@ -20055,7 +20116,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{cacheControl?: string, contentEncoding?: string, contentType?: string}",
                   "optional": true
                 }
               ],
@@ -20064,7 +20125,7 @@
             },
             {
               "name": "uploadFile",
-              "signature": "client.uploadFile(key: string, path: string, options?: object) -> result<unit, error>",
+              "signature": "client.uploadFile(key: string, path: string, options?: {cacheControl?: string, contentEncoding?: string, contentType?: string}) -> result<unit, error>",
               "params": [
                 {
                   "name": "key",
@@ -20076,7 +20137,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{cacheControl?: string, contentEncoding?: string, contentType?: string}",
                   "optional": true
                 }
               ],
@@ -20811,11 +20872,11 @@
         },
         {
           "name": "new",
-          "signature": "serve.new(options?: object) -> *serve.Router",
+          "signature": "serve.new(options?: {trustProxy?: array}) -> *serve.Router",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{trustProxy?: array}",
               "optional": true
             }
           ],
@@ -20831,12 +20892,11 @@
         },
         {
           "name": "rateLimit",
-          "signature": "serve.rateLimit(options?: object) -> serve.Handler",
+          "signature": "serve.rateLimit(options: {requests: int, window: number}) -> serve.Handler",
           "params": [
             {
               "name": "options",
-              "type": "object",
-              "optional": true
+              "type": "{requests: int, window: number}"
             }
           ],
           "returns": "serve.Handler",
@@ -21440,7 +21500,7 @@
             },
             {
               "name": "render",
-              "signature": "context.render(name: string, data: object, options?: object)",
+              "signature": "context.render(name: string, data: object, options?: {status?: int})",
               "params": [
                 {
                   "name": "name",
@@ -21452,7 +21512,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{status?: int}",
                   "optional": true
                 }
               ],
@@ -21508,7 +21568,7 @@
             },
             {
               "name": "setCookie",
-              "signature": "context.setCookie(name: string, value: string, options?: object)",
+              "signature": "context.setCookie(name: string, value: string, options?: {domain?: string, httpOnly?: boolean, maxAge?: number, path?: string, sameSite?: string, secure?: boolean})",
               "params": [
                 {
                   "name": "name",
@@ -21520,7 +21580,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{domain?: string, httpOnly?: boolean, maxAge?: number, path?: string, sameSite?: string, secure?: boolean}",
                   "optional": true
                 }
               ],
@@ -21836,7 +21896,7 @@
             },
             {
               "name": "static",
-              "signature": "router.static(prefix: string, dir: string, options?: object)",
+              "signature": "router.static(prefix: string, dir: string, options?: {dotfiles?: boolean, listing?: boolean})",
               "params": [
                 {
                   "name": "prefix",
@@ -21848,7 +21908,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{dotfiles?: boolean, listing?: boolean}",
                   "optional": true
                 }
               ],
@@ -21961,7 +22021,7 @@
         },
         {
           "name": "transpile",
-          "signature": "shader.transpile(code: string, options?: object) -> string",
+          "signature": "shader.transpile(code: string, options?: {stage?: string}) -> string",
           "params": [
             {
               "name": "code",
@@ -21969,7 +22029,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{stage?: string}",
               "optional": true
             }
           ],
@@ -22024,7 +22084,7 @@
         },
         {
           "name": "fetch",
-          "signature": "sound.fetch(url: string, options?: object) -> result<*sound.Sound, error>",
+          "signature": "sound.fetch(url: string, options?: {timeout?: number}) -> result<*sound.Sound, error>",
           "params": [
             {
               "name": "url",
@@ -22032,7 +22092,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{timeout?: number}",
               "optional": true
             }
           ],
@@ -22220,7 +22280,7 @@
       "functions": [
         {
           "name": "connect",
-          "signature": "ssh.connect(address: string, options?: ssh.ConnectOptions) -> result<*ssh.Client, error>",
+          "signature": "ssh.connect(address: string, options: ssh.ConnectOptions) -> result<*ssh.Client, error>",
           "params": [
             {
               "name": "address",
@@ -22228,8 +22288,7 @@
             },
             {
               "name": "options",
-              "type": "ssh.ConnectOptions",
-              "optional": true
+              "type": "ssh.ConnectOptions"
             }
           ],
           "returns": "result<*ssh.Client, error>",
@@ -22249,7 +22308,7 @@
         },
         {
           "name": "generateKeyPair",
-          "signature": "ssh.generateKeyPair(keyType: string, options?: object) -> {private: string, public: string, type: string}",
+          "signature": "ssh.generateKeyPair(keyType: string, options?: {bits?: int}) -> {private: string, public: string, type: string}",
           "params": [
             {
               "name": "keyType",
@@ -22257,7 +22316,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{bits?: int}",
               "optional": true
             }
           ],
@@ -22362,7 +22421,7 @@
             },
             {
               "name": "run",
-              "signature": "client.run(command: string, options?: object) -> result<{code: int, ok: boolean, stderr: string, stdout: string, truncated: boolean}, error>",
+              "signature": "client.run(command: string, options?: {check?: boolean, input?: string, maxOutput?: int, timeout?: number}) -> result<{code: int, ok: boolean, stderr: string, stdout: string, truncated: boolean}, error>",
               "params": [
                 {
                   "name": "command",
@@ -22370,7 +22429,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{check?: boolean, input?: string, maxOutput?: int, timeout?: number}",
                   "optional": true
                 }
               ],
@@ -22431,11 +22490,11 @@
             },
             {
               "name": "read",
-              "signature": "session.read(options?: object) -> result<string, error>",
+              "signature": "session.read(options?: {timeout?: number}) -> result<string, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -22516,7 +22575,7 @@
             },
             {
               "name": "mkdir",
-              "signature": "sFTP.mkdir(path: string, options?: object) -> result<unit, error>",
+              "signature": "sFTP.mkdir(path: string, options?: {recursive?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "path",
@@ -22524,7 +22583,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{recursive?: boolean}",
                   "optional": true
                 }
               ],
@@ -23047,7 +23106,7 @@
       "functions": [
         {
           "name": "render",
-          "signature": "template.render(text: string, data: object, options?: object) -> result<string, error>",
+          "signature": "template.render(text: string, data: object, options?: {html?: boolean, strict?: boolean}) -> result<string, error>",
           "params": [
             {
               "name": "text",
@@ -23059,7 +23118,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{html?: boolean, strict?: boolean}",
               "optional": true
             }
           ],
@@ -23231,7 +23290,7 @@
       "name": "thread",
       "import": "std:thread",
       "description": "Run functions on threads, wait for their results, and pass values between them over channels.",
-      "about": "When the main program finishes, running threads stop where they are. A\nthread's failure is rethrown with its stack only when wait, waitAll or\nrace waits on it, so keep and wait on the threads you start.\n\nA thread is typed by the return type written on its function:\nthread.new(def() int -> 1) is a *thread.Thread<int>, its wait gives an\nint, and its then's callback takes an int. A function whose return type\nis left to be inferred, as def() -> 1, makes a bare *thread.Thread, whose\nwait gives any, as do waitAll and race. Write the type where a thread is\ndeclared or returned to keep it, as in\ndef load() *thread.Thread<result<string, error>>. A *thread.Thread<T>\nholds a thread whose function returns a T or a type that already is one:\na subclass of T, an int for a number, or a member of a union.\n\nAn async function is written for one that returns a thread:\n\n\tasync load(string url) string ( ... )\n\nis def load(string url) *thread.Thread<string> returning\nthread.new(def() string ( ... )), so load(url) starts the body and\nload(url).wait() waits for its value. An async lambda is the same for a\nlambda, with async in def's place:\n\n\tauto load = async(string url) string -> fetch(url)\n\nis def(string url) *thread.Thread<string> returning\nthread.new(def() string -> fetch(url)). A file with an async function or\nlambda has std:thread's names without importing it. There is no await:\ncall .wait().",
+      "about": "When the main program finishes, running threads stop where they are. A\nthread's failure is rethrown with its stack when wait, waitAll or race\nwaits on it, and then passes it on to the thread it returns. A failure\nnothing waits on is printed to stderr with the thread's stack instead,\nonce: when the thread can no longer be waited on, or when the program\nends, through exit as well, which spends at most five seconds printing\nthe failures that had happened by then. It doesn't change the exit\nstatus. A race takes charge of every thread it's given, so the losers'\nfailures stay quiet. Catch errors inside a thread's function to keep\nthem quiet.\n\nA thread is typed by the return type written on its function:\nthread.new(def() int -> 1) is a *thread.Thread<int>, its wait gives an\nint, and its then's callback takes an int. A function whose return type\nis left to be inferred, as def() -> 1, makes a bare *thread.Thread, whose\nwait gives any, as do waitAll and race. Write the type where a thread is\ndeclared or returned to keep it, as in\ndef load() *thread.Thread<result<string, error>>. A *thread.Thread<T>\nholds a thread whose function returns a T or a type that already is one:\na subclass of T, an int for a number, or a member of a union.\n\nAn async function is written for one that returns a thread:\n\n\tasync load(string url) string ( ... )\n\nis def load(string url) *thread.Thread<string> returning\nthread.new(def() string ( ... )), so load(url) starts the body and\nload(url).wait() waits for its value. An async lambda is the same for a\nlambda, with async in def's place:\n\n\tauto load = async(string url) string -> fetch(url)\n\nis def(string url) *thread.Thread<string> returning\nthread.new(def() string -> fetch(url)). A file with an async function or\nlambda has std:thread's names without importing it. There is no await:\ncall .wait().",
       "functions": [
         {
           "name": "channel",
@@ -23353,11 +23412,11 @@
             },
             {
               "name": "wait",
-              "signature": "thread.wait(options?: object) -> any",
+              "signature": "thread.wait(options?: {timeout?: number}) -> any",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -23478,7 +23537,7 @@
         },
         {
           "name": "fromPath",
-          "signature": "torrent.fromPath(path: string, options?: object) -> result<*torrent.Torrent, error>",
+          "signature": "torrent.fromPath(path: string, options?: {comment?: string, createdBy?: string, name?: string, pieceLength?: int, private?: boolean, trackers?: array}) -> result<*torrent.Torrent, error>",
           "params": [
             {
               "name": "path",
@@ -23486,7 +23545,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{comment?: string, createdBy?: string, name?: string, pieceLength?: int, private?: boolean, trackers?: array}",
               "optional": true
             }
           ],
@@ -23673,7 +23732,7 @@
           "methods": [
             {
               "name": "addMagnet",
-              "signature": "client.addMagnet(uri: string, options?: object) -> result<*torrent.Download, error>",
+              "signature": "client.addMagnet(uri: string, options?: {dir?: string, peers?: array}) -> result<*torrent.Download, error>",
               "params": [
                 {
                   "name": "uri",
@@ -23681,7 +23740,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{dir?: string, peers?: array}",
                   "optional": true
                 }
               ],
@@ -23690,7 +23749,7 @@
             },
             {
               "name": "addTorrent",
-              "signature": "client.addTorrent(t: *torrent.Torrent, options?: object) -> result<*torrent.Download, error>",
+              "signature": "client.addTorrent(t: *torrent.Torrent, options?: {dir?: string, peers?: array}) -> result<*torrent.Download, error>",
               "params": [
                 {
                   "name": "t",
@@ -23698,7 +23757,7 @@
                 },
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{dir?: string, peers?: array}",
                   "optional": true
                 }
               ],
@@ -23825,11 +23884,11 @@
             },
             {
               "name": "wait",
-              "signature": "download.wait(options?: object) -> result<unit, error>",
+              "signature": "download.wait(options?: {timeout?: number}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -23838,11 +23897,11 @@
             },
             {
               "name": "waitForInfo",
-              "signature": "download.waitForInfo(options?: object) -> result<unit, error>",
+              "signature": "download.waitForInfo(options?: {timeout?: number}) -> result<unit, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{timeout?: number}",
                   "optional": true
                 }
               ],
@@ -23912,7 +23971,7 @@
         },
         {
           "name": "center",
-          "signature": "tui.center(text: string, options?: object) -> string",
+          "signature": "tui.center(text: string, options?: {width?: int}) -> string",
           "params": [
             {
               "name": "text",
@@ -23920,7 +23979,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{width?: int}",
               "optional": true
             }
           ],
@@ -24016,7 +24075,7 @@
         },
         {
           "name": "drawPanel",
-          "signature": "tui.drawPanel(rect: object, options?: object)",
+          "signature": "tui.drawPanel(rect: object, options?: {title?: string})",
           "params": [
             {
               "name": "rect",
@@ -24024,7 +24083,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{title?: string}",
               "optional": true
             }
           ],
@@ -24167,11 +24226,11 @@
         },
         {
           "name": "newScreen",
-          "signature": "tui.newScreen(options?: object) -> *tui.Screen",
+          "signature": "tui.newScreen(options?: {height?: int, width?: int}) -> *tui.Screen",
           "params": [
             {
               "name": "options",
-              "type": "object",
+              "type": "{height?: int, width?: int}",
               "optional": true
             }
           ],
@@ -24301,7 +24360,7 @@
         },
         {
           "name": "table",
-          "signature": "tui.table(headers: array, rows: array, options?: object) -> string",
+          "signature": "tui.table(headers: array, rows: array, options?: {cellColor?: any}) -> string",
           "params": [
             {
               "name": "headers",
@@ -24313,7 +24372,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{cellColor?: any}",
               "optional": true
             }
           ],
@@ -24510,7 +24569,7 @@
         },
         {
           "name": "html",
-          "signature": "ui.html(target: any, options?: object) -> string",
+          "signature": "ui.html(target: any, options?: {title?: string}) -> string",
           "params": [
             {
               "name": "target",
@@ -24518,7 +24577,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{title?: string}",
               "optional": true
             }
           ],
@@ -24817,7 +24876,7 @@
         },
         {
           "name": "send",
-          "signature": "webpush.send(subscription: object, payload: any, options?: object) -> result<unit, error>",
+          "signature": "webpush.send(subscription: object, payload: any, options: {privateKey: string, subject: string, ttl?: number, urgency?: string, topic?: string, timeout?: number, allowPrivate?: boolean}) -> result<unit, error>",
           "params": [
             {
               "name": "subscription",
@@ -24829,8 +24888,7 @@
             },
             {
               "name": "options",
-              "type": "object",
-              "optional": true
+              "type": "{privateKey: string, subject: string, ttl?: number, urgency?: string, topic?: string, timeout?: number, allowPrivate?: boolean}"
             }
           ],
           "returns": "result<unit, error>",
@@ -24838,7 +24896,7 @@
         },
         {
           "name": "signJWT",
-          "signature": "webpush.signJWT(audience: string, privateKey: string, options?: object) -> result<string, error>",
+          "signature": "webpush.signJWT(audience: string, privateKey: string, options: {subject: string, expires?: number}) -> result<string, error>",
           "params": [
             {
               "name": "audience",
@@ -24850,8 +24908,7 @@
             },
             {
               "name": "options",
-              "type": "object",
-              "optional": true
+              "type": "{subject: string, expires?: number}"
             }
           ],
           "returns": "result<string, error>",
@@ -25135,11 +25192,11 @@
             },
             {
               "name": "openFile",
-              "signature": "window.openFile(options?: object) -> result<string?, error>",
+              "signature": "window.openFile(options?: {types?: array}) -> result<string?, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{types?: array}",
                   "optional": true
                 }
               ],
@@ -25189,11 +25246,11 @@
             },
             {
               "name": "saveFile",
-              "signature": "window.saveFile(options?: object) -> result<string?, error>",
+              "signature": "window.saveFile(options?: {name?: string, types?: array}) -> result<string?, error>",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{name?: string, types?: array}",
                   "optional": true
                 }
               ],
@@ -25341,11 +25398,11 @@
           "methods": [
             {
               "name": "close",
-              "signature": "connection.close(options?: object)",
+              "signature": "connection.close(options?: {code?: int, reason?: string, timeout?: number, wait?: boolean})",
               "params": [
                 {
                   "name": "options",
-                  "type": "object",
+                  "type": "{code?: int, reason?: string, timeout?: number, wait?: boolean}",
                   "optional": true
                 }
               ],
@@ -25397,14 +25454,14 @@
                 }
               ],
               "returns": "string?",
-              "doc": "header returns a header of the upgrade request that opened a server-side\nconnection, matched case-insensitively, or null when it wasn't sent. The\n\"Remote-Addr\" entry holds the client's address. Client connections have\nno request headers."
+              "doc": "header returns a header of the upgrade request that opened a server-side\nconnection, matched case-insensitively, or null when it wasn't sent. The\n\"Host\" entry holds the host the client dialled, as serve.Context.host()\ngives it, and the \"Remote-Addr\" entry holds the client's address. Client\nconnections have no request headers."
             },
             {
               "name": "headers",
               "signature": "connection.headers() -> string[string]",
               "params": [],
               "returns": "string[string]",
-              "doc": "headers returns the upgrade request's headers as an object, with the\nfirst value of each; empty for client connections."
+              "doc": "headers returns the upgrade request's headers as an object, with the\nfirst value of each, including \"Host\" and \"Remote-Addr\" as header()\ndescribes them; empty for client connections."
             },
             {
               "name": "isConnected",
@@ -25844,7 +25901,7 @@
         },
         {
           "name": "stringify",
-          "signature": "yaml.stringify(value: any, options?: object) -> string",
+          "signature": "yaml.stringify(value: any, options?: {indent?: int}) -> string",
           "params": [
             {
               "name": "value",
@@ -25852,7 +25909,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{indent?: int}",
               "optional": true
             }
           ],
@@ -25938,7 +25995,7 @@
         },
         {
           "name": "decompress",
-          "signature": "zip.decompress(path: string, output: string, options?: object) -> result<unit, error>",
+          "signature": "zip.decompress(path: string, output: string, options?: {maxBytes?: int, maxFiles?: int}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -25950,7 +26007,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int, maxFiles?: int}",
               "optional": true
             }
           ],
@@ -25976,7 +26033,7 @@
         },
         {
           "name": "decompressString",
-          "signature": "zip.decompressString(text: string, options?: object) -> result<string, error>",
+          "signature": "zip.decompressString(text: string, options?: {maxBytes?: int}) -> result<string, error>",
           "params": [
             {
               "name": "text",
@@ -25984,7 +26041,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int}",
               "optional": true
             }
           ],
@@ -26017,7 +26074,7 @@
         },
         {
           "name": "extractFile",
-          "signature": "zip.extractFile(path: string, name: string, output: string, options?: object) -> result<unit, error>",
+          "signature": "zip.extractFile(path: string, name: string, output: string, options?: {maxBytes?: int}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -26033,7 +26090,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int}",
               "optional": true
             }
           ],
@@ -26063,7 +26120,7 @@
         },
         {
           "name": "gunzip",
-          "signature": "zip.gunzip(path: string, output: string, options?: object) -> result<unit, error>",
+          "signature": "zip.gunzip(path: string, output: string, options?: {maxBytes?: int}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -26075,7 +26132,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int}",
               "optional": true
             }
           ],
@@ -26101,7 +26158,7 @@
         },
         {
           "name": "gzip",
-          "signature": "zip.gzip(path: string, output: string, options?: object) -> result<unit, error>",
+          "signature": "zip.gzip(path: string, output: string, options?: {maxBytes?: int, maxInputBytes?: int}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -26113,7 +26170,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int, maxInputBytes?: int}",
               "optional": true
             }
           ],
@@ -26207,7 +26264,7 @@
         },
         {
           "name": "untar",
-          "signature": "zip.untar(path: string, output: string, options?: object) -> result<unit, error>",
+          "signature": "zip.untar(path: string, output: string, options?: {maxBytes?: int, maxFiles?: int}) -> result<unit, error>",
           "params": [
             {
               "name": "path",
@@ -26219,7 +26276,7 @@
             },
             {
               "name": "options",
-              "type": "object",
+              "type": "{maxBytes?: int, maxFiles?: int}",
               "optional": true
             }
           ],
@@ -26348,5 +26405,5 @@
       ]
     }
   ],
-  "version": "25.7.0"
+  "version": "30.0.12"
 }

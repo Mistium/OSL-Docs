@@ -132,7 +132,9 @@ log "feed:" doc.text("channel>title")
 for item in doc.findAll("item") (
   string title = ""
   for c in item.children (
-    if c.name == "title" ( title = c.text )
+    if c.name == "title" (
+      title = c.text
+    )
   )
   log "-" title
 )

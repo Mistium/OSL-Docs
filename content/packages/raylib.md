@@ -96,11 +96,15 @@ import "std:raylib"
 number x = 20
 
 raylib.runWindow(def(ms) (
-  if raylib.isKeyDown("right") ( x += 0.3 * ms )
-  if raylib.isKeyDown("left") ( x -= 0.3 * ms )
+  if raylib.isKeyDown("right") (
+    x += 0.3 * ms
+  )
+  if raylib.isKeyDown("left") (
+    x -= 0.3 * ms
+  )
   raylib.rectangle({x: x, y: 200, width: 40, height: 40}, "#89b4fa")
   raylib.text("Arrow keys move the square", {x: 20, y: 20})
-), {width: 800, height: 450, title: "Move", background: "#181825"})
+), {width: 800, height: 450, title: "Move", background: "#181825"}).unwrap()
 ```
 
 Multiplying by `ms` makes the speed the same on a slow computer and a fast one. Here the square moves 300 pixels a second.
@@ -119,7 +123,7 @@ raylib.runWindow(def(ms) (
   raylib.line({x: 40, y: 200}, {x: 700, y: 260}, "#a6e3a1", {thickness: 3})
   raylib.polygon([{x: 500, y: 300}, {x: 600, y: 300}, {x: 550, y: 380}], "#f9e2af")
   raylib.text("Shapes", {x: 40, y: 300}, {size: 40, color: "white"})
-), {background: "#181825", frames: 600})
+), {background: "#181825", frames: 600}).unwrap()
 ```
 
 `raylib.useFont(path, baseSize)` makes text use a TTF or OTF font, and `raylib.measureText(text, size)` tells you how wide it will be, for centring.
@@ -137,11 +141,13 @@ auto target = {x: 300, y: 150, width: 200, height: 100}
 raylib.runWindow(def(ms) (
   auto mouse = raylib.mousePosition()
   auto over = raylib.isPointInRect(mouse, target)
-  if over and raylib.isMousePressed("left") ( clicks += 1 )
+  if over and raylib.isMousePressed("left") (
+    clicks += 1
+  )
 
   raylib.rectangle(target, if over then "#a6e3a1" else "#89b4fa")
   raylib.text("clicks: " ++ clicks, {x: 20, y: 20}, {size: 30, color: "white"})
-), {background: "#181825"})
+), {background: "#181825"}).unwrap()
 ```
 
 `nextChar()` returns characters as they are typed, with the keyboard layout applied, which is what a text box wants.
@@ -224,13 +230,17 @@ import "std:raylib"
 auto cam = raylib.camera2D({offset: {x: 400, y: 225}, zoom: 1})
 
 raylib.runWindow(def(ms) (
-  if raylib.isKeyDown("a") ( cam.setZoom(cam.zoom() * 1.01) )
-  if raylib.isKeyDown("z") ( cam.setZoom(cam.zoom() / 1.01) )
+  if raylib.isKeyDown("a") (
+    cam.setZoom(cam.zoom() * 1.01)
+  )
+  if raylib.isKeyDown("z") (
+    cam.setZoom(cam.zoom() / 1.01)
+  )
   cam.use(def() (
     raylib.circle({x: 0, y: 0}, 50, "#f38ba8")
     raylib.rectangle({x: 100, y: -20, width: 80, height: 40}, "#89b4fa")
   ))
-), {background: "#181825"})
+), {background: "#181825"}).unwrap()
 ```
 
 ## 3D
@@ -250,7 +260,7 @@ raylib.runWindow(def(ms) (
     raylib.cube(raylib.vec3(0, 1, 0), raylib.vec3(2, 2, 2), "white", {wireframe: true})
     raylib.sphere(raylib.vec3(3, 0.5, 0), 0.5, "#f38ba8")
   ))
-), {background: "#181825"})
+), {background: "#181825"}).unwrap()
 ```
 
 Picking works with rays. `raylib.ray(origin, direction).box(center, size)` says whether it hits a box, and where:

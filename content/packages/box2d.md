@@ -121,7 +121,9 @@ floor.addBox(40, 1).unwrap()
 auto crate = world.createBody({type: "dynamic"})
 crate.addBox(1, 1, {friction: 0.5}).unwrap()
 
-for _ in 1 to 240 ( world.advance(1000 / 60).unwrap() )
+for _ in 1 to 240 (
+  world.advance(1000 / 60).unwrap()
+)
 log "y:" round(crate.position().y, 2)
 log "awake:" crate.isAwake()
 log "contacts:" world.contactCount()
@@ -150,7 +152,9 @@ puck.applyImpulse({x: 3, y: 0}).unwrap()
 log puck.linearVelocity()
 
 puck.setLinearVelocity({x: 0, y: -2}).unwrap()
-for _ in 1 to 60 ( world.advance(1000 / 60).unwrap() )
+for _ in 1 to 60 (
+  world.advance(1000 / 60).unwrap()
+)
 log round(puck.position().y, 2)
 ```
 
@@ -256,7 +260,9 @@ auto world = box2d.new()
 auto ball = world.createBody({type: "dynamic"})
 ball.addCircle(0.5).unwrap()
 
-for _ in 1 to 60 ( world.advance(1000 / 60).unwrap() )
+for _ in 1 to 60 (
+  world.advance(1000 / 60).unwrap()
+)
 log round(ball.position().y)
 ```
 

@@ -385,7 +385,9 @@ failed with 7
 import "std:process"
 
 auto r = process.run("sh", ["-c", "exit 7"]).unwrap()
-if !r.ok ( log "failed with" r.code )
+if !r.ok (
+  log "failed with" r.code
+)
 ```
 
 ```output

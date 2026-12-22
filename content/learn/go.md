@@ -53,16 +53,16 @@ a-b-c
 
 ## Go types
 
-Go types work as OSL types, for variables, parameters and return values. Read and set exported fields directly; lowercase field names map to Go's exported ones:
+Go types work as OSL types, for variables, parameters and return values. `auto` keeps the Go type, so `p` here is an `image.Point`. Read and set exported fields directly; lowercase field names map to Go's exported ones:
 
 ```osl
 import "go:image"
 
-image.Point p = image.Pt(1, 2)
+auto p = image.Pt(1, 2)
 p.X = 5
 log p.X p.Y
 
-image.Point q = image.Point(x = 10, y = 20)
+auto q = image.Pt(10, 20)
 log q.Add(p).String()
 ```
 

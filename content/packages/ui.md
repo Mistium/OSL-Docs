@@ -77,7 +77,9 @@ import "std:serve"
 
 class Counter (
   int count = 0
-  def add() ( self.count += 1 )
+  def add() (
+    self.count += 1
+  )
   def view() ui.node (
     return <column pad=24 gap=12>
       <text size=28>${self.count}</text>

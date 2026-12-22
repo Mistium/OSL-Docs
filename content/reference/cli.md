@@ -4,13 +4,13 @@ description: Every osl command, its usage line and its flags, with an example of
 
 # Command line
 
-`osl` is one program that runs, builds, tests, formats and inspects OSL code. This page lists every command and flag in OSL 9.3.0. Run `osl` with no arguments (or `osl help`) for the short summary, and `osl version` for the installed version.
+`osl` is one program that runs, builds, tests, formats and inspects OSL code. This page lists every command and flag. Run `osl` with no arguments (or `osl help`) for the short summary, and `osl version` for the installed version.
 
 ```sh
 osl <command> [options]
 ```
 
-Most commands have no `--help`: given the wrong arguments they print their usage line, and that is the line shown under each command below. Only `bench` and `lsp` accept `-h`.
+Add `--help` to any command to see its usage.
 
 | Command | What it does |
 | --- | --- |
@@ -20,7 +20,8 @@ Most commands have no `--help`: given the wrong arguments they print their usage
 | [`opal`](#opal) | Manage projects and packages |
 | [`fmt`](#fmt) | Format source files |
 | [`fix`](#fix) | Apply automatic fixes |
-| [`transpile`](#transpile) | Print the Go code a program compiles to |
+| [`transpile`](#transpile) | Print what a program compiles to: Go, the syntax tree or the IR |
+| [`deps`](#deps) | Show which files a program imports |
 | [`asm`](#asm) | Print the Go assembly a program compiles to |
 | [`ast`](#ast) | Print the syntax tree as JSON |
 | [`lsp`](#lsp) | Run the language server, or check a file |
@@ -156,14 +157,23 @@ osl fix main.osl -v
 
 ## transpile
 
-Prints the Go program that a file compiles to. Useful to see what the compiler does, or to report a bug.
+Prints what a file compiles to, at one of three points on the way. Useful to see what the compiler does with your code, or to report a bug.
 
 ```sh
-osl transpile <file.osl> [--no-cache] [--explain-ownership] [-v|--verbose] [-o <file>]
+osl transpile <file.osl> [--target go|ast|ir] [--scope file|all] [-o <file>]
+              [--no-cache] [--explain-ownership] [-v|--verbose]
 ```
+
+| Target | Prints |
+| --- | --- |
+| `go` (the default) | the Go program |
+| `ir` | the compiler's typed, optimised version of your program, written much like OSL |
+| `ast` | the syntax tree, as JSON |
 
 | Flag | Effect |
 | --- | --- |
+| `--scope file` | Only the file you name. For `go` that is a fragment without the runtime, which is the easiest to read. The default for `ast`. |
+| `--scope all` | The files it imports as well. The default for `go` and `ir`. |
 | `-o <file>`, `--output`, `--out` | Write the Go source to a file instead of standard output. Runtime files the program needs are written next to it. |
 | `--explain-ownership` | Print, on standard error, why the compiler copies or shares values. This turns the cache off for the run. |
 | `--no-cache` | Skip the cache. |
@@ -172,8 +182,41 @@ osl transpile <file.osl> [--no-cache] [--explain-ownership] [-v|--verbose] [-o <
 Only the functions and methods a program reaches are included, so the output stays small.
 
 ```sh
-osl transpile main.osl
+osl transpile main.osl --scope file
+osl transpile main.osl --target ir
 osl transpile main.osl -o out/main.go
+```
+
+For this program, `osl transpile plus.osl --scope file` prints the short piece of Go under it:
+
+```osl
+def plusOne(int n) int -> n + 1
+log plusOne(41)
+```
+
+```go
+func plusOne(n int) int {
+	return n + 1
+}
+func OSLprogramMain() {
+	OSLlogInt(plusOne(41))
+}
+```
+
+## deps
+
+Shows the files a program imports, and the files those import, as a tree.
+
+```sh
+osl deps <file.osl> [--json]
+```
+
+| Flag | Effect |
+| --- | --- |
+| `--json` | Print the same thing as JSON, for other tools. |
+
+```sh
+osl deps src/main.osl
 ```
 
 ## asm

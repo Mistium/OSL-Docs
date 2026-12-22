@@ -110,8 +110,12 @@ class Editor (
   string text = ""
   string status = "Ready"
 
-  def save() ( self.status = "Saved " ++ self.text.len ++ " characters" )
-  def clear() ( self.text = "" )
+  def save() (
+    self.status = "Saved " ++ self.text.len ++ " characters"
+  )
+  def clear() (
+    self.text = ""
+  )
 
   def view() ui.node (
     return <column pad=12 gap=8 width=fill>
@@ -193,7 +197,9 @@ w.show(clock)
 
 while w.isOpen() (
   clock.seconds += window.update() / 1000
-  if w.held("space") ( clock.seconds = 0 )
+  if w.held("space") (
+    clock.seconds = 0
+  )
 )
 ```
 

@@ -69,7 +69,9 @@ Only a few unchanged lines are kept around each change, three by default. Change
 import "std:diff"
 
 string[] lines = []
-for i in 1 to 12 ( lines.append("line " ++ i) )
+for i in 1 to 12 (
+  lines.append("line " ++ i)
+)
 string old = lines.join("\n")
 lines[2] = "LINE 2"
 lines[11] = "LINE 11"
@@ -226,8 +228,12 @@ import "std:diff"
 string before = "milk\neggs\nbread"
 string after = "milk\nbread\ntea"
 auto d = diff.text(before, after)
-for item in d.removed() ( log "- " ++ item )
-for item in d.added() ( log "+ " ++ item )
+for item in d.removed() (
+  log "- " ++ item
+)
+for item in d.added() (
+  log "+ " ++ item
+)
 ```
 
 ```output

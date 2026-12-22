@@ -192,10 +192,12 @@ def load() Task[] (
   string text = fs.readFile(file) catch (e) (
     log "cannot read " ++ file ++ ": " ++ e.message
     process.exit(1)
+    return []
   )
   return json.parse<Task[]>(text) catch (e) (
     log file ++ " is not valid: " ++ e.message
     process.exit(1)
+    return []
   )
 )
 
@@ -236,7 +238,7 @@ added #2
 [{"text":"buy milk","done":false},{"text":"walk dog","done":false}]
 ```
 
-The `catch` blocks end in `process.exit(1)`, which never returns, so the code after `catch` only sees good values. See [errors](../learn/errors.md). The `fs.remove` in the try-it tab only makes each run start clean.
+The `catch` blocks end the program with `process.exit(1)`, so the code after `catch` only sees good values. `load` promises to give back tasks, so its blocks finish with a `return` as well, which never gets to run. See [errors](../learn/errors.md). The `fs.remove` in the try-it tab only makes each run start clean.
 
 :::quiz
 Why can the line after `fs.readFile(file) catch (...)` use the text as a plain string?
@@ -269,10 +271,12 @@ def load() Task[] (
   string text = fs.readFile(file) catch (e) (
     log "cannot read " ++ file ++ ": " ++ e.message
     process.exit(1)
+    return []
   )
   return json.parse<Task[]>(text) catch (e) (
     log file ++ " is not valid: " ++ e.message
     process.exit(1)
+    return []
   )
 )
 
@@ -425,10 +429,12 @@ def load() Task[] (
   string text = fs.readFile(file) catch (e) (
     log "cannot read " ++ file ++ ": " ++ e.message
     process.exit(1)
+    return []
   )
   return json.parse<Task[]>(text) catch (e) (
     log file ++ " is not valid: " ++ e.message
     process.exit(1)
+    return []
   )
 )
 

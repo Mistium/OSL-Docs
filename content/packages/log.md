@@ -45,7 +45,9 @@ log.setLevel("DEBUG")
 log log.level()
 log log.history().len
 log log.history()[1].message
-log.setLevel("LOUD") catch ( log "not a level" )
+log.setLevel("LOUD") catch (
+  log "not a level"
+)
 ```
 
 An unknown level name is a `ValueError`. Turn on `DEBUG` while chasing a problem, and set `WARN` for a program that should only speak when something is wrong.
@@ -60,7 +62,9 @@ import "std:log"
 log.info("%s logged in from %s (%d attempts)", "ada", "10.0.0.2", 3)
 log.info("retrying in", 5, "seconds")
 log.warn("disk at %.1f%%", 91.256)
-for h in log.history() ( log h.level ":" h.message )
+for h in log.history() (
+  log h.level ":" h.message
+)
 ```
 
 The recorded `message` is the formatted text, without the time or level. The level lines themselves printed above the list, with times, so run it yourself to see them.
@@ -133,7 +137,9 @@ log.warn("three")
 log.error("four")
 
 log log.history().len
-for h in log.history() ( log h.level h.message )
+for h in log.history() (
+  log h.level h.message
+)
 log log.countByLevel()
 
 log.clearHistory()
@@ -188,7 +194,9 @@ A program that prints many lines makes many small writes. `log.setBuffer(ms)` ba
 import "std:log"
 
 log.setBuffer(50)
-for i in 1 to 3 ( log.plain("line %d", i) )
+for i in 1 to 3 (
+  log.plain("line %d", i)
+)
 log.flush()
 log.setBuffer(0)
 ```

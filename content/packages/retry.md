@@ -124,7 +124,7 @@ Waits of 5, 10, 20 and 40 milliseconds happened between the five calls. An optio
 import "std:retry"
 
 for attempt in 1 to 6 (
-  log attempt retry.delayFor(attempt, {delay: 100, maxDelay: 1000})
+  log attempt ++ " " ++ retry.delayFor(attempt, {delay: 100, maxDelay: 1000})
 )
 ```
 
@@ -210,7 +210,7 @@ def login(string password, int attempt) string (
 
 for password in ["secret", "guess"] (
   auto outcome = retry.call(def(int attempt) string -> login(password, attempt), {delay: 1})
-  log password outcome.unwrap()
+  log password ++ " " ++ outcome.unwrap()
 )
 ```
 

@@ -26,7 +26,7 @@ raylib.runWindow(def(ms) (
     clicks += 1
   )
   raygui.label({x: 20, y: 70, width: 200, height: 24}, "clicks: " ++ clicks)
-), {width: 320, height: 160, title: "Button", background: "#f5f5f5"})
+), {width: 320, height: 160, title: "Button", background: "#f5f5f5"}).unwrap()
 ```
 
 Move the button, change its label, and click it ten times.
@@ -50,7 +50,7 @@ raylib.runWindow(def(ms) (
     {min: 0, max: 1, textLeft: "Vol"}
   )
   raygui.progress({x: 20, y: 100, width: 200, height: 16}, volume)
-), {width: 300, height: 160, title: "State", background: "#f5f5f5"})
+), {width: 300, height: 160, title: "State", background: "#f5f5f5"}).unwrap()
 ```
 
 The pattern is always `value = control(bounds, ..., value)`. Forget the assignment and the control snaps back every frame.
@@ -80,7 +80,7 @@ raylib.runWindow(def(ms) (
   name = raygui.textField({x: 20, y: 20, width: 200, height: 28}, name)
   age = raygui.spinBox({x: 20, y: 60, width: 200, height: 28}, age, {min: 0, max: 120})
   raygui.label({x: 20, y: 100, width: 300, height: 24}, name.text ++ " is " ++ age.value)
-), {width: 300, height: 160, title: "Fields", background: "#f5f5f5"})
+), {width: 300, height: 160, title: "Fields", background: "#f5f5f5"}).unwrap()
 ```
 
 ## Lists and choices
@@ -99,7 +99,7 @@ raylib.runWindow(def(ms) (
   chosen = raygui.list({x: 20, y: 20, width: 140, height: 100}, fruit, chosen)
   raygui.label({x: 180, y: 20, width: 140, height: 24}, "list: " ++ fruit[chosen.selected])
   menu = raygui.dropdown({x: 180, y: 60, width: 140, height: 28}, fruit, menu)
-), {width: 340, height: 180, title: "Choices", background: "#f5f5f5"})
+), {width: 340, height: 180, title: "Choices", background: "#f5f5f5"}).unwrap()
 ```
 
 ## Dialogs
@@ -126,7 +126,7 @@ raylib.runWindow(def(ms) (
       asking = false
     )
   )
-), {width: 320, height: 200, title: "Dialog", background: "#f5f5f5"})
+), {width: 320, height: 200, title: "Dialog", background: "#f5f5f5"}).unwrap()
 ```
 
 ## Laying controls out
@@ -143,7 +143,7 @@ raylib.runWindow(def(ms) (
   raygui.button(row(0), "One")
   raygui.button(row(1), "Two")
   raygui.button(row(2), "Three")
-), {width: 260, height: 160, title: "Rows", background: "#f5f5f5"})
+), {width: 260, height: 160, title: "Rows", background: "#f5f5f5"}).unwrap()
 ```
 
 ## Styles, locking and icons

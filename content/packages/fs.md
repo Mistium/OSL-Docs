@@ -186,7 +186,9 @@ ALAN
 import "std:fs"
 
 string[] rows = []
-for i in 1 to 20 ( rows.append("row " ++ i) )
+for i in 1 to 20 (
+  rows.append("row " ++ i)
+)
 fs.writeFile("rows.txt", rows.join("\n") ++ "\n").unwrap()
 
 log fs.head("rows.txt", 3).unwrap()
@@ -437,7 +439,9 @@ import "std:fs"
 
 def countWords(*fs.File source) int (
   int n = 0
-  for line in source.lines() ( n += line.split(" ").len )
+  for line in source.lines() (
+    n += line.split(" ").len
+  )
   return n
 )
 
@@ -515,7 +519,9 @@ def countLines(string dir) int (
   int total = 0
   for e in fs.walkTree(dir) (
     if e.isDir or e.ext != ".osl" continue
-    for _ in fs.lines(e.path).unwrap() ( total++ )
+    for _ in fs.lines(e.path).unwrap() (
+      total++
+    )
   )
   return total
 )

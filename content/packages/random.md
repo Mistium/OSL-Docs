@@ -32,7 +32,9 @@ import "std:random"
 auto ok = true
 for _ in 1 to 1000 (
   auto roll = random.int(1, 6)
-  if roll < 1 or roll > 6 ( ok = false )
+  if roll < 1 or roll > 6 (
+    ok = false
+  )
 )
 log ok
 ```
@@ -128,7 +130,9 @@ log random.bool(0)
 random.seed(3)
 int hits = 0
 for _ in 1 to 1000 (
-  if random.bool(0.25) ( hits++ )
+  if random.bool(0.25) (
+    hits++
+  )
 )
 log hits > 150 and hits < 350
 ```
@@ -235,7 +239,9 @@ def roll(int sides) int -> 0
 boolean legal = true
 for _ in 1 to 1000 (
   int r = roll(6)
-  if r < 1 or r > 6 ( legal = false )
+  if r < 1 or r > 6 (
+    legal = false
+  )
 )
 log legal
 ```
@@ -255,7 +261,9 @@ def roll(int sides) int -> random.int(1, sides)
 boolean legal = true
 for _ in 1 to 1000 (
   int r = roll(6)
-  if r < 1 or r > 6 ( legal = false )
+  if r < 1 or r > 6 (
+    legal = false
+  )
 )
 log legal
 ```

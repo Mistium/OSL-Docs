@@ -58,7 +58,7 @@ import "std:option"
 
 def indexOf(string[] items, string target) option<int> (
   for i, item in items (
-    if item == target ( return some(i) )
+    if item == target return some(i)
   )
   return none()
 )
@@ -108,7 +108,7 @@ object users = {ada: {manager: "bo"}, bo: {manager: "cy"}, cy: {}}
 def managerOf(string name) option<string> (
   object user = users[name] ?? {}
   string? boss = user.manager
-  if boss == null ( return none() )
+  if boss == null return none()
   return some(boss)
 )
 
@@ -152,8 +152,11 @@ import "std:result"
 
 def findUser(string name) result<string, error> (
   option<string> found = none()
-  if name == "ada" ( found = some("Ada Lovelace") )
-  return found.okOr(error("NotFoundError", "no user " ++ name))
+  if name == "ada" (
+    found = some("Ada Lovelace")
+  )
+  string user = found.okOr(error("NotFoundError", "no user " ++ name))!
+  return result.ok(user)
 )
 
 log findUser("ada").unwrap()
@@ -259,7 +262,7 @@ import "std:option"
 
 def firstEven(int[] items) option<int> (
   for item in items (
-    if item % 2 == 0 ( return some(item) )
+    if item % 2 == 0 return some(item)
   )
   return none()
 )

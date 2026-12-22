@@ -1,6 +1,7 @@
 import { hydrate, render } from "preact";
 import "./rotur-ui/rotur-ui.css";
 import "./styles/site.css";
+import "./styles/home.css";
 import { App, SPECIAL } from "./app";
 import { hasPage, loadPage, primePage } from "./pages";
 import { interceptLinks, normalize, prefetchLinks, slugFromPath, trackScroll } from "./lib/router";
