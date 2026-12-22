@@ -270,9 +270,13 @@
   transform: scale(1.06) translateY(-6%);
 }
 
+.talker__says {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
 .talker__speech {
   position: relative;
-  justify-self: start;
   max-width: 100%;
   max-height: 11rem;
   overflow: auto;
@@ -829,8 +833,11 @@
     align-content: start;
     gap: 16px;
   }
+  .talker__says {
+    justify-items: center;
+    max-width: 100%;
+  }
   .talker__speech {
-    justify-self: center;
     border-radius: 18px;
   }
   .face {

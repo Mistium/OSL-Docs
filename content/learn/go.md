@@ -9,19 +9,19 @@ OSL compiles to Go, so the whole Go ecosystem is part of OSL's. Import any Go pa
 
 ```osl
 import "go:strings"
-import "go:unicode"
+import "go:unicode/utf8"
 
 log strings.ToUpper("quiet")
 log strings.Count("banana", "a")
 log strings.Fields(" spread   out  words ")
-log unicode.IsDigit(55)
+log utf8.RuneCountInString("héllo")
 ```
 
 ```output
 QUIET
 3
 ["spread","out","words"]
-true
+5
 ```
 
 Refer to the package by its Go name, usually the last part of its path: `go:net/http` is `http`, `go:path/filepath` is `filepath`.

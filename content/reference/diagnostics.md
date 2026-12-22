@@ -350,7 +350,7 @@ Four more `TypeWarning` codes cover values that aren't what the code expects:
 | `OSL-TYPEOF-IMPOSSIBLE` | `typeof` is compared with a type the value can never be, so the answer never changes. | Remove the comparison. |
 | `OSL-MAP-ITEM-COALESCE` | `??` follows a read from a typed map such as `counts[word] ?? 0`. A missing key gives the type's empty value, not `null`. | Remove the `??`, or use `.get(key, fallback)`. |
 | `OSL-IMPLICIT-WIDEN` | An array or object is passed to a function whose parameter says less about its type, so the result says less too. | Give the parameter the fuller type, or make the function generic. |
-| `OSL-RESULT-AS-BOOLEAN` | A `result` is used as a boolean, which drops its error. | Handle the error with `catch`, or write `.isOk()` to drop it on purpose. |
+| `OSL-RESULT-AS-BOOLEAN` | A `result` that holds no value is stored as a boolean, as in `boolean ok = save()`, which drops its error. | Handle the error with `catch`, or write `.isOk()` to drop it on purpose. |
 
 ### Conditions and comparisons
 

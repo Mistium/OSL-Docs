@@ -2,7 +2,7 @@
    compiled (and the runnable ones run) by scripts/examples.ts, so what the
    page says OSL prints is what it printed. The other languages' output in
    COMPARISONS was copied from running each program shown, with its imports: Python 3.14,
-   Node 24, Go 1.27, OpenJDK 17 and g++ 16. */
+   Node 24, OpenJDK 25 (javac -g), Go 1.27 and g++ 16. */
 
 import { sample, type Sample } from "./samples";
 
@@ -84,17 +84,31 @@ log \`Turning \${nextYear}\``,
     id: "java",
     language: "Java",
     colour: "#ff8a80",
-    title: "One line can be a whole program",
+    title: "No surprise nulls",
     text:
-      "You don't need a class to put it in or a main method to start it. An OSL file runs from " +
-      "the top to the bottom, and when you want classes, they're there.",
-    code: `public class Hello {
-    public static void main(String[] args) {
-        System.out.println("Hello, world");
-    }
+      "Any String in Java might turn out to be null, and you find out when it crashes. In OSL " +
+      "only a type with a ? can be null, and it won't compile until you've said what happens then.",
+    code: `String nickname(String name) {
+    return name.equals("Ada") ? "Countess" : null;
+}
+
+void main() {
+    String bob = nickname("Bob");
+    IO.println(bob.toUpperCase());
 }`,
-    output: "Hello, world",
-    osl: LINES[0].sample,
+    output: `Exception in thread "main" java.lang.NullPointerException:
+Cannot invoke "String.toUpperCase()" because "bob" is null`,
+    osl: sample(
+      "A surprise null",
+      `def nickname(string name) string? (
+  if name == "Ada" return "Countess"
+  return null
+)
+
+string bob = nickname("Bob")
+log bob.toUpper()`,
+      "error",
+    ),
   },
   {
     id: "go",
@@ -150,7 +164,9 @@ int main() {
     std::cout << stars << "\\n";
 }`,
     output: "331911",
-    note: "Run it again and you get another number. (Three #includes are left out here.)",
+    note:
+      "That was one run of a plain g++ build, and the next gives another number. (Three " +
+      "#includes are left out here.)",
     osl: sample(
       "Counting with threads",
       `import "std:thread"

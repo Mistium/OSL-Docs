@@ -39,7 +39,8 @@ export function Talker() {
   const [said, setSaid] = useState(0);
   const stopper = useRef<AbortController | null>(null);
   const turn = useRef(0);
-  const typed = useRef(false);
+  // The turn the last keystroke began. A run or a button starts another.
+  const typed = useRef(0);
 
   const say = (next: Speech) => {
     setSpeech(next);
@@ -63,8 +64,8 @@ export function Talker() {
 
   // A mistake shows on the face, and in the bubble, soon after typing stops.
   useEffect(() => {
-    if (!typed.current || !code.trim()) return;
-    const mine = turn.current;
+    const mine = typed.current;
+    if (!mine || mine !== turn.current || !code.trim()) return;
     const timer = setTimeout(async () => {
       const result = await check({ "main.osl": code }, "main.osl").catch(() => null);
       if (!result || mine !== turn.current) return;
@@ -124,8 +125,11 @@ export function Talker() {
         <div class="talker__inside">
           <div class="talker__head">
             <Face mood={speech.mood} />
-            <output key={said} class="talker__speech" aria-live="polite">
-              {speech.text}
+            {/* The output stays put so screen readers hear it change. */}
+            <output class="talker__says" aria-live="polite">
+              <span key={said} class="talker__speech">
+                {speech.text}
+              </span>
             </output>
           </div>
           <form
@@ -145,8 +149,7 @@ export function Talker() {
               enterkeyhint="go"
               onFocus={warmCompiler}
               onInput={(e) => {
-                typed.current = true;
-                interrupt();
+                typed.current = interrupt();
                 setCode(e.currentTarget.value);
               }}
             />
@@ -165,7 +168,7 @@ export function Talker() {
             type="button"
             aria-pressed={code === codeOf(n)}
             onClick={() => {
-              typed.current = false;
+              typed.current = 0;
               setCode(codeOf(n));
               void run(codeOf(n));
             }}

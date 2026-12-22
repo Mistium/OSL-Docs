@@ -69,13 +69,14 @@ What does `log 2 + 3 * 4` print?
 `2 + 3` is worked out first, then multiplied by 4. The compiler warns about the mix, and brackets make the warning go away.
 :::
 
-## `/` never rounds
+## `/` keeps the fraction
 
-Dividing two whole numbers gives the exact answer. Use `floor` when you want a whole number back:
+Dividing two whole numbers doesn't round the answer. Putting it in an `int` does: the fraction is dropped, because an `int` has nowhere to keep it.
 
 ```osl
 log 7 / 2
-log floor(7 / 2)
+int half = 7 / 2
+log half
 ```
 
 ```output

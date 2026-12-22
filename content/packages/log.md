@@ -176,7 +176,7 @@ for i in 0 to 20 (
   log.progress(i, 20, {label: "Copying", width: 30})
   thread.sleep(100)
 )
-for i in 1 to 10 (
+loop 10 (
   log.spinner("Waiting", false)
   thread.sleep(100)
 )

@@ -99,6 +99,7 @@ for text in inputs (
 ParseError : Expected int, got string at ["age"] in User
 ParseError : json.parse: line 1, column 16: unexpected "}" after ",": JSON has no trailing commas
 ParseError : Expected User, got array
+ParseError : json.parse: line 1, column 1: unexpected end of input
 ```
 
 Parsing is strict. Duplicate keys, trailing commas, numbers out of range and anything after the document are all errors, so a document that parses is one you can trust.

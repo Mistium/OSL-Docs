@@ -284,7 +284,7 @@ log "hi".encodeBin() "1101000 1101001".decodeBin().unwrap()
 log "hi".hashMD5()
 log "hi".hashSHA256()
 log "A".ord() "é".ord()
-log "hi".as<byte[]> "hi".as<byte[]>.as<string>
+log "é".as<byte[]>.len "hi".as<byte[]>.as<string>
 ```
 
 ```output
@@ -294,7 +294,7 @@ aGk= hi
 49f68a5c8493ec2c0bf489821c21fc3b
 8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4
 65 233
-[104,105] hi
+2 hi
 ```
 
 ## Converting

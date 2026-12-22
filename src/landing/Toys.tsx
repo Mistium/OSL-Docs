@@ -10,6 +10,8 @@ import type { Sample } from "./samples";
 import { TOYS } from "./home";
 
 const INK = "#1b1120";
+/* How long the game waits between frames, in milliseconds. */
+const STEP = 1000 / 60;
 
 function Toy({
   name,
@@ -81,8 +83,10 @@ function Ball() {
     const tick = (now: number) => {
       frame = 0;
       // Fixed steps, so a 144 Hz screen doesn't play a faster game.
-      let due = Math.min(5, Math.floor((now - last) / (1000 / 60)));
-      if (due > 0) last = now;
+      let due = Math.floor((now - last) / STEP);
+      // Keep the part of a step left over, but don't replay a long pause.
+      last = due > 5 ? now : last + due * STEP;
+      due = Math.min(5, due);
       while (due-- > 0) step();
       draw();
       // The ball has come to rest: stop drawing until someone clicks.

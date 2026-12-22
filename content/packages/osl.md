@@ -7,11 +7,11 @@ package: osl
 
 `std:osl` runs the OSL compiler from your own program. Use it in build scripts and release tools, or in anything that takes OSL code and needs to make a program out of it.
 
-It calls the compiler that built your program, so that compiler has to be on the machine where your program runs. In the playground there isn't one, so you'll need your own machine to try these.
+Importing it packs the compiler into your program, so it still works on a machine that doesn't have OSL. That also makes the program tens of megabytes bigger. Building needs Go as well, just as `osl compile` does. The playground can't run these, so try them on your own machine.
 
 ## Which compiler?
 
-`osl.version()` asks the compiler for its version. It gives a [result](result.md), with an error if the compiler isn't there:
+`osl.version()` asks the compiler for its version. It gives a [result](result.md), with an error if the compiler can't be started:
 
 ```osl norun
 import "std:osl"
@@ -49,11 +49,11 @@ A third argument takes options:
 :::quiz
 `osl.compile("missing.osl", "app")` runs, but there's no file called `missing.osl`. What do you get?
 
-- [x] An error result whose `kind` is `NotFoundError`.
+- [x] An error result whose `kind` is `RuntimeError`.
 - [ ] The program stops with a crash you can't catch.
 - [ ] An empty executable.
 
-It fails with `NotFoundError` when the source or the compiler is missing, and `RuntimeError` when the program doesn't compile.
+A missing file and a program that doesn't compile both give a `RuntimeError`, and its message says which it was. `NotFoundError` means there's no compiler to call.
 :::
 
 ## See the Go

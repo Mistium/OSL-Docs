@@ -215,7 +215,7 @@ A declaration gives a type, a name and a value: `int count = 0`. `auto` takes th
 | `[T a, T b] = array` | destructure an array into new variables |
 | `auto [a, b] = array` | the same, with inferred types |
 | `{a, b} = object` | read keys `a` and `b` of an object into variables |
-| `_ = expr` | evaluate `expr` and throw the value away |
+| `void expr` | evaluate `expr` and throw the value away |
 
 ```osl
 int count = 0
@@ -226,7 +226,7 @@ const<int[]> primes = [2, 3, 5]
 auto [first, second] = ["a", "b"]
 object point = {x: 3, y: 4}
 {x, y} = point
-_ = primes.len
+void primes.len
 count += 2
 log count label nickname primes low high first second x y
 ```
