@@ -401,8 +401,15 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 44px) clamp(28px, 5vw, 72px);
+  align-content: start;
   margin-top: clamp(28px, 4vw, 44px);
   border-radius: 12px;
+}
+/* Room for the longest program, so picking a language doesn't move the page. */
+@media (min-width: 821px) {
+  .compare__panel {
+    min-height: 39rem;
+  }
 }
 .compare__words {
   display: grid;

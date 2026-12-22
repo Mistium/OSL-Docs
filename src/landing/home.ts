@@ -1,7 +1,7 @@
 /* The programs on the home page. Like every example in the docs, they are
    compiled (and the runnable ones run) by scripts/examples.ts, so what the
    page says OSL prints is what it printed. The other languages' output in
-   COMPARISONS was copied from running each program shown: Python 3.14,
+   COMPARISONS was copied from running each program shown, with its imports: Python 3.14,
    Node 24, Go 1.27, OpenJDK 17 and g++ 16. */
 
 import { sample, type Sample } from "./samples";
@@ -117,6 +117,7 @@ func main() {
     fmt.Println(best("[3, 9, 4]"))
 }`,
     output: "9 <nil>",
+    note: "The package line and three imports are left out here.",
     osl: sample(
       "Passing an error up",
       `import "std:json"
@@ -149,7 +150,7 @@ int main() {
     std::cout << stars << "\\n";
 }`,
     output: "331911",
-    note: "Run it again and you get another number.",
+    note: "Run it again and you get another number. (Three #includes are left out here.)",
     osl: sample(
       "Counting with threads",
       `import "std:thread"
