@@ -1,6 +1,7 @@
 ---
 description: Build HTTP servers with routes, path parameters, JSON, middleware, cookies, forms, templates and static files.
 package: serve
+glance: app.get("/", def(*serve.Context c) -> c.text(200, "hello"))
 ---
 
 # serve

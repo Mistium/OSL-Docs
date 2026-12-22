@@ -1,6 +1,7 @@
 ---
 description: Render Markdown to HTML, turn HTML back into Markdown, and strip unsafe content from Markdown you did not write.
 package: md
+glance: md.toHTML(fs.readFile("post.md").unwrap())
 ---
 
 # md

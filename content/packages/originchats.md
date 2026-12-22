@@ -1,6 +1,7 @@
 ---
 description: Write bots for originChats servers: answer commands and slash commands, react to events, post embeds and polls, and manage channels.
 package: originchats
+glance: msg.reply("pong, " ++ msg.user())
 ---
 
 # originchats

@@ -5,6 +5,8 @@
      package page, that package's API (generated/api.json).
    - virtual:docs-index is every page's title, description and headings, for
      navigation.
+   - /steps/<id>.txt is an example's recorded steps (generated/steps.json),
+     fetched when someone steps through it.
    - /search.json is the full-text search index, fetched when someone opens
      search.
    - <page>.md is the page as plain Markdown, for language models and anyone
@@ -16,8 +18,19 @@ import type { Plugin, ViteDevServer } from "vite";
 import { examplesOf, parsePage, plain, textOf, type Block } from "../src/lib/markdown.ts";
 import type { Recorded } from "../src/lib/types.ts";
 import { HOME } from "../src/landing/home.ts";
-import { API, CONTENT, EXAMPLES, contentFiles, loadAPI, readJSON, slugOf } from "./content.ts";
+import {
+  API,
+  CONTENT,
+  EXAMPLES,
+  STEPS,
+  contentFiles,
+  loadAPI,
+  loadSteps,
+  readJSON,
+  slugOf,
+} from "./content.ts";
 import { markdownFiles } from "./llm.ts";
+import { MEMBERS, memberExamples } from "./members.ts";
 
 export { contentFiles, slugOf };
 
@@ -29,9 +42,15 @@ export function pageModule(file: string) {
   const page = parsePage(readFileSync(file, "utf8"));
   const recorded = readJSON<Record<string, Recorded>>(EXAMPLES, {});
   const outputs: Record<string, Recorded> = {};
-  for (const example of examplesOf(page.blocks)) if (recorded[example.id]) outputs[example.id] = recorded[example.id];
+  const steps = loadSteps();
+  for (const { id, step } of examplesOf(page.blocks)) {
+    if (!recorded[id]) continue;
+    const trace = steps[id];
+    outputs[id] = { ...recorded[id], ...(trace ? { steps: true, ...(step ? { trace } : {}) } : {}) };
+  }
   const api = page.meta.package ? loadAPI().packages.find((p) => p.import === `std:${page.meta.package}`) ?? null : null;
-  return { slug: slugOf(file), ...page, outputs, api };
+  const members = api ? memberExamples(api, page.blocks, recorded) : undefined;
+  return { slug: slugOf(file), ...page, outputs, api, members };
 }
 
 function index() {
@@ -45,7 +64,7 @@ function index() {
 }
 
 export function searchIndex() {
-  const entries: { slug: string; title: string; heading?: string; anchor?: string; text: string }[] = [];
+  const entries: { slug: string; title: string; heading?: string; anchor?: string; text: string; member?: boolean }[] = [];
   for (const file of contentFiles()) {
     const page = parsePage(readFileSync(file, "utf8"));
     const slug = slugOf(file);
@@ -65,9 +84,13 @@ export function searchIndex() {
     if (page.meta.package) {
       const api = loadAPI().packages.find((p) => p.import === `std:${page.meta.package}`);
       if (api) {
-        for (const fn of api.functions) entries.push({ slug, title: plain(page.title), heading: `${api.name}.${fn.name}`, anchor: `fn-${fn.name}`, text: (fn.doc ?? "").slice(0, 300) });
-        for (const type of api.types)
-          for (const m of type.methods) entries.push({ slug, title: plain(page.title), heading: `${type.name}.${m.name}`, anchor: `${type.name.replace(/\W/g, "-")}-${m.name}`, text: (m.doc ?? "").slice(0, 300) });
+        const member = (heading: string, anchor: string, doc = "") =>
+          entries.push({ slug, title: plain(page.title), heading, anchor, text: doc.slice(0, 300), member: true });
+        for (const fn of api.functions) member(`${api.name}.${fn.name}`, `fn-${fn.name}`, fn.doc);
+        for (const type of api.types) {
+          const id = type.name.replace(/\W/g, "-");
+          for (const m of type.methods) member(`${type.name}.${m.name}`, `${id}-${m.name}`, m.doc);
+        }
       }
     }
   }
@@ -83,7 +106,13 @@ export function docs(): Plugin {
     enforce: "pre",
     configureServer(dev) {
       server = dev;
-      dev.watcher.add([CONTENT, EXAMPLES, API]);
+      dev.watcher.add([CONTENT, MEMBERS, EXAMPLES, API, STEPS]);
+      dev.middlewares.use("/steps/", (req, res, next) => {
+        const steps = loadSteps()[(req.url ?? "").replace(/^\/|\.txt.*$/g, "")];
+        if (!steps) return next();
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.end(steps);
+      });
       dev.middlewares.use("/search.json", (_req, res) => {
         res.setHeader("Content-Type", "application/json; charset=utf-8");
         res.end(JSON.stringify(searchIndex()));
@@ -122,12 +151,13 @@ export function docs(): Plugin {
       if (query === "page" && path.endsWith(".md")) {
         this.addWatchFile(path);
         this.addWatchFile(EXAMPLES);
+        this.addWatchFile(STEPS);
         return `export default ${JSON.stringify(pageModule(path))}`;
       }
     },
     handleHotUpdate(ctx) {
       if (!server) return;
-      if (ctx.file.startsWith(CONTENT) || ctx.file === EXAMPLES || ctx.file === API) {
+      if (ctx.file.startsWith(CONTENT) || ctx.file.startsWith(MEMBERS) || ctx.file === EXAMPLES || ctx.file === API || ctx.file === STEPS) {
         for (const id of ["\0" + INDEX, "\0" + LANDING]) {
           const mod = server.moduleGraph.getModuleById(id);
           if (mod) server.moduleGraph.invalidateModule(mod);
@@ -139,6 +169,9 @@ export function docs(): Plugin {
     generateBundle() {
       if (this.environment?.name === "ssr") return;
       this.emitFile({ type: "asset", fileName: "search.json", source: JSON.stringify(searchIndex()) });
+      for (const [id, source] of Object.entries(loadSteps())) {
+        if (source) this.emitFile({ type: "asset", fileName: `steps/${id}.txt`, source });
+      }
       for (const [fileName, source] of markdownFiles()) this.emitFile({ type: "asset", fileName, source });
     },
   };

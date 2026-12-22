@@ -1,6 +1,7 @@
 ---
 description: Simulate rigid bodies falling, colliding and coming to rest with Box2D, and read their positions back as numbers.
 package: box2d
+glance: world.createBody({type: "dynamic"})
 ---
 
 # box2d

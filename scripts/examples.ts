@@ -7,6 +7,7 @@
      bun scripts/examples.ts --check    record nothing; fail if any example
                                         has no recording for this OSL version
      bun scripts/examples.ts learn/     only pages whose path starts so
+     bun scripts/examples.ts members/   only the package reference's
 
    An example fails when it doesn't compile (unless marked error), when an
    error example compiles, when it exits with a failure (unless marked fails),
@@ -14,17 +15,16 @@
    listed but don't fail. Needs `bun osl:assets` first. */
 
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import type { Diagnostic, Recorded } from "../src/lib/types.ts";
 import { contentFiles } from "../vite/content.ts";
+import { writtenMembers } from "../vite/members.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
 import { HOME } from "../src/landing/home.ts";
+import { OSL, exec, loadCompiler, pin, root, strip } from "./osl.ts";
 
-const root = resolve(import.meta.dir, "..");
-const pin = JSON.parse(readFileSync(join(root, "osl.json"), "utf8")) as { version: string };
-const OSL = join(root, ".osl/bin/osl");
 const OUT = join(root, "generated/examples.json");
 const args = process.argv.slice(2);
 const force = args.includes("--force");
@@ -57,14 +57,16 @@ for (const file of contentFiles()) {
   }
   for (const example of examplesOf(page.blocks)) add(example, rel);
 }
+for (const [name, written] of writtenMembers()) {
+  if (filters.length && !filters.some((f) => `members/${name}`.startsWith(f))) continue;
+  for (const { names, example } of written) add(example, `members/${name}: ${names[0]}`);
+}
 if (!filters.length || filters.some((f) => "landing".startsWith(f))) {
   for (const [key, sample] of Object.entries(SAMPLES)) add(sample.example, `playground:${key}`);
   for (const sample of HOME) add(sample.example, `home:${sample.title}`);
 }
 
 const recorded: Record<string, Recorded> = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
-const ansi = /\x1b\[[0-9;]*[A-Za-z]/g;
-const strip = (text: string, dir: string) => text.replace(ansi, "").split(`${dir}/`).join("").split(dir).join(".");
 
 if (checkOnly) {
   const missing = [...found.values()].filter((j) => recorded[j.example.id]?.osl !== pin.version);
@@ -73,43 +75,12 @@ if (checkOnly) {
   process.exit(missing.length ? 1 : 0);
 }
 
-if (!existsSync(OSL)) throw new Error("No compiler at .osl/bin/osl: run bun osl:assets first.");
-
-// The browser's compiler, for diagnostics in the same shape the site shows.
-const g = globalThis as any;
-const savedFs = g.fs;
-await import(join(root, "public/osl/wasm_exec.js"));
-const go = new g.Go();
-const wasm = await WebAssembly.instantiate(Bun.gunzipSync(readFileSync(join(root, "public/osl/osl.wasm.gz"))), go.importObject);
-void go.run(wasm.instance);
-while (!g.oslReady) await new Promise((r) => setTimeout(r, 10));
-g.fs = savedFs;
+const browser = await loadCompiler();
 const diagnose = (example: Example): Diagnostic[] =>
-  JSON.parse(g.oslCheck(JSON.stringify({ files: Object.fromEntries(example.files.map((f) => [f.name, f.code])), entry: example.files[0].name }))).diagnostics;
+  JSON.parse(browser.oslCheck(JSON.stringify({ files: Object.fromEntries(example.files.map((f) => [f.name, f.code])), entry: example.files[0].name }))).diagnostics;
 
 const scratch = join(tmpdir(), `osl-docs-examples-${process.pid}`);
 mkdirSync(scratch, { recursive: true });
-
-async function exec(cmd: string[], cwd: string, timeoutMs: number, stdin = ""): Promise<{ out: string; code: number; timedOut: boolean }> {
-  const proc = Bun.spawn(["sh", "-c", 'exec "$@" 2>&1', "sh", ...cmd], {
-    cwd,
-    stdin: new TextEncoder().encode(stdin),
-    stdout: "pipe",
-    // Examples run headless: SDL draws into memory and audio goes nowhere,
-    // as the compiler's own test harness does, so a machine without a
-    // display or sound card records the same output.
-    env: { ...process.env, NO_COLOR: "1", OSL_NO_PROGRESS: "1", TERM: "dumb", SDL_VIDEODRIVER: "offscreen", SDL_AUDIODRIVER: "dummy" },
-  });
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    proc.kill(9);
-  }, timeoutMs);
-  const out = await new Response(proc.stdout).text();
-  const code = await proc.exited;
-  clearTimeout(timer);
-  return { out, code, timedOut };
-}
 
 type Outcome = { id: string; ok: boolean; message?: string; warnings: Diagnostic[]; record?: Recorded };
 

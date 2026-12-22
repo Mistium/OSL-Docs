@@ -1,6 +1,7 @@
 ---
 description: Call a function again when it fails, with a growing wait between attempts, and get the outcome back as a result.
 package: retry
+glance: retry.call(flaky).unwrap()
 ---
 
 # retry

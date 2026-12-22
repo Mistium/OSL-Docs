@@ -1,6 +1,7 @@
 ---
 description: Create, draw on, filter, resize, decode and encode images, and use the same image value everywhere else in the standard library.
 package: img
+glance: img.new(40, 30, {fill: "white"})
 ---
 
 # img

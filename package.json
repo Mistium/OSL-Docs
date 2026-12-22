@@ -1,6 +1,6 @@
 {
   "name": "osl-docs",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "description": "The OSL documentation site: an interactive course, tutorials and a reference for every package.",
@@ -11,7 +11,8 @@
     "typecheck": "tsc -b",
     "test": "bun test",
     "examples": "bun scripts/examples.ts",
-    "examples:check": "bun scripts/examples.ts --check",
+    "examples:check": "bun scripts/examples.ts --check && bun scripts/steps.ts --check",
+    "steps": "bun scripts/steps.ts",
     "osl:assets": "bun scripts/osl-assets.ts"
   },
   "dependencies": {

@@ -27,6 +27,8 @@ export type RunOptions = {
   /* Aborting stops the program. */
   signal?: AbortSignal;
   timeoutMs?: number;
+  /* The most it may print, in characters, before it's stopped. */
+  maxOutput?: number;
 };
 
 const MAX_OUTPUT = 64 * 1024;
@@ -143,6 +145,7 @@ function execute(wasm: ArrayBuffer, options: RunOptions): Promise<RunResult> {
     let output = "";
     let truncated = false;
     let done = false;
+    const limit = options.maxOutput ?? MAX_OUTPUT;
     // Messages the worker queued before it was ended can still arrive.
     const finish = (result: Partial<RunResult>) => {
       if (done) return;
@@ -160,8 +163,8 @@ function execute(wasm: ArrayBuffer, options: RunOptions): Promise<RunResult> {
       const { out, exit, failed } = event.data;
       if (out !== undefined) {
         output += out;
-        if (output.length > MAX_OUTPUT) {
-          output = output.slice(0, MAX_OUTPUT);
+        if (output.length > limit) {
+          output = output.slice(0, limit);
           truncated = true;
           return finish({});
         }

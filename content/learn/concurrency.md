@@ -197,6 +197,8 @@ beta done
 gamma done
 ```
 
+::threads
+
 Waiting in the order you started them gives results in that order, whichever finishes first. To collect them all in one step, `thread.waitAll(jobs)` returns the values as an array in the same order. If any thread threw, it rethrows the first failure after all of them have finished:
 
 ```osl

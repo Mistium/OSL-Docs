@@ -1,6 +1,7 @@
 ---
 description: Load and play WAV, MP3, OGG and QOA sounds, with volume, pitch, pan, pause and seeking.
 package: sound
+glance: sound.decodeFile("jump.wav").unwrap()
 ---
 
 # sound

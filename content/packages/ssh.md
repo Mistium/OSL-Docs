@@ -1,6 +1,7 @@
 ---
 description: Run commands on remote machines, transfer files over SFTP, forward ports, and create and manage SSH keys.
 package: ssh
+glance: server.upload("dist/app", "/srv/app/app")
 ---
 
 # ssh

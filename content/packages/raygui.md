@@ -1,6 +1,7 @@
 ---
 description: Add buttons, sliders, text fields, lists and dialogs to a raylib window with immediate-mode controls.
 package: raygui
+glance: raygui.button(row(0), "One")
 ---
 
 # raygui

@@ -13,12 +13,13 @@
 import { readFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
 import { parsePage, plain, type Block, type Example, type Page } from "../src/lib/markdown.ts";
-import type { PackageAPI, Recorded } from "../src/lib/types.ts";
+import type { MemberExample, PackageAPI, Recorded } from "../src/lib/types.ts";
 import { ownerOf, signatureOf } from "../src/lib/signature.ts";
 import { AREAS, INSTALL, PACKAGE_GROUPS, SOURCE, packageSlug } from "../src/nav.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
 import { COMPARISONS } from "../src/landing/home.ts";
 import { CONTENT, SITE, contentFiles, loadAPI, loadRecordings, slugOf } from "./content.ts";
+import { memberExamples, memberKey } from "./members.ts";
 
 type Entry = { slug: string; file: string; page: Page };
 type Context = { entry: Entry; pages: Map<string, Entry>; api: { version: string; packages: PackageAPI[] }; recorded: Record<string, Recorded> };
@@ -72,18 +73,21 @@ function exampleMarkdown(example: Example, ctx: Context): string {
   return out.join("\n\n");
 }
 
-function apiMarkdown(api: PackageAPI): string {
+function apiMarkdown(api: PackageAPI, examples: Record<string, MemberExample>): string {
   const out: string[] = [`## API reference`, `Every member of \`${api.import}\`, generated from the source of OSL.`];
-  const member = (owner: string, m: PackageAPI["functions"][number]) => {
+  const member = (owner: string, m: PackageAPI["functions"][number], example?: MemberExample) => {
     const parts = [`### \`${signatureOf(owner, m)}\``];
     if (m.deprecated) parts.push(`**Deprecated.** ${m.deprecated}`);
     const doc = (m.deprecated ? m.doc?.replace(/\n*Deprecated:[\s\S]*$/, "") : m.doc)?.trim();
     if (doc) parts.push(docMarkdown(doc));
+    // An example from the page has been read already.
+    if (example && !example.section) parts.push(fence(example.code, "osl"));
+    if (example?.output) parts.push(`Output:\n\n${fence(example.output, "text")}`);
     return parts.join("\n\n");
   };
   if (api.functions.length) {
     out.push("### Functions");
-    for (const f of api.functions) out.push(member(api.name, f).replace(/^### /, "#### "));
+    for (const f of api.functions) out.push(member(api.name, f, examples[f.name]).replace(/^### /, "#### "));
   }
   if (api.constants.length) {
     out.push("### Constants");
@@ -92,7 +96,9 @@ function apiMarkdown(api: PackageAPI): string {
   for (const t of api.types) {
     out.push(`### \`${t.name.includes(".") ? `*${t.name}` : t.name}\``);
     if (!t.methods.length) out.push("A handle with no methods of its own: pass it to the package's functions.");
-    for (const m of t.methods) out.push(member(ownerOf(t.name), m).replace(/^### /, "#### "));
+    for (const m of t.methods) {
+      out.push(member(ownerOf(t.name), m, examples[memberKey(t.name, m.name)]).replace(/^### /, "#### "));
+    }
   }
   return out.join("\n\n");
 }
@@ -129,7 +135,7 @@ function widgetMarkdown(name: string, props: Record<string, string>, ctx: Contex
     case "api": {
       const pkg = ctx.entry.page.meta.package;
       const api = ctx.api.packages.find((p) => p.import === `std:${pkg}`);
-      return api ? apiMarkdown(api) : "";
+      return api ? apiMarkdown(api, memberExamples(api, ctx.entry.page.blocks, ctx.recorded)) : "";
     }
     case "install":
       return fence(INSTALL, "bash");
@@ -143,7 +149,9 @@ function widgetMarkdown(name: string, props: Record<string, string>, ctx: Contex
       return PACKAGE_GROUPS.map((g) => {
         const rows = g.packages.map((p) => {
           const description = ctx.api.packages.find((a) => a.import === `std:${p}`)?.description ?? ctx.pages.get(packageSlug(p))?.page.description ?? "";
-          return `- [${p}](/${markdownPath(packageSlug(p))})${description ? `: ${description}` : ""}`;
+          const glance = ctx.pages.get(packageSlug(p))?.page.meta.glance;
+          const about = [description, glance && `For example \`${glance}\`.`].filter(Boolean).join(" ");
+          return `- [${p}](/${markdownPath(packageSlug(p))})${about ? `: ${about}` : ""}`;
         });
         return `### ${g.title}\n\n${g.blurb}\n\n${rows.join("\n")}`;
       }).join("\n\n");
@@ -213,7 +221,7 @@ function blockMarkdown(b: Block, ctx: Context, depth: number): string {
     case "details":
       return `**${text(b.title)}**\n\n${blocksMarkdown(b.blocks, ctx, depth)}`;
     case "steps":
-      return b.steps.map((s, n) => `${"#".repeat(Math.min(6, 3 + depth))} ${n + 1}. ${text(s.title)}\n\n${blocksMarkdown(s.blocks, ctx, depth)}`).join("\n\n");
+      return b.steps.map((s, n) => `${"#".repeat(Math.min(6, 3 + depth))} ${b.pick ? "" : `${n + 1}. `}${text(s.title)}\n\n${blocksMarkdown(s.blocks, ctx, depth)}`).join("\n\n");
     case "cards":
       return b.cards.map((c) => `- ${text(`[${plain(c.title)}](${c.href})`)}${c.text ? `: ${text(c.text)}` : ""}`).join("\n");
   }

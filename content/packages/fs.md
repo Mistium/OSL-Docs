@@ -1,6 +1,7 @@
 ---
 description: Read, write and manage files and directories, and take paths apart and put them together.
 package: fs
+glance: fs.readFile("hello.txt").unwrap()
 ---
 
 # fs

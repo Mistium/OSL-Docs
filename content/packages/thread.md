@@ -1,6 +1,7 @@
 ---
 description: Run functions on threads with async functions and lambdas, wait for results, run work in parallel and pass values over channels.
 package: thread
+glance: async(int n) int -> n * 2
 ---
 
 # thread

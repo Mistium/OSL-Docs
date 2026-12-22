@@ -1,6 +1,7 @@
 ---
 description: Open native windows that show std:ui interfaces, with menus, shortcuts, dialogs, the clipboard and screenshots.
 package: window
+glance: window.create({title: "Counter", width: 300, height: 200})
 ---
 
 # window

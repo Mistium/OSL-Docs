@@ -1,6 +1,7 @@
 ---
 description: Read and write YAML, the format most config files are written in.
 package: yaml
+glance: yaml.parse(text).unwrap()
 ---
 
 # yaml

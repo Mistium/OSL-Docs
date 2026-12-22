@@ -14,6 +14,7 @@
                    file= form one project, run from the first one
        stdin="…"   text fed to the program's standard input
        solution    an exercise's model answer (shown on request)
+       step        open it in the step view
        varies      its output changes from run to run (random, time);
                    don't give it an output block
    - ```output: the output the example above must print. The checker fails
@@ -21,7 +22,8 @@
    - > [!tip] / [!note] / [!warning] / [!important] / [!hint] quotes: callouts.
    - ::name key=value lines: widgets (the package reference, cards, …).
    - :::quiz, :::exercise title="…", :::details title="…", :::steps,
-     :::cards containers, closed by a line of ':::'. */
+     :::cards containers, closed by a line of ':::'. :::pick is written like
+     :::steps and shows one part at a time, chosen from a list. */
 
 export type Inline = string;
 
@@ -40,6 +42,8 @@ export type Example = {
   fails?: boolean;
   /* Its output changes from run to run, so no output block can pin it. */
   varies?: boolean;
+  /* Opens in the step view. */
+  step?: boolean;
 };
 
 export type Block =
@@ -55,7 +59,7 @@ export type Block =
   | { type: "quiz"; question: Block[]; options: { text: Inline; correct: boolean }[]; explain: Block[] }
   | { type: "exercise"; title: string; blocks: Block[]; starter?: Example; solution?: Example; expect?: string; hints: Block[][] }
   | { type: "details"; title: string; blocks: Block[] }
-  | { type: "steps"; steps: { title: Inline; blocks: Block[] }[] }
+  | { type: "steps"; steps: { title: Inline; blocks: Block[] }[]; pick?: boolean }
   | { type: "cards"; cards: { title: Inline; href: string; text: Inline; tag?: string }[] };
 
 export type Page = {
@@ -150,6 +154,7 @@ function exampleFrom(fences: Fence[], expect?: string): Example {
   if (first.title) example.title = first.title;
   if (first.fails) example.fails = true;
   if (first.varies) example.varies = true;
+  if (first.step) example.step = true;
   example.id = exampleKey(example);
   return example;
 }
@@ -368,6 +373,7 @@ function containerBlock(kind: string, props: Record<string, string>, body: strin
     }
     case "details":
       return { type: "details", title: props.title ?? "Details", blocks: inner };
+    case "pick":
     case "steps": {
       // Each ### heading starts a step.
       const steps: { title: string; blocks: Block[] }[] = [];
@@ -375,7 +381,7 @@ function containerBlock(kind: string, props: Record<string, string>, body: strin
         if (b.type === "heading") steps.push({ title: b.text, blocks: [] });
         else if (steps.length) steps[steps.length - 1].blocks.push(b);
       }
-      return { type: "steps", steps };
+      return { type: "steps", steps, ...(kind === "pick" ? { pick: true } : {}) };
     }
     case "cards": {
       const cards: { title: string; href: string; text: string; tag?: string }[] = [];

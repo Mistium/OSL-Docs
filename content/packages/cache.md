@@ -1,6 +1,7 @@
 ---
 description: Keep recent results in memory with a size limit and an expiry time, so slow work is done once.
 package: cache
+glance: cache.new({capacity: 100, ttl: 300})
 ---
 
 # cache

@@ -1,6 +1,7 @@
 ---
 description: Find, count, extract and strip emoji in text, with flags, skin tones and joined sequences each counted as one.
 package: emoji
+glance: emoji.replace(text, "[emoji]")
 ---
 
 # emoji

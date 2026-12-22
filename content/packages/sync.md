@@ -1,6 +1,7 @@
 ---
 description: Lock shared data across several steps, run set-up code once and wait for a group of threads with locks, once and wait groups.
 package: sync
+glance: sync.newLock()
 ---
 
 # sync

@@ -1,6 +1,7 @@
 ---
 description: Create and read .torrent files and magnet links, and download or seed files as a BitTorrent client.
 package: torrent
+glance: torrent.decodeFile("notes.torrent").unwrap()
 ---
 
 # torrent

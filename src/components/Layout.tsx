@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Menu, Search as SearchIcon, X, Pencil, FileText } from "lucide-preact";
 import index from "virtual:docs-index";
-import { AREAS, ORDER, areaOf, LESSONS, EDIT_BASE, SOURCE, DOCS_SOURCE } from "../nav";
+import { AREAS, ORDER, areaOf, LESSONS, EDIT_BASE, SOURCE, DOCS_SOURCE, packageColour } from "../nav";
+import { highlightHTML } from "../lib/highlight";
 import { plain } from "../lib/markdown";
 import type { PageData } from "../lib/types";
 import { Blocks, Text } from "./Blocks";
@@ -290,9 +291,18 @@ export function DocPage({ page, slug = page.slug }: { page: PageData; slug?: str
     </div>
   );
   const modifier = project ? " docs--project" : area ? "" : " docs--single";
-  const importLine = `<span class="hljs-keyword">import</span> <span class="hljs-string">"std:${packageName}"</span>`;
+  // The two lines to take away from a package's page.
+  const start = highlightHTML(
+    [page.meta.builtin ? "// Built in, so there's no import" : `import "std:${packageName}"`, page.meta.glance]
+      .filter(Boolean)
+      .join("\n"),
+    "osl",
+  );
   return (
-    <div class={`docs${modifier}`}>
+    <div
+      class={`docs${modifier}`}
+      style={packageName ? { "--page-colour": packageColour(packageName) } : undefined}
+    >
       <aside class="docs__side">
         <Sidebar slug={slug} />
       </aside>
@@ -316,10 +326,9 @@ export function DocPage({ page, slug = page.slug }: { page: PageData; slug?: str
               </p>
             )}
             {packageName && (
-              <div class="pkg-import">
-                <code class="hljs" dangerouslySetInnerHTML={{ __html: importLine }} />
-                {page.meta.builtin && <span class="pkg-import__note">built in, no import needed</span>}
-              </div>
+              <pre class="hljs pkg-start">
+                <code dangerouslySetInnerHTML={{ __html: start }} />
+              </pre>
             )}
             <Blocks blocks={page.blocks} ctx={{ page }} />
             {lesson && <Complete slug={page.slug} />}

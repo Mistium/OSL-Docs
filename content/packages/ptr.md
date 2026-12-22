@@ -1,6 +1,7 @@
 ---
 description: Let a function change a variable its caller owns, with @variable pointers and shared ptr.new cells.
 package: ptr
+glance: ptr.set(n, ptr.deref(n) + 1)
 ---
 
 # ptr

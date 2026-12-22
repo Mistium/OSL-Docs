@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { CornerDownLeft, FileText, Search as SearchIcon, Braces } from "lucide-preact";
 import { navigate } from "../lib/router";
 
-type Entry = { slug: string; title: string; heading?: string; anchor?: string; text: string };
+export type Entry = { slug: string; title: string; heading?: string; anchor?: string; text: string; member?: boolean };
 
 let loaded: Promise<Entry[]> | null = null;
-const loadIndex = () => (loaded ??= fetch("/search.json").then((r) => r.json() as Promise<Entry[]>).catch(() => ((loaded = null), [])));
+export const loadIndex = () => (loaded ??= fetch("/search.json").then((r) => r.json() as Promise<Entry[]>).catch(() => ((loaded = null), [])));
 
 function score(entry: Entry, words: string[]): number {
   const title = entry.title.toLowerCase();

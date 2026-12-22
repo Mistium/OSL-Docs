@@ -1,6 +1,7 @@
 ---
 description: Compile OSL programs, or turn them into Go, from inside an OSL program.
 package: osl
+glance: osl.transpile("main.osl").unwrap()
 ---
 
 # osl

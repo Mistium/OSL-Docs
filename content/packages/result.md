@@ -1,6 +1,7 @@
 ---
 description: Build results, chain them with andThen, orElse and mapErr, and turn failures into fallbacks, without a pile of nested checks.
 package: result
+glance: port("http").unwrapOr(80)
 ---
 
 # result

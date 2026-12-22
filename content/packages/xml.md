@@ -1,6 +1,7 @@
 ---
 description: Parse XML, look things up with simple paths, change a document in place and write it back.
 package: xml
+glance: doc.text("library>book>title")
 ---
 
 # xml

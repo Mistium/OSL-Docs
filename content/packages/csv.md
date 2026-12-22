@@ -1,6 +1,7 @@
 ---
 description: Read CSV into objects or rows of cells, write it back with correct quoting, and handle messy files.
 package: csv
+glance: csv.parse(text).unwrap()
 ---
 
 # csv

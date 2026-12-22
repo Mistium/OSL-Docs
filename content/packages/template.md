@@ -1,6 +1,7 @@
 ---
 description: Fill text templates with values using {{ }} placeholders, conditions and loops, for emails, reports and generated files.
 package: template
+glance: template.render(text, {name: "Ada", count: 3})
 ---
 
 # template

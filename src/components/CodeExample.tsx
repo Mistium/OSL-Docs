@@ -10,17 +10,20 @@ import {
   Copy,
   ExternalLink,
   FileCode2,
+  Footprints,
   Play,
   RotateCcw,
   Square,
   SquarePen,
 } from "lucide-preact";
 import { highlightCode, highlightHTML } from "../lib/highlight";
-import { check, format, transpile, warmCompiler, type FileMap } from "../lib/compiler";
+import { check, format, transpile, tree, warmCompiler, type FileMap } from "../lib/compiler";
 import { run as runProgram } from "../lib/runner";
 import type { Diagnostic, Recorded } from "../lib/types";
 import type { Example } from "../lib/markdown";
+import { instrument, readSteps, type Steps } from "../lib/trace";
 import { Editor } from "./Editor";
+import { StepThrough } from "./StepThrough";
 import { playgroundHref } from "../lib/share";
 import { changedLines, harnessStart, joinHarness, splitHarness } from "../lib/linediff";
 
@@ -35,6 +38,8 @@ export type ExampleProps = {
   /* Called with the program's output whenever it runs, for exercises, and
      with null when a run of edited code starts, so an old result clears. */
   onOutput?: (output: string | null, edited: boolean, files: FileMap) => void;
+  /* Show what it printed straight away. */
+  showOutput?: boolean;
   /* Called with each check's diagnostics, for exercises. */
   onCheck?: (diagnostics: Diagnostic[], files: FileMap) => void;
   runLabel?: string;
@@ -44,6 +49,9 @@ export type ExampleProps = {
      highlighted until the reader edits it. */
   previous?: string;
 };
+
+/* Room for a few hundred steps, each with its variables. */
+const MAX_STEPS_OUTPUT = 512 * 1024;
 
 const filesOf = (example: Example): FileMap => Object.fromEntries(example.files.map((f) => [f.name, f.code]));
 
@@ -64,6 +72,13 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
       {done ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
     </button>
   );
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function verdict({ errors, warnings }: { errors: number; warnings: number }): string {
+  if (errors) return plural(errors, "error");
+  return warnings ? `Compiles · ${plural(warnings, "warning")}` : "Compiles";
 }
 
 export function DiagnosticList({ diagnostics, onPick }: { diagnostics: Diagnostic[]; onPick?: (d: Diagnostic) => void }) {
@@ -125,7 +140,20 @@ function OutputPanel({ output, onPick }: { output: Output; onPick?: (d: Diagnost
   );
 }
 
-export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, startEditing = false, compact = false, previous }: ExampleProps) {
+/* The most lines of output to show before anyone presses Run. */
+const MOST_SHOWN = 14;
+
+export function CodeExample({
+  example,
+  recorded,
+  onOutput,
+  onCheck,
+  runLabel,
+  startEditing = false,
+  showOutput = false,
+  compact = false,
+  previous,
+}: ExampleProps) {
   // A one-file program whose end tries it out shows that part in a tab of
   // its own; checks and runs put the two back together.
   const harness = useMemo(() => (example.files.length === 1 && example.mode !== "fragment" ? splitHarness(example.files[0].code) : null), [example.id]);
@@ -142,7 +170,17 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
   const [editing, setEditing] = useState(startEditing);
   const [diagnostics, setDiagnostics] = useState<Diagnostic[] | null>(null);
   const [checking, setChecking] = useState(false);
-  const [output, setOutput] = useState<Output | null>(null);
+  const recording = (): Output => ({
+    kind: "recorded",
+    text: recorded!.output,
+    exit: recorded!.exit,
+    diagnostics: recorded!.diagnostics && place(recorded!.diagnostics, original),
+  });
+  const atFirst = (): Output | null => {
+    const short = recorded?.output && recorded.output.trimEnd().split("\n").length <= MOST_SHOWN;
+    return showOutput && short && example.mode === "run" ? recording() : null;
+  };
+  const [output, setOutput] = useState<Output | null>(atFirst);
   const [busy, setBusy] = useState(false);
   // What a run of edited code is doing (downloading Go, compiling, running).
   const [status, setStatus] = useState("");
@@ -150,9 +188,13 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
   const [goSource, setGoSource] = useState<string | null>(null);
   const [focusLine, setFocusLine] = useState<{ line: number; at: number } | null>(null);
   const timer = useRef<number>(0);
+  const [steps, setSteps] = useState<Steps | null>(() => (recorded?.trace ? readSteps(recorded.trace) : null));
+  const [stepAt, setStepAt] = useState(0);
+  const codeRef = useRef<HTMLPreElement>(null);
 
   const edited = names.some((n) => files[n] !== original[n]);
   const fragment = example.mode === "fragment";
+  const canStep = example.mode === "run" && example.files.length === 1 && (edited || Boolean(recorded?.steps));
   const code = files[active] ?? "";
   const html = useMemo(() => highlightCode(code, "osl"), [code]);
   const added = useMemo(() => {
@@ -184,8 +226,30 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
     if (goSource !== null) void showGo(true);
   }, [files]);
 
+  /* Where the step's line is: a program with a harness has it in two tabs. */
+  const stepLine = steps?.steps[stepAt]?.line ?? 0;
+  const stepPlace = useMemo(() => {
+    if (!stepLine) return null;
+    const [at] = place([{ severity: "warning", message: "", line: stepLine, column: 0, length: 0 }], files);
+    return { file: at.file ?? names[0], line: at.line };
+  }, [stepLine, files]);
+  useEffect(() => {
+    if (stepPlace) setActive(stepPlace.file);
+  }, [stepPlace]);
+  // A long program scrolls in its own box while it's stepped through.
+  useEffect(() => {
+    const pre = codeRef.current;
+    const mark = pre?.querySelector<HTMLElement>(".example__mark--step");
+    if (!pre || !mark || pre.scrollHeight <= pre.clientHeight) return;
+    const top = mark.offsetTop;
+    if (top < pre.scrollTop + 30 || top > pre.scrollTop + pre.clientHeight - 80) {
+      pre.scrollTop = top - pre.clientHeight / 2;
+    }
+  }, [stepPlace, active]);
+
   const startEdit = () => {
     if (fragment || editing) return;
+    setSteps(null);
     warmCompiler();
     setEditing(true);
   };
@@ -210,12 +274,13 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
       if (!stale()) setOutput(next);
     };
     setGoSource(null);
+    setSteps(null);
     if (!edited && recorded && example.mode !== "norun") {
       setBusy(true);
       // A short pause, so a re-run visibly happens.
       await new Promise((r) => setTimeout(r, 180));
       if (stale()) return;
-      setOutput({ kind: "recorded", text: recorded.output, exit: recorded.exit, diagnostics: recorded.diagnostics && place(recorded.diagnostics, original) });
+      setOutput(recording());
       setBusy(false);
       onOutput?.(recorded.output, false, program(files));
       return;
@@ -281,6 +346,69 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
     }
   };
 
+  const step = async () => {
+    if (busy) return;
+    if (steps) return setSteps(null);
+    const id = ++runId.current;
+    const stale = () => id !== runId.current;
+    const open = (raw: string) => {
+      const read = readSteps(raw);
+      if (!read.steps.length) return cannot();
+      setOutput(null);
+      setGoSource(null);
+      setEditing(false);
+      setStepAt(0);
+      setSteps(read);
+    };
+    const cannot = (note = "This program can't be stepped through.") =>
+      setOutput({ kind: "note", text: "", note });
+    setBusy(true);
+    try {
+      if (!edited && recorded?.steps) {
+        const response = await fetch(`${import.meta.env.BASE_URL}steps/${example.id}.txt`);
+        if (stale()) return;
+        if (!response.ok) return cannot("The steps couldn't be loaded. Try again.");
+        const raw = await response.text();
+        return stale() ? undefined : open(raw);
+      }
+      setStatus("Compiling…");
+      const whole = program(files);
+      const checked = await check(whole, names[0]);
+      if (stale()) return;
+      const placed = place(checked.diagnostics, files);
+      setDiagnostics(placed);
+      if (placed.some((d) => d.severity === "error")) {
+        return setOutput({ kind: "error", text: "", diagnostics: placed });
+      }
+      const parsed = await tree(whole, names[0]);
+      if (stale()) return;
+      const copy = parsed.tree && instrument(whole[names[0]], parsed.tree);
+      if (!copy) return cannot();
+      const controller = new AbortController();
+      stopper.current = controller;
+      const result = await runProgram({ ...whole, [names[0]]: copy }, names[0], {
+        stdin: example.stdin ?? "",
+        signal: controller.signal,
+        maxOutput: MAX_STEPS_OUTPUT,
+        onStatus: (text) => !stale() && setStatus(text),
+      });
+      if (stale()) return;
+      // The copy failing where the program itself compiles is this page's
+      // fault, so the reader isn't shown errors in code they didn't write.
+      if (result.error || result.diagnostics) return cannot();
+      if (result.stopped && !result.output) return;
+      open(result.output);
+    } catch (error) {
+      if (!stale()) cannot(String((error as Error).message ?? error));
+    } finally {
+      if (!stale()) {
+        setBusy(false);
+        setStatus("");
+        stopper.current = null;
+      }
+    }
+  };
+
   const showGo = async (refresh = false) => {
     if (goSource !== null && !refresh) {
       setGoSource(null);
@@ -309,9 +437,10 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
     setStatus("");
     setBusy(false);
     setFiles(original);
-    setOutput(null);
+    setOutput(atFirst());
     setDiagnostics(null);
     setGoSource(null);
+    setSteps(null);
   };
 
   const mine = (diagnostics ?? []).filter((d) => (d.file ?? names[0]) === active);
@@ -323,61 +452,54 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
   };
 
   return (
-    <figure class={`example${editing ? " is-editing" : ""}${compact ? " example--compact" : ""}`} data-mode={example.mode}>
-      <div class="example__bar">
-        {names.length > 1 ? (
-          <div class="tabs" role="tablist" aria-label="Files">
-            {names.map((n) => (
-              <button key={n} type="button" role="tab" aria-selected={n === active} class={`tab${n === TRY && harness ? " tab--try" : ""}`} onClick={() => setActive(n)} title={n === TRY && harness ? "The code that tries the program out. It runs with it." : undefined}>
-                {n}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <span class="example__name">{example.title ?? (fragment ? "osl" : names[0])}</span>
-        )}
-        <div class="example__tools">
-          {editing && counts && (
-            <span class={`example__status${counts.errors ? " is-error" : ""}`} aria-live="polite">
-              {checking ? "Checking…" : counts.errors ? `${counts.errors} error${counts.errors > 1 ? "s" : ""}` : counts.warnings ? `Compiles · ${counts.warnings} warning${counts.warnings > 1 ? "s" : ""}` : "Compiles"}
-            </span>
+    <figure class={`example${editing ? " is-editing" : ""}${steps ? " is-stepping" : ""}${compact ? " example--compact" : ""}`} data-mode={example.mode}>
+      {(names.length > 1 || example.title) && (
+        <div class="example__bar">
+          {names.length > 1 ? (
+            <div class="tabs" role="tablist" aria-label="Files">
+              {names.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="tab"
+                  aria-selected={n === active}
+                  class={`tab${n === TRY && harness ? " tab--try" : ""}`}
+                  onClick={() => setActive(n)}
+                  title={
+                    n === TRY && harness
+                      ? "The code that tries the program out. It runs with it."
+                      : undefined
+                  }
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span class="example__name">{example.title}</span>
           )}
-          {editing && (
-            <button type="button" class="icon-btn" title="Format (Ctrl+Shift+F)" aria-label="Format" onClick={tidy}>
-              <AlignLeft aria-hidden="true" />
-            </button>
-          )}
-          {edited && (
-            <button type="button" class="icon-btn" title="Reset to the original" aria-label="Reset" onClick={reset}>
-              <RotateCcw aria-hidden="true" />
-            </button>
-          )}
-          {!fragment && !editing && (
-            <button type="button" class="icon-btn" title="Edit" aria-label="Edit this example" onClick={startEdit}>
-              <SquarePen aria-hidden="true" />
-            </button>
-          )}
-          {!fragment && (
-            <a class="icon-btn" href={playgroundHref(program(files))} title="Open in the playground" aria-label="Open in the playground">
-              <ExternalLink aria-hidden="true" />
-            </a>
-          )}
-          <CopyButton text={harness ? program(files)[names[0]] : code} />
         </div>
-      </div>
+      )}
       {editing ? (
         <Editor value={code} onChange={(next) => setFiles({ ...files, [active]: next })} diagnostics={mine} onRun={run} onFormat={tidy} label={`${active}, editable`} focusLine={focusLine} autoFocus={!startEditing} />
       ) : (
         <pre
+          ref={codeRef}
           class="example__code hljs"
           tabIndex={fragment ? undefined : 0}
-          onClick={startEdit}
+          onClick={() => !steps && startEdit()}
           onKeyDown={(e) => {
+            if (steps) return;
             if (e.key === "Enter" || (e.key.length === 1 && !e.metaKey && !e.ctrlKey)) startEdit();
           }}
-          title={fragment ? undefined : "Click to edit"}
+          title={fragment || steps ? undefined : "Click to edit"}
         >
-          {added && added.size > 0 && (
+          {steps && stepPlace?.file === active && (
+            <span class="example__marks" aria-hidden="true">
+              <span class="example__mark example__mark--step" style={{ top: `${(stepPlace.line - 1) * 1.6}em` }} />
+            </span>
+          )}
+          {added && added.size > 0 && !steps && (
             <span class="example__marks" aria-hidden="true">
               {[...added].map((line) => (
                 <span key={line} class="example__mark" style={{ top: `${line * 1.6}em` }} />
@@ -407,21 +529,77 @@ export function CodeExample({ example, recorded, onOutput, onCheck, runLabel, st
               Stop
             </button>
           )}
-          <button type="button" class={`btn btn--ghost${goSource !== null ? " is-on" : ""}`} onClick={() => showGo()} aria-pressed={goSource !== null}>
+          {canStep && (
+            <button
+              type="button"
+              class={`btn btn--ghost${steps ? " is-on" : ""}`}
+              onClick={step}
+              disabled={busy}
+              aria-pressed={steps !== null}
+              aria-label="Step through"
+            >
+              <Footprints aria-hidden="true" />
+              Step<span class="example__wide"> through</span>
+            </button>
+          )}
+          {!editing && (
+            <button type="button" class="btn btn--ghost" onClick={startEdit}>
+              <SquarePen aria-hidden="true" />
+              Edit
+            </button>
+          )}
+          <button
+            type="button"
+            class={`btn btn--ghost${goSource !== null ? " is-on" : ""}`}
+            onClick={() => showGo()}
+            aria-pressed={goSource !== null}
+            title="The Go this compiles to"
+          >
             <FileCode2 aria-hidden="true" />
             Go
           </button>
-          {status && status !== "Running…" ? (
-            <span class="example__hint" role="status">
-              {status}
-            </span>
-          ) : (
-            !editing && <span class="example__hint">Click the code to edit it</span>
-          )}
-          {editing && <span class="example__hint"><kbd>Ctrl</kbd> <kbd>Enter</kbd> runs</span>}
+          <div class="example__tools">
+            {status && status !== "Running…" ? (
+              <span class="example__hint" role="status">
+                {status}
+              </span>
+            ) : (
+              editing &&
+              counts && (
+                <span class={`example__status${counts.errors ? " is-error" : ""}`} aria-live="polite">
+                  {checking ? "Checking…" : verdict(counts)}
+                </span>
+              )
+            )}
+            {editing && (
+              <button type="button" class="icon-btn" title="Format (Ctrl+Shift+F)" aria-label="Format" onClick={tidy}>
+                <AlignLeft aria-hidden="true" />
+              </button>
+            )}
+            {edited && (
+              <button type="button" class="icon-btn" title="Reset to the original" aria-label="Reset" onClick={reset}>
+                <RotateCcw aria-hidden="true" />
+              </button>
+            )}
+            <a
+              class="icon-btn"
+              href={playgroundHref(program(files))}
+              title="Open in the playground"
+              aria-label="Open in the playground"
+            >
+              <ExternalLink aria-hidden="true" />
+            </a>
+            <CopyButton text={harness ? program(files)[names[0]] : code} />
+          </div>
         </div>
       )}
-      {output && <OutputPanel output={output} onPick={pick} />}
+      {fragment && (
+        <div class="codeblock__copy">
+          <CopyButton text={code} />
+        </div>
+      )}
+      {steps && <StepThrough run={steps} at={stepAt} onMove={setStepAt} onClose={() => setSteps(null)} />}
+      {output && !steps && <OutputPanel output={output} onPick={pick} />}
       {goSource !== null && (
         <div class="go-view">
           <div class="output__label">

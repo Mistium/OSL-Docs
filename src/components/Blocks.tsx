@@ -1,12 +1,13 @@
 import { useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Info, Lightbulb, CircleHelp, CircleAlert, XCircle, Trophy, KeyRound } from "lucide-preact";
-import { tokens, type Block, type Example } from "../lib/markdown";
+import { plain, tokens, type Block, type Example } from "../lib/markdown";
 import { highlightCode } from "../lib/highlight";
 import type { PageData } from "../lib/types";
 import { CodeExample, CopyButton } from "./CodeExample";
 import { markExercise, useProgress } from "../lib/progress";
 import { WIDGETS } from "./widgets";
+import { LESSONS } from "../nav";
 
 export type RenderContext = { page: PageData };
 
@@ -251,6 +252,39 @@ function Steps({ block, ctx }: { block: Extract<Block, { type: "steps" }>; ctx: 
   );
 }
 
+/* :::pick — parts to choose from, one on screen at a time. The list is a
+   select on a phone, where there's no room for it beside the part. */
+function Pick({ block, ctx }: { block: Extract<Block, { type: "steps" }>; ctx: RenderContext }) {
+  const [at, setAt] = useState(0);
+  const part = block.steps[at];
+  return (
+    <div class="pick">
+      <select
+        class="select pick__select"
+        aria-label="Show"
+        value={at}
+        onChange={(e) => setAt(Number(e.currentTarget.value))}
+      >
+        {block.steps.map((s, n) => (
+          <option key={n} value={n}>
+            {plain(s.title)}
+          </option>
+        ))}
+      </select>
+      <div class="pick__list">
+        {block.steps.map((s, n) => (
+          <button key={n} type="button" aria-pressed={n === at} onClick={() => setAt(n)}>
+            <Text text={s.title} />
+          </button>
+        ))}
+      </div>
+      <section key={at} class="pick__part" aria-label={plain(part.title)}>
+        <Blocks blocks={part.blocks} ctx={ctx} />
+      </section>
+    </div>
+  );
+}
+
 export function Cards({ cards }: { cards: { title: string; href: string; text: string; tag?: string }[] }) {
   return (
     <div class="cards">
@@ -361,7 +395,15 @@ export function Blocks({ blocks, ctx }: { blocks: Block[]; ctx: RenderContext })
           case "code":
             return <Code key={n} lang={block.lang} code={block.code} title={block.title} />;
           case "example":
-            return <CodeExample key={block.example.id} example={block.example} recorded={ctx.page.outputs[block.example.id]} />;
+            return (
+              <CodeExample
+                key={block.example.id}
+                example={block.example}
+                recorded={ctx.page.outputs[block.example.id]}
+                // In a lesson, seeing what it does is the reader's move.
+                showOutput={!LESSONS.includes(ctx.page.slug)}
+              />
+            );
           case "widget": {
             const Widget = WIDGETS[block.name];
             return Widget ? <Widget key={n} props={block.props} ctx={ctx} /> : null;
@@ -380,7 +422,7 @@ export function Blocks({ blocks, ctx }: { blocks: Block[]; ctx: RenderContext })
               </details>
             );
           case "steps":
-            return <Steps key={n} block={block} ctx={ctx} />;
+            return block.pick ? <Pick key={n} block={block} ctx={ctx} /> : <Steps key={n} block={block} ctx={ctx} />;
           case "cards":
             return <Cards key={n} cards={block.cards} />;
         }

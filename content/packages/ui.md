@@ -1,6 +1,7 @@
 ---
 description: Build interfaces from tags written in OSL, with components, state, styles and themes, shown as live web pages or native windows.
 package: ui
+glance: <button on:click=self.add>Add one</button>
 ---
 
 # ui

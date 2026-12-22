@@ -1,6 +1,7 @@
 ---
 description: Pack files into ZIP and tar archives in memory or on disk, unpack them safely, and gzip files, strings or bytes.
 package: zip
+glance: zip.compress("docs", "docs.zip").unwrap()
 ---
 
 # zip

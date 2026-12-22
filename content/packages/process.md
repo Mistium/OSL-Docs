@@ -1,6 +1,7 @@
 ---
 description: Run other programs and read their output, start background jobs, and inspect the current process: its arguments, folder and exit code.
 package: process
+glance: process.exec("echo", "hello", "from", "echo")
 ---
 
 # process

@@ -1,6 +1,7 @@
 ---
 description: Run JavaScript from OSL in a sandboxed QuickJS runtime with a time limit and a memory cap, and get the result back as an OSL value.
 package: js
+glance: js.evaluate("[1, 2, 3].map(n => n * 2)")
 ---
 
 # js

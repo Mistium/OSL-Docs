@@ -1,6 +1,7 @@
 ---
 description: Parse JSON text into structs and values, write it back out, and read huge files one token at a time.
 package: json
+glance: json.parse<Person>(text).unwrap()
 ---
 
 # json

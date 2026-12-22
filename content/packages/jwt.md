@@ -1,6 +1,7 @@
 ---
 description: Create and check signed JSON Web Tokens for logins and API access, with expiry, issuer and audience checks.
 package: jwt
+glance: jwt.create({sub: "ada", role: "admin"}, secret)
 ---
 
 # jwt

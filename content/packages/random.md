@@ -1,6 +1,7 @@
 ---
 description: Seedable random numbers, picks, shuffles and strings for games, sampling and test data, and when to use crypto instead.
 package: random
+glance: random.shuffle(deck)
 ---
 
 # random

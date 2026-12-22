@@ -1,6 +1,7 @@
 ---
 description: Check your code with assertions that name what went wrong, and learn how they fit with test blocks, test files and osl test.
 package: testing
+glance: testing.equal(2 + 2, 4)
 ---
 
 # testing

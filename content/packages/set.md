@@ -2,6 +2,7 @@
 description: Keep a collection of unique values with fast membership tests, and combine sets with union, intersection and difference.
 package: set
 builtin: true
+glance: tags.toArray().toSorted()
 ---
 
 # set

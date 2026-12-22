@@ -1,6 +1,7 @@
 ---
 description: Build terminal output as strings (tables, boxes, bars, trees), colour and style text, and read keys and answers from the user.
 package: tui
+glance: tui.box("Status", "all systems go\nuptime: 3 days")
 ---
 
 # tui

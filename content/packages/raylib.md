@@ -1,6 +1,7 @@
 ---
 description: Draw 2D and 3D graphics and read the keyboard and mouse in a raylib window, and use its colour, geometry and image helpers without one.
 package: raylib
+glance: raylib.circle({x: 400, y: 90}, 40, "#f38ba8")
 ---
 
 # raylib

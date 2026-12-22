@@ -1,6 +1,7 @@
 ---
 description: Show desktop notifications and alert dialogs from a program, on macOS, Linux and Windows.
 package: notify
+glance: notify.send("Build finished", "All 42 tests passed")
 ---
 
 # notify

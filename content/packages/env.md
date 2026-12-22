@@ -1,6 +1,7 @@
 ---
 description: Read configuration from environment variables and .env files, with typed reads, required settings and defaults.
 package: env
+glance: env.int("DOCS_PORT", 3000)
 ---
 
 # env

@@ -1,6 +1,7 @@
 ---
 description: Levelled, timestamped console logging with printf-style messages, grouping, tables, progress bars and a history you can query or export.
 package: log
+glance: log.warn("disk at %.1f%%", 91.256)
 ---
 
 # log

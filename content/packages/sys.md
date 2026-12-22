@@ -1,6 +1,7 @@
 ---
 description: Find out which operating system, machine and user your program runs on, and open a URL in the default app.
 package: sys
+glance: sys.homeDir().unwrapOr("no home")
 ---
 
 # sys

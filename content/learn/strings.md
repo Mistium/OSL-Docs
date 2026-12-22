@@ -86,6 +86,8 @@ rocks
 roc
 ```
 
+::positions name=word text=banana
+
 `left(n)` and `right(n)` take characters from either end, and `trim(from, to)` takes the characters between two positions, both included. Characters are whole Unicode characters, so `"héllo".len` is 5 and `"🙂"[1]` is the emoji.
 
 ## Searching

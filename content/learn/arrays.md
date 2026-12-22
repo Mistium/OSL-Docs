@@ -40,6 +40,10 @@ Mars
 ["Mercury","Venus","Home","Mars"]
 ```
 
+A colon takes several at once, both ends included: `planets[2:3]` is the second and third.
+
+::positions name=planets items="Mercury, Venus, Earth, Mars, Jupiter"
+
 There's no position 0, and the compiler says so when it sees one:
 
 ```osl error
@@ -150,6 +154,10 @@ log names.filter(n -> n.len > 2).map(n -> n.toUpper()).join(", ")
 ```output
 ADA, GRACE, LINUS
 ```
+
+These methods return a new array, so you can call the next one on it straight away:
+
+::chain
 
 ## Sorting
 

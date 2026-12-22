@@ -1,6 +1,7 @@
 ---
 description: Measure, index, order and case-map strings the way JavaScript does, in UTF-16 code units with 1-based positions.
 package: encodings/utf16
+glance: utf16.length("héllo")
 ---
 
 # encodings/utf16

@@ -2,6 +2,7 @@
 description: Look values up by key with map(), whose keys can be strings, numbers or booleans, and know when a typed map or an object fits better.
 package: map
 builtin: true
+glance: counts.set(word, (counts.get(word) ?? 0) + 1)
 ---
 
 # map

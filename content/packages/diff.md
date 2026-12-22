@@ -1,6 +1,7 @@
 ---
 description: Compare two texts by line, word or character and show what changed, as a unified diff, as data or as HTML.
 package: diff
+glance: diff.text(before, after)
 ---
 
 # diff
