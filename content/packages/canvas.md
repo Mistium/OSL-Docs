@@ -2,7 +2,7 @@
 description: The built-in canvas pixel buffer is deprecated; see what it did and how to move the same code to std:img.
 package: canvas
 builtin: true
-glance: canvas(4, 2, "#ffffff")
+glance: img.new(4, 2, {fill: "#ffffff"})
 ---
 
 # canvas
