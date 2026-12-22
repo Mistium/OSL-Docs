@@ -808,7 +808,7 @@
     gap: 12px;
   }
   .hero h1 {
-    font-size: clamp(4rem, 23vw, 9rem);
+    font-size: clamp(4rem, 21.5vw, 9rem);
   }
 }
 @media (max-width: 640px) {
