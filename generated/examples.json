@@ -6424,23 +6424,6 @@
   ],
   "osl": "30.0.12"
  },
- "bf4096508c7be": {
-  "output": "8000\n",
-  "exit": 0,
-  "diagnostics": [
-   {
-    "severity": "warning",
-    "code": "OSL-MAP-ITEM-COALESCE",
-    "message": "TypeWarning: counts[\"total\"] is never null: a typed map already gives 0 for a missing key, so ?? 0 does nothing; remove it",
-    "file": "main.osl",
-    "line": 5,
-    "column": 22,
-    "length": 22,
-    "fix": "counts[\"total\"]"
-   }
-  ],
-  "osl": "30.0.12"
- },
  "bf59e308a1a10": {
   "output": "",
   "exit": 0,
