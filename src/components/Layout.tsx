@@ -293,7 +293,7 @@ export function DocPage({ page, slug = page.slug }: { page: PageData; slug?: str
   const modifier = project ? " docs--project" : area ? "" : " docs--single";
   // The two lines to take away from a package's page.
   const start = highlightHTML(
-    [page.meta.builtin ? "// Built in, so there's no import" : `import "std:${packageName}"`, page.meta.glance]
+    [!page.meta.builtin && `import "std:${page.meta.instead ?? packageName}"`, page.meta.glance]
       .filter(Boolean)
       .join("\n"),
     "osl",

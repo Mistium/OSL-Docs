@@ -238,7 +238,12 @@ function pageMarkdown(entry: Entry, ctx: Omit<Context, "entry">): string {
   const c: Context = { ...ctx, entry };
   const { page, slug } = entry;
   const parts = [header(page.title, page.description, slug)];
-  if (page.meta.package) parts.push(page.meta.builtin ? `\`${page.meta.package}\` is built into the language: no import needed.` : fence(`import "std:${page.meta.package}"`, "osl"));
+  if (page.meta.package) {
+    const name = page.meta.instead ?? page.meta.package;
+    const start = page.meta.builtin ? "" : `import "std:${name}"\n`;
+    if (!start) parts.push(`\`${name}\` is built into the language: no import needed.`);
+    parts.push(fence(`${start}${page.meta.glance}`, "osl"));
+  }
   parts.push(blocksMarkdown(page.blocks, c));
   return `${parts.join("\n\n").replace(/\n{3,}/g, "\n\n").trim()}\n`;
 }
