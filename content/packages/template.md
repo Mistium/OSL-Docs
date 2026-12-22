@@ -8,10 +8,6 @@ glance: template.render(text, {name: "Ada", count: 3})
 
 `template` fills in text. You write the fixed parts once, mark the gaps with `{{ }}`, and give it an object with the values. Use it for emails, reports, config files, HTML pages and anything else where the shape stays the same and the data changes. It is logic-light on purpose: values, conditions and loops, and nothing else.
 
-```osl fragment
-import "std:template"
-```
-
 ## Fill in values
 
 `template.render(text, data)` returns a [result](../learn/errors.md), because the template might be malformed. `{{name}}` is replaced by the value of `name` in the data.

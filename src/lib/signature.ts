@@ -12,5 +12,11 @@ export function signatureOf(owner: string, m: APIMethod) {
 }
 
 /* A type's methods are called on a value, so the reference names that value
-   after the type: *serve.Router's methods read router.get(...). */
-export const ownerOf = (typeName: string) => (typeName.includes(".") ? typeName.split(".")[1].replace(/^./, (c) => c.toLowerCase()) : typeName);
+   after the type: *serve.Router's methods read router.get(...). db.DB and
+   ftp.FTP would read as calls to the package, so those are a conn. */
+export function ownerOf(typeName: string): string {
+  if (!typeName.includes(".")) return typeName;
+  const [name, type] = typeName.split(".");
+  const owner = type.replace(/^([A-Z]+(?![a-z])|[A-Z])/, (start) => start.toLowerCase());
+  return owner === name ? "conn" : owner;
+}

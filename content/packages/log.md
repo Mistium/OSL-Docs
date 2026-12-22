@@ -8,10 +8,6 @@ glance: log.warn("disk at %.1f%%", 91.256)
 
 `std:log` is a logger for programs that run unattended or print a lot: servers, scripts, tools. Every entry has a level (`DEBUG`, `INFO`, `SUCCESS`, `WARN` or `ERROR`), a time and a message. You can hide the noisy levels, keep recent entries to inspect or export, and draw tables and progress bars.
 
-```osl fragment varies
-import "std:log"
-```
-
 For quick printing while you work, the `log` statement (`log a b`) is simpler. Use this package for levels, timestamps and a record of what happened.
 
 ## Levels

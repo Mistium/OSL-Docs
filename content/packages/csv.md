@@ -8,10 +8,6 @@ glance: csv.parse(text).unwrap()
 
 `std:csv` reads and writes comma-separated values: spreadsheet exports, bank statements, database dumps. It handles the quoting (commas, quotes and newlines inside cells), so you never split lines by hand.
 
-```osl fragment
-import "std:csv"
-```
-
 ## Parse into objects
 
 `csv.parse` treats the first row as column names and returns one object per remaining row. It returns a [result](result.md), since the text may be malformed.

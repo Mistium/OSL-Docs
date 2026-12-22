@@ -1558,15 +1558,6 @@ pre {
   .pick__list {
     display: none;
   }
-  .pkg__link {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .docs__article .pkg__glance {
-    grid-column: 1;
-  }
-  .pkg__found {
-    padding-left: 14px;
-  }
 }
 
 /* Things to play with in a lesson. */
@@ -1956,6 +1947,18 @@ pre {
   font-size: 13px;
 }
 
+@media (max-width: 760px) {
+  .pkg__link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .docs__article .pkg__glance {
+    grid-column: 1;
+  }
+  .pkg__found {
+    padding-left: 14px;
+  }
+}
+
 .api {
   margin-top: 8px;
 }
@@ -2108,6 +2111,10 @@ pre {
 }
 .api__use--line .api__output {
   padding: 10px 0;
+}
+.api__use--line .api__output::before {
+  content: "→ ";
+  color: var(--r-text-faint);
 }
 .docs__article .api__more {
   position: absolute;

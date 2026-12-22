@@ -8,10 +8,6 @@ glance: notify.send("Build finished", "All 42 tests passed")
 
 `notify` tells the person at the computer something: a build finished, a download is done, a long job failed. It shows a desktop notification, or a dialog that waits for them.
 
-```osl fragment
-import "std:notify"
-```
-
 Notifications need a desktop session, so the examples on this page are compiled but not run.
 
 ## Send a notification

@@ -10298,9 +10298,9 @@
             },
             {
               "name": "args",
-              "signature": "message.args() -> array",
+              "signature": "message.args() -> string[]",
               "params": [],
-              "returns": "array",
+              "returns": "string[]",
               "doc": "args splits content on whitespace, handy inside prefix commands."
             },
             {
@@ -26405,5 +26405,5 @@
       ]
     }
   ],
-  "version": "30.0.12"
+  "version": "30.0.13"
 }

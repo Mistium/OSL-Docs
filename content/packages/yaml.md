@@ -8,10 +8,6 @@ glance: yaml.parse(text).unwrap()
 
 `yaml` reads and writes YAML. Use it for configuration that people edit by hand: it has comments, no quoting noise and readable nesting. Parsing gives you ordinary OSL values (objects, arrays, strings, numbers), the same ones [json](json.md) gives you, so the code that uses the data doesn't care which format it came from.
 
-```osl fragment
-import "std:yaml"
-```
-
 ## Parse a document
 
 `yaml.parse` returns a [result](../learn/errors.md). Mappings become objects, sequences become arrays, and scalars become strings, numbers, booleans or null.

@@ -8,10 +8,6 @@ glance: sys.homeDir().unwrapOr("no home")
 
 `sys` answers "where am I running?": the operating system, the processor, the user and the machine. Use it to pick a path or a command that differs between systems, or to open a link in the browser.
 
-```osl fragment
-import "std:sys"
-```
-
 ## What system is this?
 
 `sys.os()` and `sys.arch()` return short names such as `linux`, `darwin` (macOS), `windows`, `amd64` and `arm64`. The answer depends on the machine, so this example is marked as varying: run it and see your own.

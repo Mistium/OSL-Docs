@@ -40,7 +40,7 @@ function DocText({ doc, name }: { doc: string; name: string }) {
 /* Doc comments name parameters and methods plainly; quote what looks like
    code so it reads as code. */
 function docInline(text: string) {
-  return <Text text={text.replace(/(?<![`\w])((?:[a-z]\w*\.)+[a-z]\w*\([^)]*\)|[a-z]\w*\([^)]*\))(?![`\w])/g, "`$1`")} />;
+  return <Text text={text.replace(/(?<![`\w.])((?:[a-z]\w*\.)*[a-z]\w*\((?:[^()]|\([^()]*\))*\))(?![`\w])/g, "`$1`")} />;
 }
 
 const anchor = (owner: string, name: string) => `${owner.replace(/\W/g, "-")}-${name}`;

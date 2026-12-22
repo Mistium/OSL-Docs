@@ -10,10 +10,6 @@ glance: tui.box("Status", "all systems go\nuptime: 3 days")
 
 Reach for the string builders in any command-line tool that prints results. Reach for prompts and screens when the program is interactive.
 
-```osl fragment
-import "std:tui"
-```
-
 The first sections build strings, so they run here with their output shown. Colour codes are left out of the recorded output on this page. Prompts and screens need a real terminal, so those examples are compiled but not run.
 
 ## Tables

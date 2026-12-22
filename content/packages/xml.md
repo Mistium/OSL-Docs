@@ -8,10 +8,6 @@ glance: doc.text("library>book>title")
 
 `xml` reads, queries, edits and writes XML. Reach for it with RSS and Atom feeds, SVG, SOAP-style APIs and older config files. You parse text into a `Document` and ask it questions with short paths such as `feed>entry>title`.
 
-```osl fragment
-import "std:xml"
-```
-
 ## Parse and look things up
 
 `xml.parse` returns a [result](../learn/errors.md) holding a document. `text` gives an element's own text and `attr` an attribute, both `null` when nothing matches.

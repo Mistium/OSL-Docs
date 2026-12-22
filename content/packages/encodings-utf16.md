@@ -10,10 +10,6 @@ OSL strings count characters: `"😀".len` is `1`. JavaScript, Java, C# and the 
 
 Use it when you read positions from JavaScript (an editor, a language server, a browser), must match JavaScript's `<`, or need its exact casing. Otherwise the built-in string methods are the right tool.
 
-```osl fragment
-import "std:encodings/utf16"
-```
-
 The import name is `utf16`.
 
 ## Length in code units

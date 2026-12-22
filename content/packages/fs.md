@@ -8,10 +8,6 @@ glance: fs.readFile("hello.txt").unwrap()
 
 `std:fs` reads and writes files, lists and walks directories, copies and moves things, and builds paths. Most functions return a [result](result.md), because files go missing and disks fill up. Pure path functions such as `base` and `ext` only work on strings and never touch the disk.
 
-```osl fragment
-import "std:fs"
-```
-
 ## Write and read text
 
 `fs.writeFile(path, text)` replaces a file's contents, creating the file if needed. `fs.readFile(path)` returns the whole file as a string. Both return results.

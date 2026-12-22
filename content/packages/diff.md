@@ -8,10 +8,6 @@ glance: diff.text(before, after)
 
 `std:diff` finds what changed between two texts, by line, by word or by character. Use it to show a patch, preview an edit before saving it, or highlight changes in a review screen.
 
-```osl fragment
-import "std:diff"
-```
-
 ## Compare lines
 
 `diff.text(old, new)` returns a `Diff`. `hasChanges` says whether the texts differ, and `added` and `removed` list the lines that are only in one of them.

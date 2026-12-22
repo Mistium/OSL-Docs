@@ -8,10 +8,6 @@ glance: json.parse<Person>(text).unwrap()
 
 `std:json` reads and writes JSON, for web APIs, config files and data another program will read. It turns text into a typed struct, into plain objects and arrays, or into a stream of tokens when the file is too big to hold in memory.
 
-```osl fragment
-import "std:json"
-```
-
 ## Parse into a struct
 
 The best way to read JSON is to say what shape you expect. `json.parse<T>` checks the text against the type `T` and returns a [result](result.md): the value if it fits, an error if it doesn't.

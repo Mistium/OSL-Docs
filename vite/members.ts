@@ -171,6 +171,14 @@ export function usesOf(code: string, api: PackageAPI): [string, string][] {
   return uses;
 }
 
+/* What each `log` line printed, when the lines printed match them one for one. */
+function printed(program: string, output: string | undefined): Map<string, string> {
+  const logs = program.split("\n").filter((l) => /^\s*(log|print)\b/.test(l));
+  const lines = output?.split("\n") ?? [];
+  if (logs.length !== lines.length || logs.some((l) => /^\s|[[({]$/.test(l))) return new Map();
+  return new Map(logs.map((l, n) => [l, lines[n]]));
+}
+
 /* The members of a package's page, each with an example if there is one. */
 export function memberExamples(
   api: PackageAPI,
@@ -185,12 +193,16 @@ export function memberExamples(
       if (b.type === "steps") b.steps.forEach((s) => visit(s.blocks));
       if (b.type === "callout" || b.type === "details") visit(b.blocks);
       if (b.type !== "example" || b.example.mode === "error") continue;
-      for (const file of b.example.files) {
+      const { files, varies, id } = b.example;
+      const output = files.length === 1 && !varies ? recorded[id]?.output.trimEnd() : undefined;
+      const answers = printed(files[0].code, output);
+      for (const file of files) {
         for (const [key, code] of usesOf(file.code, api)) {
           // The shortest statement says the most about the call itself.
           const lines = code.split("\n").length;
           if (lines > 9 || (out[key] && out[key].code.length <= code.length)) continue;
-          out[key] = { code, section };
+          const answer = answers.get(code);
+          out[key] = { code, section, ...(answer ? { output: answer } : {}) };
         }
       }
     }
@@ -203,9 +215,11 @@ export function memberExamples(
     // One example for a family of members would be the same long block under
     // each, so each shows the statement that calls it.
     const calls = names.length > 2 ? new Map(usesOf(program, api).reverse()) : null;
+    const answers = printed(program, example.varies ? undefined : output);
     for (const name of names) {
       const call = calls?.get(name);
-      if (call) out[name] = { code: call, program, runs };
+      const answer = call && answers.get(call);
+      if (call) out[name] = { code: call, program, runs, ...(answer ? { output: answer } : {}) };
       else out[name] = { code, program, runs, ...(runs && !example.varies && output ? { output } : {}) };
     }
   }

@@ -8,10 +8,6 @@ glance: md.toHTML(fs.readFile("post.md").unwrap())
 
 `md` converts between Markdown and HTML. Use it to publish posts and docs, to show user-written text on a web page, or to bring HTML from elsewhere into Markdown. It understands GitHub Flavored Markdown: tables, task lists, strikethrough and autolinks.
 
-```osl fragment
-import "std:md"
-```
-
 ## Markdown to HTML
 
 `md.toHTML` returns a string. Every heading gets an `id`, so you can link to it.

@@ -10,10 +10,6 @@ glance: img.new(40, 30, {fill: "white"})
 
 An `*img.Image` is also the common currency of the other graphics packages: [qr](qr.md) and [svg](svg.md) produce one, [window](window.md) and [ui](ui.md) show one, and [serve](serve.md) sends one.
 
-```osl fragment
-import "std:img"
-```
-
 ## Making an image and reading pixels
 
 `img.new(width, height, options)` makes an image that is transparent, or filled with the `fill` option. A colour is a CSS name (`"white"`), `"#rrggbb"`, `"#rrggbbaa"` or `{r, g, b, a}`. Pixels are counted from 1: `1, 1` is the top-left one.

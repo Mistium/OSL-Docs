@@ -8,10 +8,6 @@ glance: zip.compress("docs", "docs.zip").unwrap()
 
 `zip` makes and reads archives. Use it to bundle a folder for sending, unpack a download, peek inside an archive without extracting it, or shrink a log file, a string or a byte array. Every archive can stay in memory as a `byte[]`, so nothing has to touch the disk.
 
-```osl fragment
-import "std:zip"
-```
-
 ## Compress a folder
 
 `zip.compress(path, output)` packs a file or a whole folder into a new ZIP archive. `zip.entries(path)` lists what is inside, with sizes in bytes.

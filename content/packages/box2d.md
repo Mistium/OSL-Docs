@@ -10,10 +10,6 @@ glance: world.createBody({type: "dynamic"})
 
 The engine draws nothing. It works in plain numbers, so it runs, and can be tested, without a window. Pair it with [window](window.md) or [raylib](raylib.md) to show the bodies.
 
-```osl fragment
-import "std:box2d"
-```
-
 ## A world and a body
 
 `box2d.new()` makes an empty world. By default gravity is `{x: 0, y: 9.8}`, and y points down, like a screen. `createBody` adds a body and `addCircle` gives it a shape:
