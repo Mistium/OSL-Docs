@@ -1,14 +1,13 @@
 /* "Made with OSL": things people use whose code is public. The pictures are
-   of the real thing, and the chess is copied from the commit it links to. */
+   of the real thing, and the chess is copied from the file it links to. (The
+   branch, since the forge asks for a sign-in to show a single commit.) */
 
 import { highlightHTML } from "../lib/highlight";
 import canvas from "./made/place.png";
 import scratch from "./made/oscratchl.webp";
 
 const GIT = "https://git.rotur.dev";
-const CHESS =
-  `${GIT}/rotur/games/src/commit/3ad3364f32bbb5677b9e32dc3c7c344702e599bf` +
-  "/server/src/engine/chess.osl#L57-L64";
+const CHESS = `${GIT}/rotur/games/src/branch/main/server/src/engine/chess.osl`;
 
 const KNIGHT = `// The square df files and dr ranks away, or -1 off the board.
 def chessStep(int sq, int df, int dr) int (
@@ -57,7 +56,8 @@ export function Made() {
         <p>
           Runs Scratch projects as desktop programs. This one is{" "}
           <a href="https://scratch.mit.edu/projects/621621130">Flow field pathfinding</a> by
-          ThatHammerkind, shared under CC BY-SA 2.0.
+          ThatHammerkind, shared under{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
         </p>
         <p class="made__links">
           <a href={`${GIT}/Mist/oscratchl`}>Read the code</a>

@@ -60,11 +60,20 @@ export function Hero() {
 
   // The number of letters is only a guess at the width, so trim what it missed.
   useLayoutEffect(() => {
-    const el = headline.current;
-    if (!el) return;
-    el.style.fontSize = "";
-    if (fit(printed) !== "line" || el.scrollWidth <= el.clientWidth) return;
-    el.style.fontSize = `${Math.floor((el.clientWidth / el.scrollWidth) * 98)}%`;
+    let gone = false;
+    const trim = () => {
+      const el = headline.current;
+      if (gone || !el) return;
+      el.style.fontSize = "";
+      if (fit(printed) !== "line" || el.scrollWidth <= el.clientWidth) return;
+      el.style.fontSize = `${Math.floor((el.clientWidth / el.scrollWidth) * 98)}%`;
+    };
+    trim();
+    // The display font can arrive after the first measurement.
+    void document.fonts.ready.then(trim);
+    return () => {
+      gone = true;
+    };
   }, [printed]);
 
   // A mistake is pointed out soon after typing stops.
@@ -100,8 +109,14 @@ export function Hero() {
       });
       if (mine !== turn.current) return;
       const problem = result.error ?? complaint(result.diagnostics);
-      print(problem ?? (result.output.trimEnd() || "Nothing"));
-      if (!problem && !result.output.trim()) setStatus("It ran, but it didn't print anything.");
+      const lines = result.output.trimEnd().split("\n");
+      // It's a headline: the start of a long answer is enough.
+      print(problem ?? (lines.slice(0, 20).join("\n").slice(0, 600) || "Nothing"));
+      if (problem) return;
+      if (result.timedOut) setStatus("Stopped after 10 seconds.");
+      else if (!result.output.trim()) setStatus("It ran, but it didn't print anything.");
+      else if (result.truncated || lines.length > 20 || result.output.length > 600)
+        setStatus("This is only the start of what it printed.");
     } catch (error) {
       if (mine === turn.current) print(String((error as Error).message ?? error));
     } finally {
@@ -152,7 +167,7 @@ export function Hero() {
           class={`hero__printed hero__printed--${fit(printed)}`}
           style={{ "--letters": Math.max(8, printed.length) }}
         >
-          <output ref={headline} aria-live="polite">{printed}</output>
+          <output ref={headline} aria-live="polite" tabIndex={fit(printed) === "line" ? undefined : 0}>{printed}</output>
         </h1>
         <div class="hero__words">
           <p>
