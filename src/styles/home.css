@@ -127,7 +127,7 @@
   padding: clamp(28px, 4.5vw, 60px) var(--gutter) clamp(40px, 5vw, 64px);
 }
 .hero__line,
-.hero__status,
+.hero__under,
 .hero__printed {
   grid-column: 1 / -1;
 }
@@ -167,14 +167,46 @@
   height: clamp(44px, 4vw, 52px);
   padding: 0 clamp(14px, 1.8vw, 24px);
 }
-.hero__status {
-  min-height: 1.5em;
-  margin: 10px 0 0;
-  padding-left: clamp(12px, 1.8vw, 24px);
-  font-size: var(--r-text-base);
+/* Other lines to run, or what's happening to this one, in the same place. */
+.hero__under {
+  display: grid;
+  margin-top: 8px;
+  padding: 0 clamp(12px, 1.8vw, 24px);
+}
+.hero__under > * {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+.hero__under p {
   font-weight: 500;
   line-height: 1.5;
+  padding: 7px 0;
   overflow-wrap: anywhere;
+}
+.hero__tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(20px, 3vw, 40px);
+  padding: 0;
+  list-style: none;
+}
+.has-status .hero__tries {
+  visibility: hidden;
+}
+.hero__tries button {
+  min-height: 38px;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--r-font-mono);
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+.hero__tries button:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 /* What the line printed. The box is as tall as "Meet OSL" whatever it says,
@@ -218,7 +250,7 @@
   line-height: 1.45;
   white-space: pre-wrap;
 }
-.hero__words > p {
+.hero__words {
   max-width: 34rem;
   margin: 0;
   font-size: clamp(1.05rem, 1.5vw, 1.25rem);
@@ -229,33 +261,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 22px;
-}
-.hero__tries p {
-  margin: 0 0 4px;
-  font-size: var(--r-text-base);
-  font-weight: 500;
-}
-.hero__tries ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hero__tries button {
-  min-height: 36px;
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font-family: var(--r-font-mono);
-  font-size: var(--r-text-base);
-  font-weight: 600;
-  text-align: left;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-}
-.hero__tries button:hover {
-  text-decoration-thickness: 3px;
+  align-self: center;
 }
 
 /* ---------- What do you write now? ---------- */
@@ -372,63 +378,42 @@
 
 /* ---------- Made with OSL ---------- */
 
+/* One grid all the way down: what it is on the left, the thing itself on the
+   right. */
 .made {
+  --made-cols: minmax(0, 4fr) minmax(0, 8fr);
+  --made-gap: clamp(24px, 4vw, 64px);
+}
+.made__row {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(56px, 7vw, 96px) clamp(16px, 2vw, 28px);
-}
-.made > h2,
-.made__place,
-.made__more {
-  grid-column: 1 / -1;
-}
-.made__place {
-  display: grid;
-  grid-template-columns: subgrid;
-  row-gap: 24px;
-  margin-top: calc(-1 * clamp(20px, 3vw, 48px));
-}
-.made__place img {
-  grid-column: 1 / -1;
-  image-rendering: pixelated;
-}
-.made__place h3 {
-  grid-column: span 5;
-}
-.made__place div {
-  grid-column: span 7;
-}
-.made__scratch {
-  grid-column: span 5;
-}
-.made__games {
-  grid-column: span 7;
+  grid-template-columns: var(--made-cols);
+  gap: 24px var(--made-gap);
+  margin-top: clamp(40px, 5vw, 64px);
 }
 .made img {
   display: block;
   width: 100%;
   height: auto;
 }
+.made__pixels {
+  image-rendering: pixelated;
+}
 .made h3 {
   margin: 0;
   font-family: var(--r-font-display);
-  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
-.made__scratch h3 {
-  margin-top: 24px;
-}
 .made p {
-  max-width: 36rem;
-  margin: 10px 0 0;
+  margin: 0;
   color: var(--r-text-muted);
   font-size: var(--r-text-lg);
   line-height: 1.6;
 }
-.made__place p:first-child {
-  margin-top: 0;
+.made__row p {
+  margin-top: 12px;
 }
 .made a {
   color: var(--r-text);
@@ -437,17 +422,45 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
-  margin-top: 14px;
 }
 .made pre {
   overflow-x: auto;
-  margin: 28px 0;
-  font-size: clamp(14px, 1.35vw, 17px);
+  font-size: clamp(14px, 1.4vw, 18px);
   line-height: 1.7;
 }
-.made .made__more {
-  max-width: 46rem;
-  margin: 0;
+.made__more {
+  display: grid;
+  gap: 18px;
+  margin: clamp(56px, 7vw, 96px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.made__more li {
+  display: grid;
+  grid-template-columns: var(--made-cols);
+  gap: 4px var(--made-gap);
+  align-items: baseline;
+}
+.made__more li > div {
+  display: flex;
+  gap: 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.made__more h3 {
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+}
+.made__more h3 a {
+  text-decoration: none;
+}
+.made__more h3 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.made__more li > div > a {
+  flex: none;
+  font-size: var(--r-text-lg);
 }
 
 /* ---------- It's already in there ---------- */
@@ -539,13 +552,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .hero__tries {
-    margin-top: 28px;
+  .hero__actions {
+    margin-top: 22px;
   }
-  .made > *,
-  .made__place > h3,
-  .made__place > div {
-    grid-column: 1 / -1;
+  .made {
+    --made-cols: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
@@ -557,12 +568,6 @@
   }
   .compare__tabs button {
     padding: 8px;
-  }
-  /* A closer look, since the whole strip would be tiny. */
-  .made__place img {
-    height: 56vw;
-    object-fit: cover;
-    object-position: 0 50%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

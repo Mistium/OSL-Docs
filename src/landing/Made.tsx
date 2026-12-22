@@ -17,73 +17,120 @@ def chessStep(int sq, int df, int dr) int (
   return (rank * 8) + file
 )`;
 
+/* The rest, with where to see each one and where its OSL is. */
+const MORE = [
+  {
+    name: "originChats server",
+    href: "https://originchats.com",
+    text: "Carries the messages in originChats. It's more than 20,000 lines of OSL.",
+    code: `${GIT}/originChats/server`,
+  },
+  {
+    name: "MistWarp API",
+    href: "https://mistwarp.org",
+    text: "Keeps the projects and accounts for MistWarp, a Scratch editor.",
+    code: "https://github.com/MistWarp/api",
+  },
+  {
+    name: "roturMail",
+    href: "https://mail.rotur.dev",
+    text: "Mail for anyone with a Rotur account.",
+    code: `${GIT}/rotur/mail`,
+  },
+  {
+    name: "beam",
+    href: "https://beam.rotur.dev",
+    text: "Sends files straight from one of your devices to another.",
+    code: `${GIT}/rotur/beam`,
+  },
+  {
+    name: "reel",
+    href: "https://reel.rotur.dev",
+    text: "Plays a video in sync for everyone in the room.",
+    code: `${GIT}/rotur/reel`,
+  },
+];
+
 export function Made() {
   return (
     <section class="made" aria-labelledby="made-title">
       <h2 id="made-title" class="home-title">
         Made with OSL
       </h2>
-      <article class="made__place">
-        <img
-          src={canvas}
-          width={1425}
-          height={534}
-          loading="lazy"
-          alt="Pixel drawings on a white canvas: a purple M, three small animals sitting in the dark, a forest, a round face with no mouth, and the word Hi!"
-        />
-        <h3>place</h3>
+      <article class="made__row">
         <div>
+          <h3>place</h3>
           <p>
             A shared canvas. Anyone with a Rotur account can paint on it, and everyone else sees it
-            happen. This is a corner of it in December 2026. The whole server is about 1,400 lines
-            of OSL.
+            happen. This is part of it in December 2026. The whole server is about 1,400 lines of
+            OSL.
           </p>
           <p class="made__links">
             <a href="https://place.rotur.dev">Look at it now</a>
             <a href={`${GIT}/rotur/place`}>Read the code</a>
           </p>
         </div>
+        <img
+          class="made__pixels"
+          src={canvas}
+          width={978}
+          height={534}
+          loading="lazy"
+          alt="Pixel drawings on a white canvas: a purple M, three small animals sitting in the dark, a figure in a forest, and the word Hi!"
+        />
       </article>
-      <article class="made__scratch">
+      <article class="made__row">
+        <div>
+          <h3>oscratchl</h3>
+          <p>
+            Runs Scratch projects as desktop programs. This one is{" "}
+            <a href="https://scratch.mit.edu/projects/621621130">Flow field pathfinding</a> by
+            ThatHammerkind, shared under{" "}
+            <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
+          </p>
+          <p class="made__links">
+            <a href={`${GIT}/Mist/oscratchl`}>Read the code</a>
+          </p>
+        </div>
         <img
           src={scratch}
           width={960}
-          height={720}
+          height={524}
           loading="lazy"
           alt="A Scratch project running in oscratchl: small drones finding their way around a blue wall to a green marker"
         />
-        <h3>oscratchl</h3>
-        <p>
-          Runs Scratch projects as desktop programs. This one is{" "}
-          <a href="https://scratch.mit.edu/projects/621621130">Flow field pathfinding</a> by
-          ThatHammerkind, shared under{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
-        </p>
-        <p class="made__links">
-          <a href={`${GIT}/Mist/oscratchl`}>Read the code</a>
-        </p>
       </article>
-      <article class="made__games">
-        <h3>roturGames</h3>
-        <p>
-          Chess, Ludo and seven more board games to play with friends. An OSL server checks every
-          move. This is how it finds where a piece would land:
-        </p>
+      <article class="made__row">
+        <div>
+          <h3>roturGames</h3>
+          <p>
+            Chess, Ludo and seven more board games to play with friends. An OSL server checks every
+            move, and this is how it finds where a chess piece would land.
+          </p>
+          <p class="made__links">
+            <a href="https://games.rotur.dev">Play something</a>
+            <a href={CHESS}>Read the code</a>
+          </p>
+        </div>
         <pre class="hljs" tabIndex={0} aria-label="Part of chess.osl">
           <code dangerouslySetInnerHTML={{ __html: highlightHTML(KNIGHT, "osl") }} />
         </pre>
-        <p class="made__links">
-          <a href="https://games.rotur.dev">Play something</a>
-          <a href={CHESS}>Read the rest of the chess</a>
-        </p>
       </article>
-      <p class="made__more">
-        OSL also runs the <a href={`${GIT}/originChats/server`}>originChats server</a>,{" "}
-        <a href="https://github.com/MistWarp/api">MistWarp's API</a>,{" "}
-        <a href={`${GIT}/rotur/mail`}>roturMail</a>, <a href={`${GIT}/rotur/beam`}>beam</a> for
-        sending files between devices, and <a href={`${GIT}/rotur/reel`}>reel</a> for watching
-        videos together.
-      </p>
+      <ul class="made__more">
+        {MORE.map((it) => (
+          <li key={it.name}>
+            <h3>
+              <a href={it.href}>{it.name}</a>
+            </h3>
+            <div>
+              <p>{it.text}</p>
+              <a href={it.code} aria-label={`Read the code of ${it.name}`}>
+                Code
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -11,8 +11,6 @@ import { run as runProgram } from "../lib/runner";
 import type { Diagnostic } from "../lib/types";
 import { LINES } from "./home";
 
-const HINT = "Change the line and press Run.";
-
 /* A compiler message without its error kind. */
 const complaint = (diagnostics: Diagnostic[] | undefined) =>
   diagnostics?.find((d) => d.severity === "error")?.message.replace(/^\w+Error: /, "");
@@ -35,7 +33,7 @@ function fit(text: string) {
 export function Hero() {
   const [code, setCode] = useState(LINE_CODE[0]);
   const [printed, setPrinted] = useState(() => recorded(LINE_CODE[0]) ?? "Meet OSL");
-  const [status, setStatus] = useState(HINT);
+  const [status, setStatus] = useState("");
   const [running, setRunning] = useState(false);
   const headline = useRef<HTMLOutputElement>(null);
   const stopper = useRef<AbortController | null>(null);
@@ -83,14 +81,14 @@ export function Hero() {
     const timer = setTimeout(async () => {
       const result = await check({ "main.osl": code }, "main.osl").catch(() => null);
       if (!result || mine !== turn.current) return;
-      setStatus(complaint(result.diagnostics) ?? HINT);
+      setStatus(complaint(result.diagnostics) ?? "");
     }, 450);
     return () => clearTimeout(timer);
   }, [code]);
 
   const print = (text: string) => {
     setPrinted(text);
-    setStatus(HINT);
+    setStatus("");
   };
 
   const run = async (source: string) => {
@@ -151,7 +149,7 @@ export function Hero() {
             onFocus={warmCompiler}
             onInput={(e) => {
               typed.current = interrupt();
-              setStatus(HINT);
+              setStatus("");
               setCode(e.currentTarget.value);
             }}
           />
@@ -160,32 +158,11 @@ export function Hero() {
             {running ? "Stop" : "Run"}
           </button>
         </form>
-        <p id="hero-status" class="hero__status" role="status">
-          {status}
-        </p>
-        <h1
-          class={`hero__printed hero__printed--${fit(printed)}`}
-          style={{ "--letters": Math.max(8, printed.length) }}
-        >
-          <output ref={headline} aria-live="polite" tabIndex={fit(printed) === "line" ? undefined : 0}>{printed}</output>
-        </h1>
-        <div class="hero__words">
-          <p>
-            A small language that does a lot. Write one line or a whole web server, and either way
-            you get a fast native program.
+        <div class={`hero__under${status ? " has-status" : ""}`}>
+          <p id="hero-status" role="status">
+            {status}
           </p>
-          <div class="hero__actions">
-            <a class="ink-btn ink-btn--lg" href="/learn">
-              Start learning
-            </a>
-            <a class="light-btn light-btn--lg" href="/install">
-              Install OSL {index.version}
-            </a>
-          </div>
-        </div>
-        <div class="hero__tries">
-          <p id="hero-tries">Or run one of these</p>
-          <ul aria-labelledby="hero-tries">
+          <ul class="hero__tries" aria-label="Other lines to run">
             {LINE_CODE.slice(1).map((line) => (
               <li key={line}>
                 <button
@@ -201,6 +178,24 @@ export function Hero() {
               </li>
             ))}
           </ul>
+        </div>
+        <h1
+          class={`hero__printed hero__printed--${fit(printed)}`}
+          style={{ "--letters": Math.max(8, printed.length) }}
+        >
+          <output ref={headline} aria-live="polite" tabIndex={fit(printed) === "line" ? undefined : 0}>{printed}</output>
+        </h1>
+        <p class="hero__words">
+          A small language that does a lot. Write one line or a whole web server, and either way you
+          get a fast native program.
+        </p>
+        <div class="hero__actions">
+          <a class="ink-btn ink-btn--lg" href="/learn">
+            Start learning
+          </a>
+          <a class="light-btn light-btn--lg" href="/install">
+            Install OSL {index.version}
+          </a>
         </div>
       </div>
     </section>
