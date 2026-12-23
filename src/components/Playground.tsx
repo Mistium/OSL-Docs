@@ -24,6 +24,7 @@ import { highlightHTML } from "../lib/highlight";
 import type { Diagnostic } from "../lib/types";
 import { Editor } from "./Editor";
 import { DiagnosticList } from "./CodeExample";
+import { OutputText } from "./OutputText";
 import { SAMPLES } from "../landing/samples";
 
 const START: FileMap = { "main.osl": SAMPLES.playground.files["main.osl"] };
@@ -270,7 +271,7 @@ export function Playground() {
                 )}
                 {output ? (
                   <>
-                    {output.text && <pre class="output__text">{output.text}</pre>}
+                    {output.text && <OutputText text={output.text} />}
                     {output.exit !== undefined && output.exit !== 0 && <p class="output__exit">exit status {output.exit}</p>}
                     {output.note && <p class="output__note">{output.note}</p>}
                     {!output.text && !output.note && <p class="output__empty">The program printed nothing.</p>}

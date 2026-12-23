@@ -4,15 +4,17 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { plainOutput } from "../src/lib/ansi.ts";
 
 export const root = resolve(import.meta.dir, "..");
 export const pin = JSON.parse(readFileSync(join(root, "osl.json"), "utf8")) as { version: string };
 export const OSL = join(root, ".osl/bin/osl");
 
-const ansi = /\x1b\[[0-9;]*[A-Za-z]/g;
-/* What a program printed, without colours or the folder it ran in. */
-export const strip = (text: string, dir: string) =>
-  text.replace(ansi, "").split(`${dir}/`).join("").split(dir).join(".");
+/* What a program printed, without the folder it ran in. */
+export const cleanPaths = (text: string, dir: string) =>
+  text.split(`${dir}/`).join("").split(dir).join(".");
+/* The same without colours, for what the compiler says. */
+export const strip = (text: string, dir: string) => plainOutput(cleanPaths(text, dir));
 
 type Browser = Record<"oslCheck" | "oslTree", (request: string) => string>;
 
@@ -47,9 +49,11 @@ export async function exec(
     // display or sound card records the same output.
     env: {
       ...process.env,
-      NO_COLOR: "1",
+      // Examples keep their colours, which the site draws. The compiler's
+      // messages are plain.
+      NO_COLOR: cmd[0] === OSL ? "1" : undefined,
       OSL_NO_PROGRESS: "1",
-      TERM: "dumb",
+      TERM: "xterm-256color",
       SDL_VIDEODRIVER: "offscreen",
       SDL_AUDIODRIVER: "dummy",
     },

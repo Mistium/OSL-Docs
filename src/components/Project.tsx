@@ -11,6 +11,7 @@ import type { PageData } from "../lib/types";
 import { markExercise, useProgress } from "../lib/progress";
 import { Blocks, Text } from "./Blocks";
 import { CodeExample } from "./CodeExample";
+import { OutputText } from "./OutputText";
 import { packageSlug } from "../nav";
 
 type Step = { id: string; title: string; blocks: Block[]; code?: Example };
@@ -77,7 +78,7 @@ export function Project({ page }: { page: PageData }) {
           {(page.meta.preview || result) && (
             <figure class="project__result">
               <figcaption class="output__label">What you'll have at the end</figcaption>
-              {page.meta.preview ? <img src={page.meta.preview} alt={page.meta.previewAlt ?? ""} loading="lazy" /> : <pre class="output__text">{result}</pre>}
+              {page.meta.preview ? <img src={page.meta.preview} alt={page.meta.previewAlt ?? ""} loading="lazy" /> : <OutputText text={result ?? ""} />}
             </figure>
           )}
         </div>

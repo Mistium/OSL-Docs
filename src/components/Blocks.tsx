@@ -1,11 +1,13 @@
 import { useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Info, Lightbulb, CircleHelp, CircleAlert, XCircle, Trophy, KeyRound } from "lucide-preact";
+import { plainOutput } from "../lib/ansi";
 import { plain, tokens, type Block, type Example } from "../lib/markdown";
 import { highlightCode } from "../lib/highlight";
 import type { PageData } from "../lib/types";
 import { CodeExample, CopyButton } from "./CodeExample";
 import { markExercise, useProgress } from "../lib/progress";
+import { OutputText } from "./OutputText";
 import { WIDGETS } from "./widgets";
 import { LESSONS } from "../nav";
 
@@ -148,7 +150,7 @@ function Quiz({ block, ctx }: { block: Extract<Block, { type: "quiz" }>; ctx: Re
   );
 }
 
-const normalizeOutput = (text: string) => text.replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trim();
+const normalizeOutput = (text: string) => plainOutput(text).replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trim();
 
 function Exercise({ block, ctx }: { block: Extract<Block, { type: "exercise" }>; ctx: RenderContext }) {
   const progress = useProgress();
@@ -192,7 +194,7 @@ function Exercise({ block, ctx }: { block: Extract<Block, { type: "exercise" }>;
       {expect !== undefined && (
         <div class="exercise__expect">
           <div class="output__label">Expected output</div>
-          <pre class="output__text">{expect}</pre>
+          <OutputText text={expect} />
         </div>
       )}
       {result === "pass" && (

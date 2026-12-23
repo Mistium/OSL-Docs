@@ -4,7 +4,9 @@
 
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-preact";
+import { plainOutput } from "../lib/ansi";
 import { parseValue, type Frame, type Steps, type Value } from "../lib/trace";
+import { styled } from "./OutputText";
 
 /* More than this and a value stops being something to take in at a glance. */
 const MOST_ITEMS = 24;
@@ -43,7 +45,7 @@ function Shown({ value, nested = false }: { value: Value; nested?: boolean }) {
       </span>
     );
   }
-  if (value.kind === "string") return <span class="value hljs-string">{JSON.stringify(value.text)}</span>;
+  if (value.kind === "string") return <span class="value hljs-string">{JSON.stringify(plainOutput(value.text))}</span>;
   const kind = /^-?[\d.]/.test(value.text) ? "hljs-number" : "hljs-keyword";
   return <span class={`value ${kind}`}>{value.text}</span>;
 }
@@ -172,8 +174,8 @@ export function StepThrough({
           <div class="output__label">Printed so far</div>
           {step.printed ? (
             <pre class="output__text">
-              {earlier}
-              <span class="is-new">{fresh}</span>
+              {styled(earlier)}
+              <span class="is-new">{styled(fresh)}</span>
             </pre>
           ) : (
             <p class="steps-run__none">Nothing yet.</p>

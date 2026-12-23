@@ -7,7 +7,7 @@ time: 20 minutes
 
 # Build a terminal dashboard
 
-You'll build a dashboard that shows how a few services are doing, lets you pick one with the arrow keys and refreshes itself. Most of `std:tui` is functions that return strings, so they print the same text every time and run on this page. Only the live loop needs a real terminal. Colours are ANSI codes in a terminal; this page strips them.
+You'll build a dashboard that shows how a few services are doing, lets you pick one with the arrow keys and refreshes itself. Most of `std:tui` is functions that return strings, so they print the same text every time and run on this page. Only the live loop needs a real terminal.
 
 ## Draw a bar
 

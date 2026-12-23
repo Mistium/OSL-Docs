@@ -10,7 +10,7 @@ glance: tui.box("Status", "all systems go\nuptime: 3 days")
 
 Reach for the string builders in any command-line tool that prints results. Reach for prompts and screens when the program is interactive.
 
-The first sections build strings, so they run here with their output shown. Colour codes are left out of the recorded output on this page. Prompts and screens need a real terminal, so those examples are compiled but not run.
+The first sections build strings, so they run here with their output shown. Prompts and screens need a real terminal, so those examples are compiled but not run.
 
 ## Tables
 
@@ -184,7 +184,7 @@ log tui.status("custom", "something else")
 
 `tui.color(color, text)` colours text with a name (`red`, `green`, `brightBlue`, `grey`...), a hex string or an `{r, g, b}` object. `tui.bgColor` sets the background and `tui.style` applies `bold`, `dim`, `underline`, `reverse`, `strikethrough` and others. They return strings you can join. An unknown name is a `ValueError`.
 
-The recorded output on this page strips the codes, so the text looks plain here, but it appears coloured in a terminal.
+Run the example to see the colours and styles. Try changing the background to `"brightBlue"`.
 
 ```osl
 import "std:tui"

@@ -16,6 +16,8 @@ import { loadIndex, type Entry } from "./Search";
 import { Chain, Positions, Threads } from "./explore";
 import { Text, type RenderContext } from "./Blocks";
 import { plain } from "../lib/markdown";
+import { plainOutput } from "../lib/ansi";
+import { styled } from "./OutputText";
 
 type WidgetProps = { ctx: RenderContext; props: Record<string, string> };
 
@@ -50,7 +52,8 @@ const anchor = (owner: string, name: string) => `${owner.replace(/\W/g, "-")}-${
 function Usage({ example }: { example: MemberExample }) {
   const { code, output, program, section } = example;
   // A short answer goes beside the line that gives it.
-  const beside = output && !code.includes("\n") && !output.includes("\n") && code.length + output.length < 74;
+  const width = output ? plainOutput(output).length : 0;
+  const beside = output && !code.includes("\n") && !output.includes("\n") && code.length + width < 74;
   return (
     <div class={`api__use${beside ? " api__use--line" : ""}`}>
       <pre class="hljs">
@@ -58,7 +61,7 @@ function Usage({ example }: { example: MemberExample }) {
       </pre>
       {output && (
         <pre class="api__output" aria-label="Output">
-          {output}
+          {styled(output)}
         </pre>
       )}
       {section ? (

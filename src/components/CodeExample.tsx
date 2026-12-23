@@ -25,6 +25,7 @@ import { instrument, readSteps, restoreLines, type Steps } from "../lib/trace";
 import { Editor } from "./Editor";
 import { StepThrough } from "./StepThrough";
 import { playgroundHref } from "../lib/share";
+import { OutputText } from "./OutputText";
 import { changedLines, harnessStart, joinHarness, splitHarness } from "../lib/linediff";
 
 /* The tab that holds a project step's harness: the code after `// try it`. */
@@ -123,7 +124,7 @@ function OutputPanel({ output, onPick }: { output: Output; onPick?: (d: Diagnost
             Output
             {output.exit !== undefined && output.exit !== 0 && <span class="output__exit">exit status {output.exit}</span>}
           </div>
-          <pre class="output__text">{output.text}</pre>
+          <OutputText text={output.text} />
         </>
       )}
       {output.text === "" && !errors.length && output.kind !== "note" && <div class="output__empty">The program printed nothing.</div>}

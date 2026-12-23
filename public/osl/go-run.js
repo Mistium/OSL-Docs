@@ -61,9 +61,7 @@ self.onmessage = async (event) => {
       TMPDIR: "/tmp",
       USER: "osl",
       PWD: "/home/osl",
-      TERM: "dumb",
-      // The output panel shows plain text, as the recorded output is.
-      NO_COLOR: "1",
+      TERM: "xterm-256color",
       ZONEINFO: "/usr/share/zoneinfo.zip",
     };
     let code = 0;
