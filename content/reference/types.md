@@ -204,7 +204,7 @@ def double<T>(T value) T -> value + value
 | `x.toBool()` | `true` only for the text `"true"` |
 | `x.toObject()` | an object from an object, struct or class |
 | `s.as<byte[]>`, `bytes.as<string>` | text as its UTF-8 bytes, and back |
-| `x.toArray()` | an array holding `x`, or `x` if it already is one |
+| `x.toArray()` | an array holding `x`; an `any` that is already an array is given back as it is |
 | `s.toArr()` | a string as an array of characters |
 | `x.<T>` | checks the type at run time (never converts) |
 | `x.<T>(fallback)` | the same, giving `fallback` if the type is wrong |

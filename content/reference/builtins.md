@@ -160,7 +160,7 @@ These functions convert one value, like the methods of the same job (`.toInt()`,
 | `number(x)` | `x.toNum()` |
 | `string(x)` | `x.toStr()` |
 | `boolean(x)` | the truthiness of `x`: `false` for `false`, `0`, `""`, `null` and empty arrays and objects, `true` for anything else |
-| `array(x)` | `x.toArray()`: an array holding `x`, or `x` itself if it already is one |
+| `array(x)` | `x.toArray()`: an array holding `x`; an `any` that is already an array is given back as it is |
 | `object(x)` | `x.toObject()` |
 
 ```osl

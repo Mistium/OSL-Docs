@@ -70,7 +70,15 @@ auto glow = img.radialGradient({x: 20, y: 15}, 15, ["white", "black"])
 pic.rectangle({x: 1, y: 1, width: 40, height: 30}, {fill: glow})
 log glow.colorAt(0) glow.colorAt(1)
 ```
-## decodeFont, decodeFontFile, Font.name
+## decodeFont
+```osl norun
+import "std:fs"
+
+// From bytes, such as a font that came from the web.
+byte[] data = fs.readFileBytes("Poppins-Bold.ttf").unwrap()
+log img.decodeFont(data).unwrap().name()
+```
+## decodeFontFile, Font.name
 ```osl norun
 auto font = img.decodeFontFile("Poppins-Bold.ttf").unwrap()
 log font.name()
@@ -140,7 +148,16 @@ auto edited = img.new(photo.width(), photo.height())
 // Keep the colours looking the way the camera meant.
 edited.setColorProfile(photo.colorProfile() ?? [])
 ```
-## framesFile, frames, Image.delay, Image.index
+## frames
+```osl norun
+import "std:fs"
+
+byte[] data = fs.readFileBytes("dance.gif").unwrap()
+for frame in img.frames(data).unwrap() (
+  log "frame" frame.index() frame.width() frame.height()
+)
+```
+## framesFile, Image.delay, Image.index
 ```osl norun
 for frame in img.framesFile("dance.gif").unwrap() (
   log "frame" frame.index() "for" frame.delay() "ms"

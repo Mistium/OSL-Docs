@@ -14,7 +14,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
-import { cutSteps, instrument, readSteps } from "../src/lib/trace.ts";
+import { cutSteps, instrument, readSteps, restoreLines } from "../src/lib/trace.ts";
 import { STEPS, contentFiles, loadRecordings, readJSON, slugOf } from "../vite/content.ts";
 import { OSL, exec, loadCompiler, pin, strip } from "./osl.ts";
 
@@ -62,16 +62,15 @@ async function record(example: Example): Promise<string | null> {
   if (!copy) return null;
   const dir = join(scratch, example.id);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, name), copy);
+  writeFileSync(join(dir, name), copy.code);
   const built = await exec([OSL, "compile", name, "-o", "app"], dir, 180_000);
   if (built.code !== 0) throw new Error(`the copy doesn't compile:\n${strip(built.out, dir)}`);
   const ran = await exec(["./app"], dir, 20_000, example.stdin ?? "");
   if (ran.timedOut) throw new Error("the copy didn't finish within 20 seconds");
-  const raw = strip(ran.out, dir);
+  const raw = restoreLines(strip(ran.out, dir), copy.lines);
   const { output } = readSteps(raw);
   const expected = recorded[example.id]?.output;
-  // An uncaught error names its line, which the reports have moved.
-  if (!example.varies && !example.fails && output !== expected) {
+  if (!example.varies && output !== expected) {
     throw new Error(`the copy printed something else:\n--- expected\n${expected}\n--- got\n${output}`);
   }
   return cutSteps(raw, MOST_STEPS);

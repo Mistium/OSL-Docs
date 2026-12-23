@@ -21,7 +21,7 @@ import { check, format, transpile, tree, warmCompiler, type FileMap } from "../l
 import { run as runProgram } from "../lib/runner";
 import type { Diagnostic, Recorded } from "../lib/types";
 import type { Example } from "../lib/markdown";
-import { instrument, readSteps, type Steps } from "../lib/trace";
+import { instrument, readSteps, restoreLines, type Steps } from "../lib/trace";
 import { Editor } from "./Editor";
 import { StepThrough } from "./StepThrough";
 import { playgroundHref } from "../lib/share";
@@ -346,11 +346,26 @@ export function CodeExample({
     }
   };
 
+  // Steps are for the program as it was when they were asked for, so a change
+  // while they're being worked out calls them off.
+  const stepping = useRef(false);
+  const edit = (next: string) => {
+    setFiles((now) => ({ ...now, [active]: next }));
+    if (!stepping.current) return;
+    stepping.current = false;
+    runId.current++;
+    stopper.current?.abort();
+    stopper.current = null;
+    setStatus("");
+    setBusy(false);
+  };
+
   const step = async () => {
     if (busy) return;
     if (steps) return setSteps(null);
     const id = ++runId.current;
     const stale = () => id !== runId.current;
+    stepping.current = true;
     const open = (raw: string) => {
       const read = readSteps(raw);
       if (!read.steps.length) return cannot();
@@ -386,7 +401,7 @@ export function CodeExample({
       if (!copy) return cannot();
       const controller = new AbortController();
       stopper.current = controller;
-      const result = await runProgram({ ...whole, [names[0]]: copy }, names[0], {
+      const result = await runProgram({ ...whole, [names[0]]: copy.code }, names[0], {
         stdin: example.stdin ?? "",
         signal: controller.signal,
         maxOutput: MAX_STEPS_OUTPUT,
@@ -397,11 +412,12 @@ export function CodeExample({
       // fault, so the reader isn't shown errors in code they didn't write.
       if (result.error || result.diagnostics) return cannot();
       if (result.stopped && !result.output) return;
-      open(result.output);
+      open(restoreLines(result.output, copy.lines));
     } catch (error) {
       if (!stale()) cannot(String((error as Error).message ?? error));
     } finally {
       if (!stale()) {
+        stepping.current = false;
         setBusy(false);
         setStatus("");
         stopper.current = null;
@@ -427,7 +443,7 @@ export function CodeExample({
 
   const tidy = async () => {
     const result = await format(code);
-    if (result.source !== undefined) setFiles({ ...files, [active]: result.source.replace(/\n$/, "") });
+    if (result.source !== undefined) edit(result.source.replace(/\n$/, ""));
   };
 
   const reset = () => {
@@ -481,7 +497,7 @@ export function CodeExample({
         </div>
       )}
       {editing ? (
-        <Editor value={code} onChange={(next) => setFiles({ ...files, [active]: next })} diagnostics={mine} onRun={run} onFormat={tidy} label={`${active}, editable`} focusLine={focusLine} autoFocus={!startEditing} />
+        <Editor value={code} onChange={edit} diagnostics={mine} onRun={run} onFormat={tidy} label={`${active}, editable`} focusLine={focusLine} autoFocus={!startEditing} />
       ) : (
         <pre
           ref={codeRef}

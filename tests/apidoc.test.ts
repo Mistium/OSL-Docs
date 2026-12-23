@@ -44,3 +44,16 @@ test("every member written about exists, and every member has an example", () =>
   // Children is what <children/> stands for; nobody holds one to call add on.
   expect(without).toEqual(["ui Children.add"]);
 });
+
+test("a member's example calls it", () => {
+  const wrong: string[] = [];
+  for (const [name, written] of writtenMembers()) {
+    for (const { names, code } of written) {
+      for (const member of names) {
+        const last = member.replace(/^.*\./, "");
+        if (!new RegExp(`\\b${last}\\b`).test(code)) wrong.push(`${name} ${member}`);
+      }
+    }
+  }
+  expect(wrong).toEqual([]);
+});

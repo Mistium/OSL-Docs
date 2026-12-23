@@ -160,7 +160,7 @@ raylib.runWindow(def(ms) (
 
 ### Resize or draw a picture
 
-[img](img.md) opens, edits and saves PNG, JPEG, WebP and more.
+[img](img.md) opens PNG, JPEG, WebP and more, edits them, and saves PNG, JPEG, GIF, BMP or TIFF.
 
 ```osl
 import "std:img"

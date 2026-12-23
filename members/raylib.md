@@ -128,7 +128,13 @@ log drawing.isClosed() logo.width()
 auto exact = raylib.loadSVGCanvas("logo.svg", 2).unwrap()
 log exact.width()
 ```
-## textureFromImage, Image.pixels
+## Image.pixels
+```osl norun
+auto drawing = raylib.loadSVG("logo.svg", 2).unwrap()
+// One number for each pixel, such as 0xff8800ff.
+log drawing.pixels()[1]
+```
+## textureFromImage
 ```osl norun
 import "std:img"
 
@@ -154,7 +160,18 @@ log radar.texture().isClosed()
 radar.close()
 log radar.isClosed()
 ```
-## compileShader, compileShaderFile, Shader.setUniform, Shader.hasUniform, Shader.drawRect, Shader.drawFullscreen, Shader.close, Shader.isClosed
+## compileShader
+```osl norun
+auto tint = raylib.compileShader(`
+#version 330
+out vec4 colour;
+void main() { colour = vec4(1.0, 0.6, 0.2, 1.0); }
+`).unwrap()
+raylib.draw(def() (
+  tint.drawFullscreen().unwrap()
+))
+```
+## compileShaderFile, Shader.setUniform, Shader.hasUniform, Shader.drawRect, Shader.drawFullscreen, Shader.close, Shader.isClosed
 ```osl norun
 auto glow = raylib.compileShaderFile("glow.fs").unwrap()
 if glow.hasUniform("time") (

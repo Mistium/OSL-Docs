@@ -26,7 +26,6 @@ const START = "\u0001";
 const SEP = "\u0002";
 const START_OSL = "\\u{1}";
 const SEP_OSL = "\\u{2}";
-const ENTER = "osl_depth ++\ndefer osl_leave()";
 const HELPERS = ["def osl_leave() (", "  osl_depth --", ")"];
 
 /* Declarations of what a program is made of, which nothing steps through. */
@@ -80,14 +79,23 @@ function topLevelSplit(text: string): string[] {
 /* The names of a function's parameters: "int n, string s = 1" gives n and s. */
 export function parameterNames(text: string): string[] {
   return topLevelSplit(text).flatMap((p) => {
-    if (OPAQUE.test(p)) return [];
+    if (OPAQUE.test(p) || /\bconst\b/.test(p)) return [];
     const name = p.replace(/=.*$/s, "").trim().match(/(\w+)$/)?.[1];
     return name ? [name] : [];
   });
 }
 
+/* A function being written, where a call is a `fnc` named for what it calls. */
+const isFunction = (node: Node | undefined) => node?.type === "fnc" && node.data === "@function";
+
 const isVar = (node: Node | undefined): node is Node & { data: string } =>
   node?.type === "var" && typeof node.data === "string";
+
+/* Whether a statement declares a constant that holds more than one value. */
+const constant = (statement: Statement) => {
+  const type = statement.find((n) => n.set_type)?.set_type ?? "";
+  return type.startsWith("const<") || (statement[0]?.data === "const" && !/^(int|number|string|boolean)$/.test(type));
+};
 
 /* The names a statement declares for the statements after it. */
 function declared(statement: Statement): string[] {
@@ -96,13 +104,11 @@ function declared(statement: Statement): string[] {
   const at = word === "const" || word === "export" ? 1 : 0;
   const first = statement[at];
   if (!first) return names;
-  if (first.type === "asi" && first.set_type && isVar(first.left) && first.right?.type !== "fnc") {
+  if (first.type === "asi" && first.set_type && isVar(first.left) && !isFunction(first.right)) {
     // The compiler won't hand a const array or object to anything that could
-    // change it, and a report would.
-    const fixed =
-      first.set_type.startsWith("const<") ||
-      (word === "const" && !/^(int|number|string|boolean)$/.test(first.set_type));
-    if (!fixed && !OPAQUE.test(first.set_type)) names.push(first.left.data);
+    // change it, and a report would. An iterator shows as nothing.
+    const { set_type } = first;
+    if (!constant(statement) && !/^iter</.test(set_type) && !OPAQUE.test(set_type)) names.push(first.left.data);
   }
   if (first.type === "dtr") {
     const each = (targets: Node["destructureTargets"]) => {
@@ -124,9 +130,16 @@ function declared(statement: Statement): string[] {
 
 const bodyOf = (node: Node): Statement[] | null => (node.type === "blk" && Array.isArray(node.data) ? (node.data as Statement[]) : null);
 
-type Scope = { fn: string; names: string[] };
+/* `depth` is the variable in the copy that has how deep this call is. */
+type Scope = { fn: string; names: string[]; depth?: string };
 
-export function instrument(source: string, tree: Statement[]): string | null {
+export type Instrumented = {
+  code: string;
+  /* The line of the program that each line of the copy came from, by index. */
+  lines: number[];
+};
+
+export function instrument(source: string, tree: Statement[]): Instrumented | null {
   const lines = source.split("\n");
   const before = new Map<number, string>();
   const rewritten = new Map<number, string>();
@@ -137,14 +150,30 @@ export function instrument(source: string, tree: Statement[]): string | null {
   // A result that failed throws when it's written out, and only the compiler
   // knows which variables hold one, so each value is tried.
   const results = /\btry\b|tryAs|\bresult<|\berr\(|std:/.test(source);
-  const shown = (name: string) => (results ? `try([${name}].toStr()).unwrapOr("[error]")` : `[${name}].toStr()`);
+  const shown = (name: string) => {
+    const value = `{v: ${name}}.toStr()`;
+    return results ? `try(${value}).unwrapOr("{\\"v\\":error}")` : value;
+  };
+
+  // Generators, threads and constants have nothing to show or can't be shown.
+  const hidden = new Set<string>();
+  const handles = new Set(
+    [...source.matchAll(/\basync\s+(\w+)|\bdef\s+(\w+)[^\n]*\)\s*iter</g)].map((m) => m[1] ?? m[2]),
+  );
+  for (const m of source.matchAll(/\bconst\b[^=\n]*?(\w+)\s*(?=[=,)])/g)) hidden.add(m[1]);
+  const isHandle = (node: Node | undefined): boolean =>
+    node?.type === "fnc" && typeof node.data === "string" && handles.has(node.data);
 
   const report = (line: number, scope: Scope) => {
     const names = [...new Set(scope.names)].filter((n) => n !== "_");
-    const depth = concurrent ? '"0"' : "osl_depth.toStr()";
+    // The program itself is always the outermost, even while a generator it
+    // reads from is part way through.
+    const depth = concurrent || !scope.fn ? '"0"' : `${scope.depth}.toStr()`;
     const values = names.map((n) => ` ++ "${SEP_OSL}${n}=" ++ ${shown(n)}`).join("");
     return `log "${START_OSL}${line}${SEP_OSL}${scope.fn}${SEP_OSL}" ++ ${depth}${values}`;
   };
+
+  const enter = (scope: Scope) => `osl_depth ++\nint ${scope.depth} = osl_depth\ndefer osl_leave()`;
 
   const put = (line: number, scope: Scope): boolean => {
     const text = lines[line - 1];
@@ -154,14 +183,14 @@ export function instrument(source: string, tree: Statement[]): string | null {
   };
 
   const block = (statements: Statement[], outer: Scope, how: "run" | "members" | "function") => {
-    const scope: Scope = { fn: outer.fn, names: [...outer.names] };
+    const scope: Scope = { ...outer, names: [...outer.names] };
     let entered = how !== "function";
     for (const statement of statements) {
       const first = statement[0];
       if (!first) continue;
       const line = first.line ?? 0;
       const command = first.type === "cmd" ? String(first.data) : "";
-      const names = first.type === "asi" && !first.set_type && first.right?.type === "fnc";
+      const names = first.type === "asi" && !first.set_type && isFunction(first.right);
       const defines = DECLARES.has(command) || names;
       const label = command === "case" || command.startsWith("default");
       // What one case declares is gone by the next.
@@ -171,12 +200,14 @@ export function instrument(source: string, tree: Statement[]): string | null {
           entered = true;
           if (!concurrent) {
             calls = true;
-            before.set(line, `${ENTER}\n${before.get(line)}`);
+            before.set(line, `${enter(scope)}\n${before.get(line)}`);
           }
         }
       }
       inside(statement, scope, BODY_ONLY.has(command));
-      if (how !== "members") scope.names.push(...declared(statement));
+      if (how !== "members" && !isHandle(first.right)) {
+        scope.names.push(...declared(statement));
+      }
     }
   };
 
@@ -187,8 +218,8 @@ export function instrument(source: string, tree: Statement[]): string | null {
     const parts = text?.match(/^(\s*def\s+\w.*\)\s*[\w[\]<>?|. ]+?)\s*->\s*(\S.*)$/);
     if (!parts || rewritten.has(line) || before.has(line) || /\($/.test(parts[2])) return;
     calls ||= !concurrent;
-    const enter = concurrent ? "" : `${ENTER}\n`;
-    rewritten.set(line, `${parts[1]} (\n${enter}${report(line, scope)}\nreturn ${parts[2]}\n)`);
+    const entry = concurrent ? "" : `${enter(scope)}\n`;
+    rewritten.set(line, `${parts[1]} (\n${entry}${report(line, scope)}\nreturn ${parts[2]}\n)`);
   };
 
   /* The blocks within a statement: loop bodies, branches, functions. */
@@ -197,7 +228,11 @@ export function instrument(source: string, tree: Statement[]): string | null {
     const [first] = statement;
     if (first?.type === "cmd" && first.data === "for") {
       const header = lines[(first.line ?? 1) - 1]?.match(/\bfor\s+(\w+)(?:\s*,\s*(\w+))?/);
-      if (header) loop.push(...header.slice(1).filter(Boolean));
+      // What a constant holds can't be handed on either.
+      const over = lines[(first.line ?? 1) - 1]?.match(/\bin\s+(\w+)/)?.[1];
+      const names = header?.slice(1).filter(Boolean) ?? [];
+      if (over && hidden.has(over)) names.forEach((n) => hidden.add(n));
+      else loop.push(...names);
     }
     const names = loop.length ? { ...scope, names: [...scope.names, ...loop] } : scope;
     for (const node of statement) walk(node, names, members, "");
@@ -207,12 +242,19 @@ export function instrument(source: string, tree: Statement[]): string | null {
     if (Array.isArray(value)) return value.forEach((v) => walk(v, scope, members, name));
     if (!value || typeof value !== "object") return;
     const node = value as Node;
-    if (node.type === "fnc") {
+    if (isFunction(node)) {
       const [parameters, body] = node.parameters ?? [];
       const own = typeof parameters?.data === "string" ? parameterNames(parameters.data) : [];
       const statements = body && bodyOf(body);
       if (statements) {
-        const here = { fn: name.replace(/\s*<.*$/s, "") || "def", names: own };
+        // One written inside another can see that one's variables. The
+        // program's own are on show already.
+        const around = scope.fn ? scope.names.filter((n) => !own.includes(n)) : [];
+        const here = {
+          fn: name.replace(/\s*<.*$/s, "") || "def",
+          names: [...around, ...own],
+          depth: `osl_at_${node.line}`,
+        };
         // An arrow's expression is on the line that opens it.
         if (statements[0]?.[0]?.line === node.line) arrow(node.line!, here);
         else block(statements, here, "function");
@@ -235,14 +277,37 @@ export function instrument(source: string, tree: Statement[]): string | null {
   block(tree, { fn: "", names: [] }, "run");
   if (before.size + rewritten.size < 2) return null;
   const out: string[] = [];
+  const from: number[] = [];
+  const add = (text: string, line: number) => {
+    out.push(text);
+    from.push(...text.split("\n").map(() => line));
+  };
+  if (!concurrent) add(["int osl_depth = 0", ...(calls ? HELPERS : [])].join("\n"), 1);
   lines.forEach((text, n) => {
     const added = before.get(n + 1);
-    if (added) out.push(added);
-    out.push(rewritten.get(n + 1) ?? text);
+    if (added) add(added, n + 1);
+    add(rewritten.get(n + 1) ?? text, n + 1);
   });
-  out.push(`log "${START_OSL}0${SEP_OSL}${SEP_OSL}" ++ "0"`);
-  if (!concurrent) out.unshift("int osl_depth = 0", ...(calls ? HELPERS : []));
-  return out.join("\n");
+  add(`log "${START_OSL}0${SEP_OSL}${SEP_OSL}" ++ "0"`, lines.length);
+  return { code: out.join("\n"), lines: from };
+}
+
+/* What a run of the copy printed, with an error that stopped it naming the
+   program's own lines instead of the copy's. */
+export function restoreLines(raw: string, lines: number[]): string {
+  const start = raw.lastIndexOf(START);
+  const at = start < 0 ? 0 : raw.indexOf("\n", start) + 1;
+  if (start >= 0 && at === 0) return raw;
+  const own = (line: string) => String(lines[Number(line) - 1] ?? line);
+  const last = raw
+    .slice(at)
+    .replace(/^ *\|\n *(\d+) \|(.*)\n *\|/gm, (_, line: string, code: string) => {
+      const to = own(line);
+      const margin = " ".repeat(to.length + 2);
+      return `${margin}|\n ${to} |${code}\n${margin}|`;
+    })
+    .replace(/\b(in|at): (\S+\.osl):(\d+)/g, (_, word: string, file: string, line: string) => `${word}: ${file}:${own(line)}`);
+  return raw.slice(0, at) + last;
 }
 
 /* A value as `toStr` writes it, taken apart so it can be drawn. */
@@ -381,7 +446,8 @@ export function readSteps(raw: string): Steps {
       line: Number(line),
       values: values.map((v) => {
         const eq = v.indexOf("=");
-        return [v.slice(0, eq), v.slice(eq + 2, -1)];
+        // As {"v":…}, which writes every kind of value the same way.
+        return [v.slice(0, eq), v.slice(eq + 1 + '{"v":'.length, -1)];
       }),
     };
     frames = [...frames.slice(0, Number(depth)), frame];

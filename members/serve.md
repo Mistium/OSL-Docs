@@ -83,7 +83,26 @@ app.post("/", def(*serve.Context c) (
 ))
 app.run(":8080").unwrap()
 ```
-## Context.notFound, Context.unauthorized, Context.forbidden, Context.internalError
+## Context.unauthorized
+```osl norun
+if c.bearer() == null (
+  c.unauthorized("sign in first")
+  return
+)
+c.text(200, "welcome back")
+```
+## Context.internalError
+```osl norun
+import "std:fs"
+
+switch fs.readFile("notes.txt") (
+  case ok(text)
+    c.text(200, text)
+  case err(_)
+    c.internalError("the notes couldn't be read")
+)
+```
+## Context.notFound, Context.forbidden
 ```osl norun
 auto note = {owner: "ada", text: "milk"}
 if c.param("id") != "1" (
@@ -145,7 +164,15 @@ log "request from" c.ip() "(" ++ c.remoteAddr() ++ ")"
 log c.queryBool("debug", false).unwrap()
 log c.queryAll()
 ```
-## Context.contentType, Context.isJSON, Context.isForm, Context.bodyJSONArray
+## Context.isForm
+```osl norun
+if c.isForm() (
+  c.text(200, "hello " ++ (c.formValue("name") ?? "you"))
+  return
+)
+c.badRequest("send a form")
+```
+## Context.contentType, Context.isJSON, Context.bodyJSONArray
 ```osl norun
 if !c.isJSON() (
   c.text(415, "send JSON, not " ++ c.contentType())
