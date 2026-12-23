@@ -10,7 +10,7 @@
    which must print what the example itself was recorded printing. One that
    has nothing to step through is recorded as null. */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
