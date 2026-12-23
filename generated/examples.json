@@ -563,6 +563,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "0ac3a40da4959": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "0ac7dae966d55": {
   "output": "true\ntrue\n",
   "exit": 0,
@@ -1822,6 +1828,12 @@
  },
  "287bfe77b513f": {
   "output": "tea costs 2\ncake costs 4\nall of it: 6\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "288c3808608a4": {
+  "output": "Earth   o\nMars    oo\nNeptune oooooooooooooooo\n19 moons between them\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
@@ -6517,6 +6529,12 @@
   "osl": "30.0.13"
  },
  "9468a83f4a153": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "948abd13891f7": {
   "output": "",
   "exit": 0,
   "diagnostics": [],

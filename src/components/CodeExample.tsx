@@ -3,6 +3,7 @@
    output recorded when the docs were built, or builds and runs edited code
    in the browser (lib/runner.ts). */
 
+import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   AlignLeft,
@@ -46,6 +47,12 @@ export type ExampleProps = {
   runLabel?: string;
   startEditing?: boolean;
   compact?: boolean;
+  /* What the program is called on the page, when that isn't main.osl. */
+  name?: string;
+  /* Put what it printed beside the code, not under it. */
+  beside?: boolean;
+  /* What to show where the output goes, for a program that can't run here. */
+  preview?: ComponentChildren;
   /* The program as the step before left it: lines this one adds are
      highlighted until the reader edits it. */
   previous?: string;
@@ -153,6 +160,9 @@ export function CodeExample({
   startEditing = false,
   showOutput = false,
   compact = false,
+  name = "main.osl",
+  beside = false,
+  preview,
   previous,
 }: ExampleProps) {
   // A one-file program whose end tries it out shows that part in a tab of
@@ -248,9 +258,16 @@ export function CodeExample({
     }
   }, [stepPlace, active]);
 
+  // Beside the code there's always room for the output, so it comes back.
+  const closeSteps = () => {
+    if (!steps) return;
+    setSteps(null);
+    if (beside && !edited) setOutput(atFirst());
+  };
+
   const startEdit = () => {
     if (fragment || editing) return;
-    setSteps(null);
+    closeSteps();
     warmCompiler();
     setEditing(true);
   };
@@ -305,7 +322,7 @@ export function CodeExample({
           diagnostics: checked.diagnostics,
           note:
             "It compiles. This example keeps running (a server, a window or a loop), so it " +
-            "isn't run here: copy it into main.osl and run osl run main.osl.",
+            `isn't run here: copy it into ${name} and run osl run ${name}.`,
         });
         return;
       }
@@ -363,7 +380,7 @@ export function CodeExample({
 
   const step = async () => {
     if (busy) return;
-    if (steps) return setSteps(null);
+    if (steps) return closeSteps();
     const id = ++runId.current;
     const stale = () => id !== runId.current;
     stepping.current = true;
@@ -469,9 +486,37 @@ export function CodeExample({
     setFocusLine({ line: d.line, at: Date.now() });
   };
 
+  const results = (
+    <>
+      {steps && <StepThrough run={steps} at={stepAt} onMove={setStepAt} onClose={closeSteps} />}
+      {output && !steps && <OutputPanel output={output} onPick={pick} />}
+      {!steps && preview}
+      {beside && !output && !steps && !preview && goSource === null && (
+        <p class="example__waiting">{busy ? "Running…" : "Press Run to see what it prints."}</p>
+      )}
+      {goSource !== null && (
+        <div class="go-view">
+          <div class="output__label">
+            Generated Go <span class="output__hint">what osl compiles this to</span>
+          </div>
+          <pre class="hljs">
+            <code dangerouslySetInnerHTML={{ __html: highlightHTML(goSource, "go") }} />
+          </pre>
+        </div>
+      )}
+    </>
+  );
+  const classes = [
+    "example",
+    editing && "is-editing",
+    steps && "is-stepping",
+    compact && "example--compact",
+    beside && "example--beside",
+  ];
+
   return (
-    <figure class={`example${editing ? " is-editing" : ""}${steps ? " is-stepping" : ""}${compact ? " example--compact" : ""}`} data-mode={example.mode}>
-      {(names.length > 1 || example.title) && (
+    <figure class={classes.filter(Boolean).join(" ")} data-mode={example.mode}>
+      {!beside && (names.length > 1 || example.title) && (
         <div class="example__bar">
           {names.length > 1 ? (
             <div class="tabs" role="tablist" aria-label="Files">
@@ -499,7 +544,7 @@ export function CodeExample({
         </div>
       )}
       {editing ? (
-        <Editor value={code} onChange={edit} diagnostics={mine} onRun={run} onFormat={tidy} label={`${active}, editable`} focusLine={focusLine} autoFocus={!startEditing} />
+        <Editor value={code} onChange={edit} diagnostics={mine} onRun={run} onFormat={tidy} label={`${active === "main.osl" ? name : active}, editable`} focusLine={focusLine} autoFocus={!startEditing} />
       ) : (
         <pre
           ref={codeRef}
@@ -618,18 +663,7 @@ export function CodeExample({
           <CopyButton text={code} />
         </div>
       )}
-      {steps && <StepThrough run={steps} at={stepAt} onMove={setStepAt} onClose={() => setSteps(null)} />}
-      {output && !steps && <OutputPanel output={output} onPick={pick} />}
-      {goSource !== null && (
-        <div class="go-view">
-          <div class="output__label">
-            Generated Go <span class="output__hint">what osl compiles this to</span>
-          </div>
-          <pre class="hljs">
-            <code dangerouslySetInnerHTML={{ __html: highlightHTML(goSource, "go") }} />
-          </pre>
-        </div>
-      )}
+      {beside ? <div class="example__beside">{results}</div> : results}
     </figure>
   );
 }

@@ -1,31 +1,51 @@
-/* osl-lang.org's front page. A line of OSL and the headline it prints, the
-   reader's own language beside OSL, who runs it in production, what's in
-   the standard library, and where to start. */
+/* osl-lang.org's front page. What OSL is, a folder of programs to run, the
+   reader's own language beside OSL, what's in the standard library, and who
+   runs it in production. */
 
 import index from "virtual:docs-index";
 import { CopyButton } from "../components/CodeExample";
-import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug, groupColour } from "../nav";
+import { INSTALL, PACKAGE_GROUPS, packageSlug } from "../nav";
 import { Compare } from "./Compare";
-import { Hero } from "./Hero";
 import { Production } from "./Production";
+import { Programs } from "./Programs";
 
-function Box() {
+function Top() {
+  return (
+    <div class="home__top">
+      <div>
+        <h1>OSL</h1>
+        <p class="home__lead">
+          A small typed language that compiles to native programs. A script can be one line, and
+          the same language does servers, desktop apps and games.
+        </p>
+      </div>
+      <div>
+        <div class="install">
+          <code>{INSTALL}</code>
+          <CopyButton text={INSTALL} label="Copy the install command" />
+        </div>
+        <p class="home__small">
+          macOS and Linux. <a href="/install">Other ways to install</a>, or{" "}
+          <a href="/learn">start learning</a>.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Packages() {
   const about = new Map(index.packages.map((p) => [p.import, p.description]));
   const count = PACKAGE_GROUPS.reduce((n, g) => n + g.packages.length, 0);
   return (
-    <section class="box" aria-labelledby="box-title">
-      <div class="home-heading">
-        <h2 id="box-title" class="home-title">
-          It's already in there
-        </h2>
-        <p>
-          {count} packages come with the compiler, so there's nothing to choose or install. For
-          anything else, <a href="/learn/go">import any Go package</a>.
-        </p>
-      </div>
-      <dl class="box__groups">
-        {PACKAGE_GROUPS.map((group, n) => (
-          <div key={group.slug} style={{ "--c": groupColour(n) }}>
+    <section aria-labelledby="packages-title">
+      <h2 id="packages-title">Packages</h2>
+      <p>
+        {count} come with OSL, so there's nothing to install. You can also{" "}
+        <a href="/learn/go">import any Go package</a>.
+      </p>
+      <dl class="packages">
+        {PACKAGE_GROUPS.map((group) => (
+          <div key={group.slug}>
             <dt>{group.title}</dt>
             <dd>
               {group.packages.map((name) => (
@@ -41,52 +61,14 @@ function Box() {
   );
 }
 
-function Start() {
-  return (
-    <section class="start" aria-labelledby="start-title">
-      <h2 id="start-title" class="home-title">
-        Your turn
-      </h2>
-      <ul class="start__ways">
-        <li>
-          <a href="/learn">Take the course</a>
-          <p>{LESSONS.length} short lessons, from your first line to threads and generics.</p>
-        </li>
-        <li>
-          <a href="/build">Build something</a>
-          <p>A game, a chat app, a desktop timer. One small step at a time.</p>
-        </li>
-        <li>
-          <a href="/playground">Open the playground</a>
-          <p>The whole compiler, in your browser. Nothing to install.</p>
-        </li>
-      </ul>
-      <div class="start__install">
-        <div class="install">
-          <code>{INSTALL}</code>
-          <CopyButton text={INSTALL} label="Copy the install command" />
-        </div>
-        <p>
-          For macOS and Linux. It adds Go if you don't have it, and the programs you build don't
-          need either. <a href="/install">More about installing</a>, or{" "}
-          <a href={SOURCE} target="_blank" rel="noopener">
-            read the source
-          </a>
-          . It's MIT licensed.
-        </p>
-      </div>
-    </section>
-  );
-}
-
 export function Landing() {
   return (
     <div class="home">
-      <Hero />
+      <Top />
+      <Programs />
       <Compare />
+      <Packages />
       <Production />
-      <Box />
-      <Start />
     </div>
   );
 }

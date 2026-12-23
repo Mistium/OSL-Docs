@@ -1,111 +1,104 @@
-/* "What do you write now?": the same small program in the reader's language
-   and in OSL, with what each one printed. */
+/* The same small program in the reader's language and in OSL, with what each
+   one did. */
 
-import { useRef, useState } from "preact/hooks";
 import recordings from "virtual:landing-outputs";
 import { highlightHTML } from "../lib/highlight";
 import { playgroundHref } from "../lib/share";
 import { COMPARISONS, type Comparison } from "./home";
+import { useTabs } from "./useTabs";
 
-/* What OSL did with its side: the compiler's complaint, or the output. */
-function Verdict({ comparison }: { comparison: Comparison }) {
-  const recorded = recordings[comparison.osl.example.id];
-  const problem = recorded?.diagnostics?.find((d) => d.severity === "error");
-  if (problem) {
-    return (
-      <>
-        <p class="side__label">Before it runs</p>
-        <pre class="side__output">{`Line ${problem.line}: ${problem.message}`}</pre>
-      </>
-    );
-  }
+const OSL_COLOUR = "var(--r-accent)";
+
+function Side({
+  name,
+  colour,
+  code,
+  language,
+  label,
+  output,
+}: {
+  name: string;
+  colour: string;
+  code: string;
+  language: string;
+  label: string;
+  output: string;
+}) {
   return (
-    <>
-      <p class="side__label">Prints</p>
-      <pre class="side__output">{recorded?.output.trimEnd()}</pre>
-    </>
+    <div class="side">
+      <h4>
+        <i class="dot" style={{ background: colour }} />
+        {name}
+      </h4>
+      <pre class="side__code hljs" tabIndex={0} aria-label={`The program in ${name}`}>
+        <code dangerouslySetInnerHTML={{ __html: highlightHTML(code, language) }} />
+      </pre>
+      <div class="output">
+        <div class="output__label">{label}</div>
+        <pre class="output__text">{output}</pre>
+      </div>
+    </div>
   );
 }
 
-export function Compare() {
-  const [at, setAt] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = COMPARISONS[at];
-  const code = current.osl.files["main.osl"];
+/* What OSL did with its side: the compiler's complaint, or the output. */
+function result(comparison: Comparison) {
+  const recorded = recordings[comparison.osl.example.id];
+  const problem = recorded?.diagnostics?.find((d) => d.severity === "error");
+  return problem
+    ? { label: "Before it runs", output: `Line ${problem.line}: ${problem.message}` }
+    : { label: "Output", output: recorded?.output.trimEnd() ?? "" };
+}
 
-  const pick = (n: number) => {
-    const next = (n + COMPARISONS.length) % COMPARISONS.length;
-    setAt(next);
-    tabs.current[next]?.focus();
-  };
+export function Compare() {
+  const { at, tab, onKeyDown } = useTabs(COMPARISONS.length);
+  const current = COMPARISONS[at];
+  const crashes = /error|exception/i.test(current.output);
 
   return (
-    <section class="compare" aria-labelledby="compare-title" style={{ "--c": current.colour }}>
-      <h2 id="compare-title" class="home-title">
-        What do you write now?
-      </h2>
+    <section aria-labelledby="compare-title">
+      <h2 id="compare-title">Coming from another language?</h2>
+      <p>
+        Here's one thing OSL does differently from each of these.{" "}
+        <a href="/learn/coming-from">The rest are in the course</a>.
+      </p>
       <div
         class="compare__tabs"
         role="tablist"
         aria-labelledby="compare-title"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") pick(at + 1);
-          else if (e.key === "ArrowLeft") pick(at - 1);
-          else if (e.key === "Home") pick(0);
-          else if (e.key === "End") pick(COMPARISONS.length - 1);
-          else return;
-          e.preventDefault();
-        }}
+        onKeyDown={onKeyDown}
       >
         {COMPARISONS.map((c, n) => (
-          <button
-            key={c.id}
-            ref={(el) => {
-              tabs.current[n] = el;
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${c.id}`}
-            aria-selected={n === at}
-            aria-controls="compare-panel"
-            tabIndex={n === at ? 0 : -1}
-            style={{ "--c": c.colour }}
-            onClick={() => setAt(n)}
-          >
+          <button key={c.id} {...tab(n)} id={`tab-${c.id}`} aria-controls="compare-panel">
+            <i class="dot" style={{ background: c.colour }} />
             {c.language}
           </button>
         ))}
       </div>
-      <div
-        id="compare-panel"
-        class="compare__panel"
-        role="tabpanel"
-        aria-labelledby={`tab-${current.id}`}
-        tabIndex={0}
-      >
-        <div class="compare__words">
-          <h3>{current.title}</h3>
-          <p>{current.text}</p>
+      <div id="compare-panel" role="tabpanel" aria-labelledby={`tab-${current.id}`}>
+        <h3>{current.title}</h3>
+        <p>{current.text}</p>
+        <div class="compare__sides">
+          <Side
+            name={current.language}
+            colour={current.colour}
+            code={current.code}
+            language={current.id}
+            label={crashes ? "When it runs" : "Output"}
+            output={current.output}
+          />
+          <Side
+            name="OSL"
+            colour={OSL_COLOUR}
+            code={current.osl.files["main.osl"]}
+            language="osl"
+            {...result(current)}
+          />
         </div>
-        <div class="side">
-          <h4>{current.language}</h4>
-          <pre class="side__code">
-            <code>{current.code}</code>
-          </pre>
-          <p class="side__label">Prints</p>
-          <pre class="side__output">{current.output}</pre>
-          {current.note && <p class="side__note">{current.note}</p>}
-        </div>
-        <div class="side side--osl">
-          <h4>OSL</h4>
-          <pre class="side__code hljs">
-            <code dangerouslySetInnerHTML={{ __html: highlightHTML(code, "osl") }} />
-          </pre>
-          <Verdict comparison={current} />
-          <a class="side__try" href={playgroundHref(current.osl.files)}>
-            Open in the playground
-          </a>
-        </div>
+        <p class="home__small">
+          {current.note && `${current.note} `}
+          <a href={playgroundHref(current.osl.files)}>Open the OSL one in the playground</a>
+        </p>
       </div>
     </section>
   );

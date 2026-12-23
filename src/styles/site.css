@@ -2690,6 +2690,59 @@ pre {
   cursor: auto;
 }
 
+/* An example with what it printed beside it, in a box of a set height. */
+.example__waiting {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: var(--r-text-sm);
+  color: var(--r-text-faint);
+}
+.example__beside {
+  background: var(--shade-2);
+}
+@media (min-width: 1081px) {
+  .example--beside {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .example--beside > * {
+    grid-column: 1;
+  }
+  .example--beside > .example__code,
+  .example--beside > .editor {
+    grid-row: 1;
+    max-height: none;
+    overflow: auto;
+  }
+  .example--beside > .diagnostics {
+    max-height: 10rem;
+    overflow-y: auto;
+  }
+  .example--beside > .example__actions {
+    grid-row: 3;
+  }
+  .example--beside > .example__beside {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    overflow-y: auto;
+  }
+  .example__beside :is(.output__text, .go-view pre) {
+    max-height: none;
+  }
+  .example__beside .steps-run__panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .example__beside .steps-run__bar input {
+    min-width: 0;
+    margin: 0 6px;
+  }
+  .example__beside .steps-run__count {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
 /* ---------- Step through ---------- */
 
 .steps-run {
@@ -2759,6 +2812,7 @@ pre {
 }
 .steps-run__next:hover {
   background: color-mix(in srgb, var(--warn) 85%, white);
+  color: #1c1405;
 }
 .steps-run__next[aria-disabled="true"] {
   background: var(--shade-4);

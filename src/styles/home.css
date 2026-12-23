@@ -1,531 +1,260 @@
-/* The home page. The top is one solid colour with --ink on it; the rest is
-   black. Flat throughout: no gradients, outlines or shadows. */
+/* The home page. It looks like the docs it leads to: the same type sizes,
+   shades and code blocks, on the same black. */
 
-/* Recursive Mono Casual (OFL 1.1, see landing/fonts), for the home page's
-   code. A Latin subset. */
-@font-face {
-  font-family: "Recursive Mono Casual";
-  font-weight: 450 750;
-  font-display: swap;
-  src: url("../landing/fonts/recursive-mono-casual-latin.woff2") format("woff2");
-}
-
-:root {
-  --ink: #1b1120;
-  --lilac: #c299cf;
-  --lilac-light: #dcc5e3;
-  --lilac-pale: #f6eef8;
-}
 .home {
-  --r-font-mono: "Recursive Mono Casual", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --gutter: clamp(18px, 4vw, 56px);
-  --page: 80rem;
-}
-.home > section:not(.hero) {
-  width: min(100%, var(--page));
+  --gap: clamp(32px, 5vw, 72px);
+  width: min(100%, 76rem);
   margin: 0 auto;
-  padding: clamp(72px, 10vw, 136px) var(--gutter) 0;
+  padding: 0 clamp(16px, 3vw, 32px) 64px;
 }
-.home > section:last-child {
-  padding-bottom: clamp(24px, 4vw, 48px);
-}
-.home-title {
-  margin: 0;
-  font-family: var(--r-font-display);
-  font-size: clamp(2.4rem, 5.6vw, 4.5rem);
-  font-weight: 400;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  text-wrap: balance;
-}
-.home-heading {
-  display: grid;
-  gap: 16px;
-}
-.home-heading p {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--r-text-muted);
-  font-size: var(--r-text-lg);
-  line-height: 1.6;
-}
-/* Cal Sans has a narrow space, which tight tracking closes up. */
 .home h1,
-.home h2,
-.home h3,
-.start__ways a {
-  word-spacing: 0.1em;
-}
-.home pre {
+.home h2 {
   margin: 0;
-  background: none;
-  font-family: var(--r-font-mono);
-}
-
-/* Buttons that sit on a solid colour. */
-.ink-btn,
-.light-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 18px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: #ffffff;
-  font-size: var(--r-text-base);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 120ms var(--r-ease);
-}
-.ink-btn svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
-}
-.ink-btn:hover {
-  background: #35233d;
-  color: #ffffff;
-}
-.ink-btn:active,
-.light-btn:active {
-  transform: scale(0.95);
-}
-.ink-btn--lg,
-.light-btn--lg {
-  height: 52px;
-  padding: 0 24px;
-}
-.light-btn {
-  background: var(--lilac-light);
-  color: var(--ink);
-}
-.light-btn:hover {
-  background: var(--lilac-pale);
-  color: var(--ink);
-}
-.hero :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
-/* ---------- Hero ---------- */
-
-.hero {
-  background: var(--lilac);
-  color: var(--ink);
-}
-.hero__inner {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 clamp(24px, 6vw, 96px);
-  width: min(100%, var(--page));
-  margin: 0 auto;
-  padding: clamp(28px, 4.5vw, 60px) var(--gutter) clamp(40px, 5vw, 64px);
-}
-.hero__line,
-.hero__under,
-.hero__printed {
-  grid-column: 1 / -1;
-}
-.hero__line {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: clamp(6px, 0.8vw, 10px);
-  border-radius: 14px;
-  background: var(--lilac-light);
-}
-.hero__line:focus-within {
-  background: var(--lilac-pale);
-}
-/* The ring goes round the whole field, not the text inside it. */
-.hero__line:has(input:focus-visible) {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-.hero__line input {
-  flex: 1;
-  min-width: 0;
-  padding: 2px 0 2px clamp(6px, 1vw, 14px);
-  background: none;
-  color: var(--ink);
-  caret-color: var(--ink);
-  font-family: var(--r-font-mono);
-  font-size: clamp(1.05rem, 2.2vw, 1.75rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.hero .hero__line input:focus-visible {
-  outline: none;
-}
-.hero__line .ink-btn {
-  height: clamp(44px, 4vw, 52px);
-  padding: 0 clamp(14px, 1.8vw, 24px);
-}
-/* Other lines to run, or what's happening to this one, in the same place.
-   Above the headline, whose room for letter tails reaches over this row. */
-.hero__under {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  margin-top: 8px;
-  padding: 0 clamp(12px, 1.8vw, 24px);
-}
-.hero__under > * {
-  grid-area: 1 / 1;
-  margin: 0;
-}
-.hero__under p {
-  font-weight: 500;
-  line-height: 1.5;
-  padding: 7px 0;
-  overflow-wrap: anywhere;
-}
-.hero__tries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(20px, 3vw, 40px);
-  padding: 0;
-  list-style: none;
-}
-.has-status .hero__tries {
-  visibility: hidden;
-}
-.hero__tries button {
-  min-height: 38px;
-  padding: 0;
-  background: none;
-  color: var(--ink);
-  font-family: var(--r-font-mono);
-  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
-  font-weight: 550;
-  letter-spacing: -0.01em;
-}
-.hero__tries button:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-
-/* What the line printed. The box is as tall as "Meet OSL" whatever it says,
-   so the page stays where it is. */
-.hero__printed {
-  --word: calc(100cqw / 4.12);
-  display: grid;
-  align-items: center;
-  height: var(--word);
-  margin: clamp(8px, 1vw, 12px) 0 clamp(20px, 3vw, 40px);
   font-family: var(--r-font-display);
-  font-size: calc(var(--word) * 8 / var(--letters));
   font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
 }
-.hero__printed output {
-  max-height: 100%;
-  min-width: 0;
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-/* Room for the tails of letters, which a scrolling box would cut off. */
-.hero__printed--line output {
-  max-height: none;
-  margin: -0.15em 0 -0.15em -0.05em;
-  padding: 0.15em 0.05em;
-  overflow: auto hidden;
-  white-space: nowrap;
-}
-.hero__printed--sentence {
-  font-size: clamp(1.7rem, 5vw, 4rem);
-  letter-spacing: -0.025em;
-  line-height: 1.08;
-}
-.hero__printed--lines {
-  font-family: var(--r-font-mono);
-  font-size: clamp(1rem, 2vw, 1.5rem);
-  font-weight: 550;
-  letter-spacing: 0;
-  line-height: 1.45;
-  white-space: pre-wrap;
-}
-.hero__words {
-  max-width: 34rem;
-  margin: 0;
-  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-  font-weight: 500;
-  line-height: 1.5;
-}
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-self: center;
-}
-
-/* ---------- What do you write now? ---------- */
-
-.compare__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 28px 0 0 -14px;
-}
-.compare__tabs button {
-  padding: 8px 14px;
-  border-radius: 12px;
-  background: none;
-  color: var(--r-text-muted);
-  font-family: var(--r-font-display);
-  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+.home h1 {
+  font-size: 2.75rem;
   letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.home h2 {
+  font-size: 1.75rem;
+  letter-spacing: -0.015em;
   line-height: 1.2;
 }
-.compare__tabs button:hover {
-  color: var(--c);
-}
-.compare__tabs button[aria-selected="true"] {
-  background: var(--c);
-  color: var(--ink);
-}
-.compare__panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 44px) clamp(28px, 5vw, 72px);
-  align-content: start;
-  margin-top: clamp(28px, 4vw, 44px);
-  border-radius: 12px;
-}
-/* Room for the longest program, so picking a language doesn't move the page. */
-@media (min-width: 821px) {
-  .compare__panel {
-    min-height: 39rem;
-  }
-}
-.compare__words {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-}
-.compare__words h3 {
-  margin: 0;
-  color: var(--c);
-  font-family: var(--r-font-display);
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1.12;
-  text-wrap: balance;
-}
-.compare__words p {
-  max-width: 34rem;
-  margin: 0;
+/* The editor has the docs' own text in it, so these leave it alone. */
+:where(.home > :not(.programs)) p {
+  max-width: 44rem;
+  margin: 8px 0 0;
   color: var(--r-text-muted);
-  font-size: var(--r-text-lg);
   line-height: 1.6;
 }
-.side {
-  min-width: 0;
+:where(.home > :not(.programs)) p a {
+  color: var(--r-accent-text);
 }
-.side h4 {
-  margin: 0 0 12px;
-  color: var(--r-text-muted);
-  font-size: var(--r-text-base);
-  font-weight: 600;
+.home > section {
+  padding-top: 72px;
 }
-.side--osl h4 {
+.home .home__lead {
+  max-width: 38rem;
+  margin-top: 12px;
   color: var(--r-text);
+  font-size: 1.125rem;
 }
-.side pre {
-  overflow-x: auto;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.side__code {
-  color: var(--r-text-muted);
-}
-.side--osl .side__code {
-  color: var(--r-text);
-}
-.side__label {
-  margin: 22px 0 4px;
-  color: var(--r-text-faint);
-  font-size: var(--r-text-sm);
-}
-.side pre.side__output {
-  color: var(--r-text-muted);
-  font-size: 17px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-.side--osl pre.side__output {
-  color: var(--c);
-}
-.side__note {
-  margin: 4px 0 0;
-  color: var(--r-text-muted);
+.home .home__small {
+  margin-top: 10px;
   font-size: var(--r-text-md);
 }
-.side__try {
-  display: inline-block;
-  margin-top: 20px;
-  color: var(--r-text);
+.home__top {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px var(--gap);
+  align-items: end;
+  padding: 44px 0 28px;
+}
+
+/* ---------- The editor ---------- */
+
+.programs {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  height: 36rem;
+  border-radius: var(--r-radius-lg);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.programs__files,
+.compare__tabs {
+  display: flex;
+  gap: 2px;
+}
+.programs__files {
+  flex-direction: column;
+  padding: 12px;
+}
+.programs__files button,
+.compare__tabs button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--r-radius-md);
+  background: none;
+  color: var(--r-text-muted);
   font-size: var(--r-text-md);
   font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }
-
-/* ---------- OSL in production ---------- */
-
-.prod__use {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 8px clamp(24px, 4vw, 64px);
-  align-items: baseline;
-  margin-top: clamp(40px, 5vw, 64px);
-}
-.prod__use h3 {
-  margin: 0;
-  color: var(--c);
-  font-family: var(--r-font-display);
-  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+.programs__files button {
+  font-family: var(--r-font-mono);
+  font-size: 13.5px;
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
 }
-.prod__use p {
-  max-width: 40rem;
-  margin: 12px 0 0;
-  color: var(--r-text-muted);
-  font-size: var(--r-text-lg);
-  line-height: 1.6;
-}
-.prod__use .prod__how {
-  max-width: none;
-  margin: 0;
+.programs__files button:hover,
+.compare__tabs button:hover {
   color: var(--r-text);
-  font-family: var(--r-font-display);
-  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-  text-wrap: balance;
+}
+.programs__files button[aria-selected="true"] {
+  background: var(--shade-3);
+  color: var(--r-text);
+}
+.programs [role="tabpanel"] {
+  min-width: 0;
+  min-height: 0;
+}
+.programs .example {
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+.home .output__text {
+  line-height: 1.5;
+}
+.programs__window {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-top: 12px;
+  border-radius: var(--r-radius-md);
 }
 
-/* ---------- It's already in there ---------- */
+/* ---------- Beside another language ---------- */
 
-.box a {
-  color: inherit;
+.compare__tabs {
+  flex-wrap: wrap;
+  margin: 16px 0 0 -12px;
 }
-.box__groups {
+.compare__tabs button[aria-selected="true"] {
+  background: var(--shade-2);
+  color: var(--r-text);
+}
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.home h3 {
+  margin: 24px 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.home h3 + p {
+  margin-top: 4px;
+}
+.compare__sides {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(28px, 3.4vw, 44px) clamp(28px, 5vw, 72px);
-  margin: clamp(32px, 5vw, 56px) 0 0;
+  gap: 12px;
+  margin-top: 20px;
 }
-.box dt {
-  color: var(--r-text-muted);
+.side {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-radius-lg);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+.side h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 16px 0;
+  font-size: var(--r-text-md);
+  font-weight: 600;
+}
+.side__code {
+  flex: 1;
+  padding: 12px 16px 20px;
+  overflow-x: auto;
+}
+.side__code:focus-visible {
+  outline: 2px solid var(--r-focus);
+  outline-offset: -2px;
+}
+.side .output {
+  padding: 10px 16px 14px;
+}
+
+/* ---------- Packages and production ---------- */
+
+.packages,
+.prod {
+  display: grid;
+  gap: 18px var(--gap);
+  margin: 24px 0 0;
+}
+.packages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.prod {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.packages dt,
+.prod dt {
   font-size: var(--r-text-base);
+  font-weight: 600;
 }
-.box dd {
+.packages dd,
+.prod dd {
+  margin: 4px 0 0;
+  color: var(--r-text-muted);
+}
+.prod dd {
+  line-height: 1.6;
+}
+.packages dd {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 0.55em;
-  margin: 6px 0 0;
-  font-family: var(--r-font-display);
-  font-size: clamp(1.5rem, 2.7vw, 2.15rem);
-  letter-spacing: -0.025em;
-  line-height: 1.22;
+  gap: 2px 14px;
 }
-.box dd a {
-  color: var(--c);
+.packages a {
+  color: inherit;
+  font-family: var(--r-font-mono);
+  font-size: 14px;
+  line-height: 1.7;
   text-decoration: none;
 }
-.box dd a:hover {
+.packages a:hover {
+  color: var(--r-accent-text);
   text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 5px;
 }
 
-/* ---------- Your turn ---------- */
+/* ---------- Narrow screens ---------- */
 
-.start__ways {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px clamp(24px, 4vw, 56px);
-  margin: clamp(28px, 4vw, 44px) 0 0;
-  padding: 0;
-  list-style: none;
+/* The step controls need this much beside the code. */
+@media (max-width: 1080px) {
+  .programs {
+    display: block;
+    height: auto;
+  }
+  .programs__files {
+    flex-direction: row;
+    padding: 10px 10px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
 }
-.start__ways a {
-  color: var(--r-accent);
-  font-family: var(--r-font-display);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 6px;
-}
-.start__ways p {
-  margin: 12px 0 0;
-  color: var(--r-text-muted);
-  line-height: 1.6;
-}
-.start__install {
-  max-width: 40rem;
-  margin-top: clamp(40px, 5vw, 64px);
-}
-.start__install .install {
-  margin: 0;
-}
-.start__install p {
-  margin: 14px 0 0;
-  color: var(--r-text-muted);
-  font-size: var(--r-text-md);
-  line-height: 1.6;
-}
-.start__install a {
-  color: var(--r-text);
-}
-
-/* ---------- Narrow screens and less motion ---------- */
-
-@media (max-width: 820px) {
-  .hero__inner,
-  .compare__panel,
-  .start__ways,
-  .box__groups {
+@media (max-width: 900px) {
+  .home > section {
+    padding-top: 52px;
+  }
+  .home__top,
+  .compare__sides,
+  .prod {
     grid-template-columns: minmax(0, 1fr);
   }
-  .compare__words {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .hero__actions {
-    margin-top: 22px;
-  }
-  .prod__use {
-    grid-template-columns: minmax(0, 1fr);
+  .home__top {
+    padding: 28px 0 24px;
   }
 }
-@media (max-width: 640px) {
-  .hero__actions a {
-    padding: 0 16px;
-  }
-  .compare__tabs {
-    margin-left: -8px;
-  }
-  .compare__tabs button {
-    padding: 8px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home *,
-  .home *::after {
-    animation: none !important;
-    transition: none !important;
+@media (max-width: 560px) {
+  .packages {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
