@@ -9,6 +9,7 @@ export const ROOT = join(import.meta.dirname, "..");
 export const CONTENT = join(ROOT, "content");
 export const EXAMPLES = join(ROOT, "generated/examples.json");
 export const API = join(ROOT, "generated/api.json");
+export const STEPS = join(ROOT, "generated/steps.json");
 
 export function slugOf(file: string): string {
   return relative(CONTENT, file).replace(/\\/g, "/").replace(/\.md$/, "").replace(/(^|\/)index$/, "");
@@ -32,6 +33,11 @@ export function loadAPI(): { version: string; packages: PackageAPI[] } {
 
 export function loadRecordings(): Record<string, Recorded> {
   return readJSON<Record<string, Recorded>>(EXAMPLES, {});
+}
+
+/* What each example reported as it was stepped through, by the example's id. */
+export function loadSteps(): Record<string, string | null> {
+  return readJSON<{ steps: Record<string, string | null> }>(STEPS, { steps: {} }).steps;
 }
 
 export const SITE = (process.env.VITE_SITE_URL ?? "https://osl-lang.org").replace(/\/+$/, "");

@@ -127,6 +127,13 @@ export function areaOf(slug: string): Area | undefined {
   return AREAS.find((area) => area.sections.some((section) => section.pages.includes(slug)));
 }
 
+/* rotur-ui's SWATCHES, one to a group of packages, going round. A package has
+   its group's colour wherever it's shown. */
+const SWATCHES = ["#56c6e8", "#ffc35a", "#74d48f", "#ff8a80", "#8aa2ff", "#c299cf"];
+export const groupColour = (group: number) => SWATCHES[group % SWATCHES.length];
+export const packageColour = (name: string) =>
+  groupColour(Math.max(0, PACKAGE_GROUPS.findIndex((g) => g.packages.includes(name))));
+
 /* Every page in reading order. */
 export const ORDER: string[] = AREAS.flatMap((area) => area.sections.flatMap((section) => section.pages));
 

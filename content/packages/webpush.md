@@ -1,6 +1,7 @@
 ---
 description: Send Web Push notifications to browsers with VAPID keys, and build and verify the signed tokens that push services require.
 package: webpush
+glance: webpush.generateKeys()
 ---
 
 # webpush

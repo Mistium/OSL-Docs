@@ -40,6 +40,10 @@ Mars
 ["Mercury","Venus","Home","Mars"]
 ```
 
+A colon takes several at once, both ends included: `planets[2:3]` is the second and third.
+
+::positions name=planets items="Mercury, Venus, Earth, Mars, Jupiter"
+
 There's no position 0, and the compiler says so when it sees one:
 
 ```osl error
@@ -151,18 +155,28 @@ log names.filter(n -> n.len > 2).map(n -> n.toUpper()).join(", ")
 ADA, GRACE, LINUS
 ```
 
+These methods return a new array, so you can call the next one on it straight away:
+
+::chain
+
 ## Sorting
 
-`sort` returns a sorted copy: numbers in numeric order, everything else alphabetically. `reverse` flips the order:
+`sort` puts numbers in numeric order and everything else in alphabetical order. `reverse` flips the order. Both change the array itself, so there's a `toSorted` and a `toReversed` for when you want to keep the original as it was:
 
 ```osl
 int[] scores = [42, 7, 19, 88]
-log scores.sort()
-log scores.sort().reverse()
+log scores.toSorted()
+log scores
+
+scores.sort()
+log scores
+log scores.reverse()
 log ["pear", "apple", "fig"].sort()
 ```
 
 ```output
+[7,19,42,88]
+[42,7,19,88]
 [7,19,42,88]
 [88,42,19,7]
 ["apple","fig","pear"]
@@ -208,7 +222,7 @@ Grace
 
 An array is shared, not copied, when you assign it to another name. Both names then see the same list:
 
-```osl
+```osl step
 int[] a = [1, 2, 3]
 int[] b = a
 b.append(4)

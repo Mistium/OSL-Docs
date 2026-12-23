@@ -1,6 +1,7 @@
 ---
 description: Connect to an FTP server to list, upload, download, rename and delete remote files and folders.
 package: ftp
+glance: conn.uploadDir("dist", "/var/www")
 ---
 
 # ftp

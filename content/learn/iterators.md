@@ -11,7 +11,7 @@ An array holds all its values at once. An iterator hands them out one at a time,
 
 A function that returns `iter<T>` and uses `yield` is a generator. Each `yield` hands one value to whoever is reading:
 
-```osl
+```osl step
 def countdown(int from) iter<int> (
   int n = from
   while n > 0 (

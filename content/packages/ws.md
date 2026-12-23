@@ -1,6 +1,7 @@
 ---
 description: Run WebSocket servers and connect to them as a client, sending text, binary and JSON messages in both directions.
 package: ws
+glance: ws.connect("wss://example.com/feed").unwrap()
 ---
 
 # ws

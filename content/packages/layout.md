@@ -1,6 +1,7 @@
 ---
 description: Work out where std:ui tags land on screen without opening a window, build nodes from code, and search and edit a node tree.
 package: layout
+glance: layout.at(Toolbar(), 90, 15, size)
 ---
 
 # layout

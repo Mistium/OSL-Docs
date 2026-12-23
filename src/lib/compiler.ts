@@ -2,6 +2,7 @@
    first time someone edits or checks code. */
 
 import type { Diagnostic } from "./types";
+import type { Node } from "./trace";
 
 export type CheckResult = { diagnostics: Diagnostic[]; go?: string; error?: string };
 /* The Go files a browser build of the program compiles, the packages they
@@ -86,3 +87,5 @@ export const transpile = (files: FileMap, entry = "main.osl") => call<CheckResul
 export const build = (files: FileMap, entry = "main.osl") =>
   call<BuildResult>({ op: "build", files, entry });
 export const format = (source: string) => call<{ source?: string; error?: string }>({ op: "format", source });
+export const tree = (files: FileMap, entry = "main.osl") =>
+  call<{ tree?: Node[][]; error?: string }>({ op: "tree", files, entry });

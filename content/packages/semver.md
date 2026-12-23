@@ -1,6 +1,7 @@
 ---
 description: Parse, compare, sort, bump and range-match semantic versions such as 1.4.0-rc.1.
 package: semver
+glance: semver.gt("1.10.0", "1.2.0")
 ---
 
 # semver

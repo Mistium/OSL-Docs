@@ -1,6 +1,7 @@
 ---
 description: Parse, build, join and escape URLs and query strings without string surgery.
 package: url
+glance: url.param(link, "q").unwrap()
 ---
 
 # url

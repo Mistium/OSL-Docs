@@ -1,6 +1,7 @@
 ---
 description: Measure, index, order and case-map strings the way JavaScript does, in UTF-16 code units with 1-based positions.
 package: encodings/utf16
+glance: utf16.length("héllo")
 ---
 
 # encodings/utf16
@@ -8,10 +9,6 @@ package: encodings/utf16
 OSL strings count characters: `"😀".len` is `1`. JavaScript, Java, C# and the Windows API count UTF-16 code units, where that emoji takes two. When you port code from those languages or must match offsets and orderings produced by them, this package gives you the same answers.
 
 Use it when you read positions from JavaScript (an editor, a language server, a browser), must match JavaScript's `<`, or need its exact casing. Otherwise the built-in string methods are the right tool.
-
-```osl fragment
-import "std:encodings/utf16"
-```
 
 The import name is `utf16`.
 

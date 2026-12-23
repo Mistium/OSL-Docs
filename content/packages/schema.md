@@ -1,6 +1,7 @@
 ---
 description: Describe what valid data looks like, then check and clean untrusted values and list every problem at once.
 package: schema
+glance: schema.integer().min(0)
 ---
 
 # schema

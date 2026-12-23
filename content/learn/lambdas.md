@@ -77,7 +77,7 @@ log people.sortBy(p -> p.name).map(p -> p.name)
 
 A lambda can use the variables around the place it was written, and it keeps them even after that code has finished. This is called a closure:
 
-```osl
+```osl step
 def makeCounter() def() int (
   int count = 0
   return def() int -> (

@@ -4,13 +4,10 @@
 
 import index from "virtual:docs-index";
 import { CopyButton } from "../components/CodeExample";
-import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug } from "../nav";
+import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug, groupColour } from "../nav";
 import { Compare } from "./Compare";
 import { Hero } from "./Hero";
 import { Made } from "./Made";
-
-/* rotur-ui's SWATCHES, one to a group of packages, going round. */
-const SWATCHES = ["#56c6e8", "#ffc35a", "#74d48f", "#ff8a80", "#8aa2ff", "#c299cf"];
 
 function Box() {
   const about = new Map(index.packages.map((p) => [p.import, p.description]));
@@ -28,7 +25,7 @@ function Box() {
       </div>
       <dl class="box__groups">
         {PACKAGE_GROUPS.map((group, n) => (
-          <div key={group.slug} style={{ "--c": SWATCHES[n % SWATCHES.length] }}>
+          <div key={group.slug} style={{ "--c": groupColour(n) }}>
             <dt>{group.title}</dt>
             <dd>
               {group.packages.map((name) => (

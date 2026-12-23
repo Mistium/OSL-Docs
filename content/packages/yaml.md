@@ -1,15 +1,12 @@
 ---
 description: Read and write YAML, the format most config files are written in.
 package: yaml
+glance: yaml.parse(text).unwrap()
 ---
 
 # yaml
 
 `yaml` reads and writes YAML. Use it for configuration that people edit by hand: it has comments, no quoting noise and readable nesting. Parsing gives you ordinary OSL values (objects, arrays, strings, numbers), the same ones [json](json.md) gives you, so the code that uses the data doesn't care which format it came from.
-
-```osl fragment
-import "std:yaml"
-```
 
 ## Parse a document
 

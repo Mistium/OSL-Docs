@@ -1,6 +1,7 @@
 ---
 description: Create, draw on, filter, resize, decode and encode images, and use the same image value everywhere else in the standard library.
 package: img
+glance: img.new(40, 30, {fill: "white"})
 ---
 
 # img
@@ -8,10 +9,6 @@ package: img
 `std:img` is OSL's image type. Make one, draw shapes, paths and text on it, filter and transform it, read and write PNG, JPEG, GIF, BMP and TIFF (and decode WebP, AVIF and more), and inspect files without decoding them. It needs no display and no system libraries, so it runs anywhere, in a test or on a server.
 
 An `*img.Image` is also the common currency of the other graphics packages: [qr](qr.md) and [svg](svg.md) produce one, [window](window.md) and [ui](ui.md) show one, and [serve](serve.md) sends one.
-
-```osl fragment
-import "std:img"
-```
 
 ## Making an image and reading pixels
 

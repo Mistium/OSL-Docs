@@ -1,6 +1,7 @@
 ---
 description: Describe when something should run with five-field cron schedules, work out the next run, and run jobs from a background scheduler.
 package: cron
+glance: cron.next("*/15 * * * *", {from: start})
 ---
 
 # cron

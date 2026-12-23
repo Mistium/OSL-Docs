@@ -1,6 +1,7 @@
 ---
 description: Measure a program's memory use, force garbage collection, write pprof profiles and serve live profiling data.
 package: mem
+glance: mem.setMemoryLimit(512 * 1024 * 1024)
 ---
 
 # mem

@@ -1,15 +1,12 @@
 ---
 description: Render Markdown to HTML, turn HTML back into Markdown, and strip unsafe content from Markdown you did not write.
 package: md
+glance: md.toHTML(fs.readFile("post.md").unwrap())
 ---
 
 # md
 
 `md` converts between Markdown and HTML. Use it to publish posts and docs, to show user-written text on a web page, or to bring HTML from elsewhere into Markdown. It understands GitHub Flavored Markdown: tables, task lists, strikethrough and autolinks.
-
-```osl fragment
-import "std:md"
-```
 
 ## Markdown to HTML
 

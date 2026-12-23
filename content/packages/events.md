@@ -1,6 +1,7 @@
 ---
 description: Announce named events inside one program and run every listener registered for them, in order.
 package: events
+glance: events.emit("order", "book")
 ---
 
 # events

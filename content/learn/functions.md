@@ -192,7 +192,7 @@ A call's `(` touches the function's name: `greet("Ada")`. That's what tells a ca
 
 A function's name without brackets is the function itself. You can store it, pass it to another function, and call it later:
 
-```osl
+```osl step
 def double(int n) int -> n * 2
 
 def applyTwice(int value, def(int) int step) int -> step(step(value))

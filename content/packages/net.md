@@ -1,6 +1,7 @@
 ---
 description: Open TCP and UDP sockets, listen for connections, and resolve host names.
 package: net
+glance: net.connect("tcp", address, {timeout: 2000})
 ---
 
 # net

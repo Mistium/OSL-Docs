@@ -1,6 +1,7 @@
 ---
 description: Build, parse, format and compare dates and times, do arithmetic on them, and show them in any time zone.
 package: date
+glance: date.parse("2024-03-15T14:30:00Z").unwrap()
 ---
 
 # date

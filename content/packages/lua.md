@@ -1,6 +1,7 @@
 ---
 description: Embed Lua 5.1 in an OSL program, from one-off expressions to long-lived interpreters that share data and functions with your code.
 package: lua
+glance: lua.eval("{name = 'Ada', n = 3}")
 ---
 
 # lua

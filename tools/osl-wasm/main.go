@@ -4,13 +4,17 @@
 // docs site loads it in a web worker to check, format and transpile the code
 // people edit, with the same diagnostics `osl lsp check` prints.
 //
-// It registers five globals:
+// It registers six globals:
 //
 //	oslCheck(request)     -> {"diagnostics": [...]}
 //	oslTranspile(request) -> {"diagnostics": [...], "go": "..."}
 //	oslBuild(request)     -> {"diagnostics": [...], "files": {"main.go": "..."}, "native": [...]}
 //	oslFormat(source)     -> {"source": "..."} or {"error": "..."}
+//	oslTree(request)      -> {"tree": [[...]]} or {"error": "..."}
 //	oslVersion            -> "9.1.0"
+//
+// oslTree gives the entry file's syntax tree, as osl transpile --target ast
+// prints it, which the site uses to step through a program (src/lib/trace.ts).
 //
 // oslBuild gives the Go files a build of the program for js/wasm compiles,
 // which the site then builds and runs in the browser (public/osl/go-build.js).
@@ -79,7 +83,7 @@ func relative(file string) string {
 	return strings.TrimPrefix(strings.TrimPrefix(file, root), "/")
 }
 
-func compile(req request, mode compiler.Mode) (result compiler.Result, diagnostics []diagnostic, failure error) {
+func compile(req request, mode compiler.Mode, inspect *pipeline.Inspection) (result compiler.Result, diagnostics []diagnostic, failure error) {
 	if req.Entry == "" {
 		req.Entry = "main.osl"
 	}
@@ -118,6 +122,7 @@ func compile(req request, mode compiler.Mode) (result compiler.Result, diagnosti
 		Entry:       entry,
 		Overlay:     overlay,
 		Mode:        mode,
+		Inspect:     inspect,
 		CachePolicy: compiler.CacheDisabled,
 		Target:      compiler.Target{GOOS: "linux", GOARCH: "amd64"},
 	})
@@ -299,7 +304,7 @@ func handler(mode compiler.Mode, want output) js.Func {
 		if err != nil {
 			return reply(map[string]any{"error": err.Error()})
 		}
-		result, diagnostics, failure := compile(req, mode)
+		result, diagnostics, failure := compile(req, mode, nil)
 		out := map[string]any{"diagnostics": diagnostics}
 		if diagnostics == nil {
 			out["diagnostics"] = []diagnostic{}
@@ -338,6 +343,18 @@ func main() {
 			return reply(map[string]any{"error": plain(err.Error())})
 		}
 		return reply(map[string]any{"source": formatted})
+	}))
+	js.Global().Set("oslTree", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		req, err := decode(args)
+		if err != nil {
+			return reply(map[string]any{"error": err.Error()})
+		}
+		view := pipeline.Inspection{Target: pipeline.InspectSyntax, FileOnly: true}
+		_, _, failure := compile(req, compiler.ModeAnalysis, &view)
+		if failure != nil {
+			return reply(map[string]any{"error": plain(failure.Error())})
+		}
+		return reply(map[string]any{"tree": view.Files[view.Entry]})
 	}))
 	js.Global().Set("oslVersion", version)
 	js.Global().Set("oslReady", true)

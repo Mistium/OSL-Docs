@@ -1,6 +1,7 @@
 ---
 description: Store data in SQLite with SQL queries and transactions, or as JSON documents in collections you search by example.
 package: db
+glance: conn.insert("users", {name: "Grace", age: 45})
 ---
 
 # db

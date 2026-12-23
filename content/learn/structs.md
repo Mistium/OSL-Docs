@@ -106,7 +106,7 @@ false
 
 Arrays, objects and [classes](classes.md) are shared when you assign them. A struct is a value, like a number: assigning it, passing it to a function or storing it somewhere makes a copy. Changing the copy leaves the original alone:
 
-```osl
+```osl step
 struct Point (
   int x = 0
   int y = 0

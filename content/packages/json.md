@@ -1,15 +1,12 @@
 ---
 description: Parse JSON text into structs and values, write it back out, and read huge files one token at a time.
 package: json
+glance: json.parse<Person>(text).unwrap()
 ---
 
 # json
 
 `std:json` reads and writes JSON, for web APIs, config files and data another program will read. It turns text into a typed struct, into plain objects and arrays, or into a stream of tokens when the file is too big to hold in memory.
-
-```osl fragment
-import "std:json"
-```
 
 ## Parse into a struct
 

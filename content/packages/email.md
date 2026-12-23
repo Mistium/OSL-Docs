@@ -1,6 +1,7 @@
 ---
 description: Compose email with recipients, HTML bodies and attachments, check it, and send it through an SMTP server.
 package: email
+glance: mail.addCc("dee@example.com")
 ---
 
 # email

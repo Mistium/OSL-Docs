@@ -1,6 +1,7 @@
 ---
 description: Build terminal output as strings (tables, boxes, bars, trees), colour and style text, and read keys and answers from the user.
 package: tui
+glance: tui.box("Status", "all systems go\nuptime: 3 days")
 ---
 
 # tui
@@ -8,10 +9,6 @@ package: tui
 `tui` is for programs that live in a terminal. It has two halves. The first half returns plain strings you can print or test: tables, boxes, progress bars, bar charts, trees, dividers and padded text. The second half talks to a real terminal: colours, prompts, single key presses, cursor movement and a redrawable screen.
 
 Reach for the string builders in any command-line tool that prints results. Reach for prompts and screens when the program is interactive.
-
-```osl fragment
-import "std:tui"
-```
 
 The first sections build strings, so they run here with their output shown. Colour codes are left out of the recorded output on this page. Prompts and screens need a real terminal, so those examples are compiled but not run.
 

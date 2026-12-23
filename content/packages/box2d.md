@@ -1,6 +1,7 @@
 ---
 description: Simulate rigid bodies falling, colliding and coming to rest with Box2D, and read their positions back as numbers.
 package: box2d
+glance: world.createBody({type: "dynamic"})
 ---
 
 # box2d
@@ -8,10 +9,6 @@ package: box2d
 `std:box2d` is a 2D physics engine. You build a world, put bodies in it, give each body a shape, and call `advance` once per frame. The engine moves the bodies, resolves collisions and tells you where everything ended up. Use it for games, toys and anything where things should stack, bounce and slide.
 
 The engine draws nothing. It works in plain numbers, so it runs, and can be tested, without a window. Pair it with [window](window.md) or [raylib](raylib.md) to show the bodies.
-
-```osl fragment
-import "std:box2d"
-```
 
 ## A world and a body
 

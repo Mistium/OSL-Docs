@@ -1,15 +1,12 @@
 ---
 description: Compare two texts by line, word or character and show what changed, as a unified diff, as data or as HTML.
 package: diff
+glance: diff.text(before, after)
 ---
 
 # diff
 
 `std:diff` finds what changed between two texts, by line, by word or by character. Use it to show a patch, preview an edit before saving it, or highlight changes in a review screen.
-
-```osl fragment
-import "std:diff"
-```
 
 ## Compare lines
 

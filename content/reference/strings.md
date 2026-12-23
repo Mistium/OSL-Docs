@@ -84,12 +84,15 @@ ab has 2 characters
 | `toTitle()` | the first letter of each word in upper case |
 | `toMixed()` | alternating case, starting with upper: `hello` becomes `HeLlO` |
 | `trim()` or `strip()` | without whitespace at both ends |
+| `trimStart()` | without whitespace at the start |
+| `trimEnd()` | without whitespace at the end |
 | `stripStart(text)` | without `text` at the start, once, if it is there |
 | `stripEnd(text)` | without `text` at the end, once, if it is there |
 
 ```osl
 string s = "  hello world  "
 log "[" ++ s.trim() ++ "]"
+log "[" ++ s.trimStart() ++ "]" "[" ++ s.trimEnd() ++ "]"
 log s.trim().toUpper() s.trim().toTitle() s.trim().toMixed()
 log "xxabcxx".stripStart("x") "xxabcxx".stripEnd("x")
 log "v1.2.3".stripStart("v")
@@ -97,11 +100,11 @@ log "v1.2.3".stripStart("v")
 
 ```output
 [hello world]
+[hello world  ] [  hello world]
 HELLO WORLD Hello World HeLlO WoRlD
 xabcxx xxabcx
 1.2.3
 ```
-
 
 ## Searching
 

@@ -23,6 +23,10 @@ export type Recorded = {
   diagnostics?: Diagnostic[];
   /* The OSL version that produced it. */
   osl: string;
+  /* Set for the page: /steps/<id>.txt has this program's steps. */
+  steps?: boolean;
+  /* The steps themselves, for an example that opens in the step view. */
+  trace?: string;
 };
 
 export type APIParam = { name: string; type: string; optional?: boolean; variadic?: boolean };
@@ -38,6 +42,18 @@ export type PackageAPI = {
   types: { name: string; methods: APIMethod[] }[];
 };
 
+/* How a member is used: written for it, or taken from an example on the page. */
+export type MemberExample = {
+  code: string;
+  /* The whole program the code is part of, whether it runs in the browser,
+     and what it printed if the code is all there is to see of it. */
+  program?: string;
+  runs?: boolean;
+  output?: string;
+  /* The part of the page the code comes from. */
+  section?: { id: string; text: string };
+};
+
 export type PageData = {
   slug: string;
   title: string;
@@ -46,6 +62,8 @@ export type PageData = {
   blocks: Block[];
   outputs: Record<string, Recorded>;
   api: PackageAPI | null;
+  /* By memberKey: `clamp`, or `Router.get`. */
+  members?: Record<string, MemberExample>;
 };
 
 export type DocsIndex = {

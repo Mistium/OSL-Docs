@@ -1,6 +1,7 @@
 ---
 description: Send HTTP requests and read responses as text, typed JSON, lines or server-sent events, with timeouts and honest error handling.
 package: requests
+glance: requests.get(base ++ "/user").parse<User>()
 ---
 
 # requests

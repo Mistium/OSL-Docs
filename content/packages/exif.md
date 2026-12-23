@@ -1,6 +1,7 @@
 ---
 description: Read an image's EXIF orientation and strip its EXIF metadata without re-encoding the pixels.
 package: exif
+glance: exif.strip(tagged).unwrap()
 ---
 
 # exif

@@ -1,15 +1,12 @@
 ---
 description: Read CSV into objects or rows of cells, write it back with correct quoting, and handle messy files.
 package: csv
+glance: csv.parse(text).unwrap()
 ---
 
 # csv
 
 `std:csv` reads and writes comma-separated values: spreadsheet exports, bank statements, database dumps. It handles the quoting (commas, quotes and newlines inside cells), so you never split lines by hand.
-
-```osl fragment
-import "std:csv"
-```
 
 ## Parse into objects
 

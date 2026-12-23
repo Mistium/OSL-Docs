@@ -1,6 +1,7 @@
 ---
 description: Turn SVG documents into images, read their size and viewBox without drawing them, and register fonts for SVG text.
 package: svg
+glance: svg.render(doc, {scale: 2}).unwrap()
 ---
 
 # svg

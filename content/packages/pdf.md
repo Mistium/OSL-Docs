@@ -1,6 +1,7 @@
 ---
 description: Write PDF documents with flowing text, tables, shapes, images, bookmarks and watermarks, and merge and split PDFs you wrote.
 package: pdf
+glance: pdf.new({pageSize: "a4", title: "Report", author: "Ada"})
 ---
 
 # pdf

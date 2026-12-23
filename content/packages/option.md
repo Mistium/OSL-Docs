@@ -1,6 +1,7 @@
 ---
 description: Represent a value that may or may not be there with some and none, and transform it with map, andThen and okOr.
 package: option
+glance: absent.unwrapOr("fallback")
 ---
 
 # option

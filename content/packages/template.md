@@ -1,15 +1,12 @@
 ---
 description: Fill text templates with values using {{ }} placeholders, conditions and loops, for emails, reports and generated files.
 package: template
+glance: template.render(text, {name: "Ada", count: 3})
 ---
 
 # template
 
 `template` fills in text. You write the fixed parts once, mark the gaps with `{{ }}`, and give it an object with the values. Use it for emails, reports, config files, HTML pages and anything else where the shape stays the same and the data changes. It is logic-light on purpose: values, conditions and loops, and nothing else.
-
-```osl fragment
-import "std:template"
-```
 
 ## Fill in values
 

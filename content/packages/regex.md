@@ -1,6 +1,7 @@
 ---
 description: Find, capture, replace and split text with regular expressions, validate common formats, and reshape text with ready-made helpers.
 package: regex
+glance: regex.findAll("\\d+", text)
 ---
 
 # regex

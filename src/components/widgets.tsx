@@ -5,44 +5,34 @@ import type { FunctionComponent } from "preact";
 import { Search, CheckCircle2, Circle } from "lucide-preact";
 import index from "virtual:docs-index";
 import { highlightHTML } from "../lib/highlight";
-import type { APIMethod } from "../lib/types";
+import type { APIMethod, MemberExample } from "../lib/types";
+import { docParts, summary } from "../lib/apidoc";
+import { playgroundHref } from "../lib/share";
 import { ownerOf, signatureOf } from "../lib/signature";
-import { AREAS, LESSONS, PACKAGE_GROUPS, packageSlug, INSTALL } from "../nav";
+import { AREAS, LESSONS, PACKAGE_GROUPS, groupColour, packageSlug, INSTALL } from "../nav";
 import { useProgress } from "../lib/progress";
 import { CopyButton } from "./CodeExample";
+import { loadIndex, type Entry } from "./Search";
+import { Chain, Positions, Threads } from "./explore";
 import { Text, type RenderContext } from "./Blocks";
 import { plain } from "../lib/markdown";
 
 type WidgetProps = { ctx: RenderContext; props: Record<string, string> };
 
-/* A Go doc comment as paragraphs, with tab-indented lines as code. */
-function DocText({ doc }: { doc: string }) {
-  const parts: { code: boolean; text: string }[] = [];
-  for (const line of doc.split("\n")) {
-    const code = /^(\t| {2,})/.test(line);
-    const text = code ? line.replace(/^(\t| {2})/, "") : line;
-    const last = parts[parts.length - 1];
-    if (!line.trim()) {
-      if (last && !last.code) parts.push({ code: false, text: "" });
-      else if (last?.code) last.text += "\n";
-      continue;
-    }
-    if (last && last.code === code && (code || last.text)) last.text += code ? `\n${text}` : ` ${text}`;
-    else parts.push({ code, text });
-  }
+function DocText({ doc, name }: { doc: string; name: string }) {
   return (
     <>
-      {parts
-        .filter((p) => p.text.trim())
-        .map((p, n) =>
-          p.code ? (
-            <pre key={n} class="hljs api__code">
-              <code dangerouslySetInnerHTML={{ __html: highlightHTML(p.text.trimEnd(), "osl") }} />
-            </pre>
-          ) : (
-            <p key={n}>{docInline(p.text)}</p>
-          ),
-        )}
+      {docParts(doc, name).map((p, n) =>
+        p.kind === "code" ? (
+          <pre key={n} class="hljs api__code">
+            <code dangerouslySetInnerHTML={{ __html: highlightHTML(p.text.trimEnd(), "osl") }} />
+          </pre>
+        ) : (
+          <p key={n} class={p.kind === "errors" ? "api__errors" : undefined}>
+            {docInline(p.text)}
+          </p>
+        ),
+      )}
     </>
   );
 }
@@ -50,12 +40,43 @@ function DocText({ doc }: { doc: string }) {
 /* Doc comments name parameters and methods plainly; quote what looks like
    code so it reads as code. */
 function docInline(text: string) {
-  return <Text text={text.replace(/(?<![`\w])((?:[a-z]\w*\.)+[a-z]\w*\([^)]*\)|[a-z]\w*\([^)]*\))(?![`\w])/g, "`$1`")} />;
+  return <Text text={text.replace(/(?<![`\w.])((?:[a-z]\w*\.)*[a-z]\w*\((?:[^()]|\([^()]*\))*\))(?![`\w])/g, "`$1`")} />;
 }
 
 const anchor = (owner: string, name: string) => `${owner.replace(/\W/g, "-")}-${name}`;
 
-function Member({ owner, m, id }: { owner: string; m: APIMethod; id: string }) {
+/* How it's used: written for the member and run when the site was built, or
+   the statement that calls it in one of the page's own examples. */
+function Usage({ example }: { example: MemberExample }) {
+  const { code, output, program, section } = example;
+  // A short answer goes beside the line that gives it.
+  const beside = output && !code.includes("\n") && !output.includes("\n") && code.length + output.length < 74;
+  return (
+    <div class={`api__use${beside ? " api__use--line" : ""}`}>
+      <pre class="hljs">
+        <code dangerouslySetInnerHTML={{ __html: highlightHTML(code, "osl") }} />
+      </pre>
+      {output && (
+        <pre class="api__output" aria-label="Output">
+          {output}
+        </pre>
+      )}
+      {section ? (
+        <a class="api__more" href={`#${section.id}`} title={`From “${section.text}”`}>
+          In context
+        </a>
+      ) : (
+        program && (
+          <a class="api__more" href={playgroundHref({ "main.osl": program })} title="Open in the playground">
+            Open
+          </a>
+        )
+      )}
+    </div>
+  );
+}
+
+function Member({ owner, m, id, example }: { owner: string; m: APIMethod; id: string; example?: MemberExample }) {
   const sig = signatureOf(owner, m);
   return (
     <div class={`api__member${m.deprecated ? " is-deprecated" : ""}`} id={id}>
@@ -72,41 +93,93 @@ function Member({ owner, m, id }: { owner: string; m: APIMethod; id: string }) {
       )}
       {m.doc && (
         <div class="api__doc">
-          <DocText doc={m.deprecated ? m.doc.replace(/\n*Deprecated:[\s\S]*$/, "") : m.doc} />
+          <DocText doc={m.deprecated ? m.doc.replace(/\n*Deprecated:[\s\S]*$/, "") : m.doc} name={m.name} />
         </div>
       )}
+      {example && <Usage example={example} />}
     </div>
+  );
+}
+
+type Listed = { title: string; id: string; members: { name: string; id: string; about: string }[] };
+
+/* Every member by name, to find one without reading the rest. */
+function Glance({ lists }: { lists: Listed[] }) {
+  return (
+    <nav class="glance" aria-label="Every member">
+      {lists.map((list) => (
+        <div key={list.id} class="glance__row">
+          <a class="glance__title" href={`#${list.id}`}>
+            {list.title}
+          </a>
+          <ul>
+            {list.members.map((m) => (
+              <li key={m.id}>
+                <a href={`#${m.id}`} title={m.about}>
+                  {m.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 
 /* ::api — the full API of the page's package, from the compiler. */
 const API: FunctionComponent<WidgetProps> = ({ ctx }) => {
-  const api = ctx.page.api;
+  const { api, members = {} } = ctx.page;
   const [filter, setFilter] = useState("");
   if (!api) return null;
-  const match = (name: string, doc = "") => !filter || `${name} ${doc}`.toLowerCase().includes(filter.toLowerCase());
+  const needle = filter.trim().toLowerCase();
+  const match = (name: string, doc = "") => !needle || `${name} ${doc}`.toLowerCase().includes(needle);
   const functions = api.functions.filter((f) => match(`${api.name}.${f.name}`, f.doc));
   const constants = api.constants.filter((c) => match(`${api.name}.${c.name}`, c.doc));
-  const types = api.types.map((t) => ({ ...t, methods: t.methods.filter((m) => match(`${t.name}.${m.name}`, m.doc)) })).filter((t) => t.methods.length || match(t.name));
+  const types = api.types
+    .map((t) => ({ ...t, methods: t.methods.filter((m) => match(`${t.name}.${m.name}`, m.doc)) }))
+    .filter((t) => t.methods.length || match(t.name));
   const total = api.functions.length + api.constants.length + api.types.reduce((n, t) => n + t.methods.length, 0);
+  const typeId = (name: string) => `type-${name.replace(/\W/g, "-")}`;
+  const listed = (list: APIMethod[], idOf: (name: string) => string) =>
+    list.map((m) => ({ name: m.name, id: idOf(m.name), about: summary(m.doc, m.name) }));
+  const lists: Listed[] = [
+    { title: api.name, id: "api-functions", members: listed(functions, (n) => `fn-${n}`) },
+    {
+      title: "Constants",
+      id: "api-constants",
+      members: constants.map((c) => ({ name: c.name, id: `const-${c.name}`, about: summary(c.doc, c.name) })),
+    },
+    ...types.map((t) => ({
+      title: t.name.replace(/^.*\./, ""),
+      id: typeId(t.name),
+      members: listed(t.methods, (n) => anchor(t.name, n)),
+    })),
+  ].filter((l) => l.members.length);
   return (
     <section class="api" aria-label={`${api.import} reference`}>
       <div class="api__head">
         <p class="api__count">
-          {total} members, generated from the <code>{api.import}</code> source of OSL {index.version}.
+          All {total} members of <code>{api.import}</code>, from the source of OSL {index.version}.
         </p>
         <label class="search-field api__filter">
           <Search aria-hidden="true" />
-          <input type="search" placeholder={`Filter ${api.name}`} value={filter} onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)} />
+          <input
+            type="search"
+            placeholder={`Filter ${api.name}`}
+            value={filter}
+            onInput={(e) => setFilter(e.currentTarget.value)}
+          />
         </label>
       </div>
+      {total > 6 && <Glance lists={lists} />}
       {functions.length > 0 && (
         <>
           <h3 class="api__group" id="api-functions">
             Functions
           </h3>
           {functions.map((f) => (
-            <Member key={f.name} owner={api.name} m={f} id={`fn-${f.name}`} />
+            <Member key={f.name} owner={api.name} m={f} id={`fn-${f.name}`} example={members[f.name]} />
           ))}
         </>
       )}
@@ -118,11 +191,14 @@ const API: FunctionComponent<WidgetProps> = ({ ctx }) => {
           {constants.map((c) => (
             <div key={c.name} class="api__member" id={`const-${c.name}`}>
               <div class="api__sig">
-                <code class="hljs" dangerouslySetInnerHTML={{ __html: highlightHTML(`${c.type} ${api.name}.${c.name}`, "osl") }} />
+                <code
+                  class="hljs"
+                  dangerouslySetInnerHTML={{ __html: highlightHTML(`${c.type} ${api.name}.${c.name}`, "osl") }}
+                />
               </div>
               {c.doc && (
                 <div class="api__doc">
-                  <DocText doc={c.doc} />
+                  <DocText doc={c.doc} name={c.name} />
                 </div>
               )}
             </div>
@@ -133,49 +209,117 @@ const API: FunctionComponent<WidgetProps> = ({ ctx }) => {
         const owner = ownerOf(t.name);
         return (
           <div key={t.name} class="api__type">
-            <h3 class="api__group" id={`type-${t.name.replace(/\W/g, "-")}`}>
+            <h3 class="api__group" id={typeId(t.name)}>
               <code>{t.name.includes(".") ? `*${t.name}` : t.name}</code>
             </h3>
-            {t.methods.length === 0 && <p class="api__none">A handle with no methods of its own: pass it to the package's functions.</p>}
+            {t.methods.length === 0 && (
+              <p class="api__none">A handle with no methods of its own: pass it to the package's functions.</p>
+            )}
             {t.methods.map((m) => (
-              <Member key={m.name} owner={owner} m={m} id={anchor(t.name, m.name)} />
+              <Member
+                key={m.name}
+                owner={owner}
+                m={m}
+                id={anchor(t.name, m.name)}
+                example={members[`${t.name.replace(/^.*\./, "")}.${m.name}`]}
+              />
             ))}
           </div>
         );
       })}
-      {filter && !functions.length && !constants.length && !types.length && <p class="api__none">Nothing in {api.import} matches “{filter}”.</p>}
+      {needle && !functions.length && !constants.length && !types.length && (
+        <p class="api__none">
+          Nothing in {api.import} matches “{filter}”.
+        </p>
+      )}
     </section>
   );
 };
 
-/* ::packages — every package, by group. */
+const describe = (name: string) =>
+  index.packages.find((p) => p.import === `std:${name}`)?.description ??
+  index.pages[packageSlug(name)]?.description ??
+  "";
+
+/* The most members to show under a package they were found in. */
+const MOST_FOUND = 8;
+
+/* ::packages — every package, by group: what it's for and what using it looks
+   like. Filtering looks through the packages' members too. */
 const Packages: FunctionComponent<WidgetProps> = () => {
   const [filter, setFilter] = useState("");
-  const describe = (name: string) => index.packages.find((p) => p.import === `std:${name}`)?.description ?? index.pages[packageSlug(name)]?.description ?? "";
-  const groups = PACKAGE_GROUPS.map((g) => ({ ...g, packages: g.packages.filter((p) => !filter || `${p} ${describe(p)}`.toLowerCase().includes(filter.toLowerCase())) })).filter((g) => g.packages.length);
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const needle = filter.trim().toLowerCase();
+  const found = useMemo(() => {
+    const members = new Map<string, Entry[]>();
+    if (needle.length < 2) return members;
+    for (const e of entries) {
+      if (!e.member || !e.heading?.toLowerCase().includes(needle)) continue;
+      members.set(e.slug, [...(members.get(e.slug) ?? []), e]);
+    }
+    return members;
+  }, [entries, needle]);
+  const shown = (name: string) =>
+    !needle ||
+    `${name} ${describe(name)}`.toLowerCase().includes(needle) ||
+    found.has(packageSlug(name));
+  const groups = PACKAGE_GROUPS.map((g, n) => ({
+    ...g,
+    colour: groupColour(n),
+    packages: g.packages.filter(shown),
+  })).filter((g) => g.packages.length);
   return (
     <div class="pkgs">
       <label class="search-field pkgs__filter">
         <Search aria-hidden="true" />
-        <input type="search" placeholder="Find a package: http, image, sqlite…" value={filter} onInput={(e) => setFilter((e.currentTarget as HTMLInputElement).value)} />
+        <input
+          type="search"
+          aria-label="Find a package or function"
+          placeholder="Find a package or function: resize, sqlite…"
+          value={filter}
+          onFocus={() => void loadIndex().then(setEntries)}
+          onInput={(e) => setFilter(e.currentTarget.value)}
+        />
       </label>
       {groups.map((g) => (
-        <section key={g.slug} class="pkgs__group" id={g.slug}>
-          <h2 class="heading">{g.title}</h2>
-          <p class="pkgs__blurb">{g.blurb}</p>
-          <div class="pkgs__grid">
-            {g.packages.map((name) => (
-              <a key={name} class="pkg" href={`/${packageSlug(name)}`}>
-                <code class="pkg__name">{name}</code>
-                <span class="pkg__desc">
-                  <Text text={describe(name)} />
-                </span>
-              </a>
-            ))}
-          </div>
+        <section key={g.slug} class="pkgs__group" id={g.slug} style={{ "--c": g.colour }}>
+          <h3 class="pkgs__title">{g.title}</h3>
+          <ul class="pkgs__list">
+            {g.packages.map((name) => {
+              const slug = packageSlug(name);
+              const glance = index.pages[slug]?.meta.glance;
+              const members = found.get(slug) ?? [];
+              return (
+                <li key={name} class="pkg">
+                  <a class="pkg__link" href={`/${slug}`}>
+                    <span class="pkg__name">{name}</span>
+                    <span class="pkg__desc">
+                      <Text text={describe(name)} />
+                    </span>
+                    {glance && (
+                      <code
+                        class="pkg__glance hljs"
+                        dangerouslySetInnerHTML={{ __html: highlightHTML(glance, "osl") }}
+                      />
+                    )}
+                  </a>
+                  {members.length > 0 && (
+                    <p class="pkg__found">
+                      {members.slice(0, MOST_FOUND).map((m) => (
+                        <a key={m.anchor} href={`/${slug}#${m.anchor}`}>
+                          {m.heading}
+                        </a>
+                      ))}
+                      {members.length > MOST_FOUND && <span>and {members.length - MOST_FOUND} more</span>}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </section>
       ))}
-      {!groups.length && <p>No package matches “{filter}”.</p>}
+      {!groups.length && <p>Nothing matches “{filter}”.</p>}
     </div>
   );
 };
@@ -266,4 +410,7 @@ export const WIDGETS: Record<string, FunctionComponent<WidgetProps>> = {
   lessons: Lessons,
   install: Install,
   pages: AreaPages,
+  positions: Positions,
+  chain: Chain,
+  threads: Threads,
 };

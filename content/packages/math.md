@@ -1,6 +1,7 @@
 ---
 description: Trigonometry, number theory, statistics and number formatting, with the results and edge cases you will meet in real calculations.
 package: math
+glance: math.clamp(15, 0, 10)
 ---
 
 # math

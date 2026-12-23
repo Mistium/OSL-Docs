@@ -1,6 +1,7 @@
 ---
 description: Write GPU shaders in OSL's syntax and turn them into GLSL for raylib windows.
 package: shader
+glance: shader.transpile(code)
 ---
 
 # shader

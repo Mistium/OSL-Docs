@@ -51,7 +51,7 @@ Lisbon has 545000 people
 
 Assign a new value with `=`. There are shortcuts for the common changes:
 
-```osl
+```osl step
 int score = 10
 score = 15
 score += 5     // score = score + 5

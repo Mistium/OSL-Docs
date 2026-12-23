@@ -1,15 +1,12 @@
 ---
 description: Pack files into ZIP and tar archives in memory or on disk, unpack them safely, and gzip files, strings or bytes.
 package: zip
+glance: zip.compress("docs", "docs.zip").unwrap()
 ---
 
 # zip
 
 `zip` makes and reads archives. Use it to bundle a folder for sending, unpack a download, peek inside an archive without extracting it, or shrink a log file, a string or a byte array. Every archive can stay in memory as a `byte[]`, so nothing has to touch the disk.
-
-```osl fragment
-import "std:zip"
-```
 
 ## Compress a folder
 

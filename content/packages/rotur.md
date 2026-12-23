@@ -1,6 +1,7 @@
 ---
 description: Talk to rotur.dev from OSL: sign in, read the feed, post, manage groups and storage, listen in realtime, and sign and encrypt messages.
 package: rotur
+glance: client.posts().create("hello")
 ---
 
 # rotur

@@ -1,6 +1,7 @@
 ---
 description: Keep small named pieces of text, such as settings and scores, between runs of a program.
 package: save
+glance: save.open("docs-save-basics").unwrap()
 ---
 
 # save

@@ -1,6 +1,7 @@
 ---
 description: Parse CSS colors, convert between RGB, hex and HSL, and lighten, darken and mix them.
 package: colors
+glance: colors.lighten(base, 0.2)
 ---
 
 # colors

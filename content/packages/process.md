@@ -1,15 +1,12 @@
 ---
 description: Run other programs and read their output, start background jobs, and inspect the current process: its arguments, folder and exit code.
 package: process
+glance: process.exec("echo", "hello", "from", "echo")
 ---
 
 # process
 
 `process` is how a program talks to the operating system's processes. Use it to run other programs (`git`, `ffmpeg`, a shell script) and use what they print, to start a long job in the background, to read the program's own command-line arguments and working directory, and to exit with a status code.
-
-```osl fragment
-import "std:process"
-```
 
 The examples run in a small sandbox, so they stick to `sh`, `echo`, `printf` and `cat`, which every Unix system has.
 

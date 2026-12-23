@@ -1,6 +1,7 @@
 ---
 description: Make QR codes and barcodes as images, read them back from any image, and get a code's grid to draw it yourself.
 package: qr
+glance: qr.code("hello").unwrap()
 ---
 
 # qr

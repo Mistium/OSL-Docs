@@ -1,6 +1,7 @@
 ---
 description: Look up media types by file extension and parse or build Content-Type values.
 package: mime
+glance: mime.typeByFilename("photo.JPG")
 ---
 
 # mime

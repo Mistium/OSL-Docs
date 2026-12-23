@@ -1,6 +1,7 @@
 ---
 description: Hash data, store passwords safely, encrypt text and files, sign messages and make secure random values.
 package: crypto
+glance: crypto.verifyPassword("hunter2", stored)
 ---
 
 # crypto
