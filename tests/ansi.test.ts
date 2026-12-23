@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
+import { h } from "preact";
 import render from "preact-render-to-string";
-import { OutputText } from "../src/components/OutputText";
+import { OutputText, styled, unstyled } from "../src/components/OutputText";
 import { plainOutput } from "../src/lib/ansi";
 import examples from "../generated/examples.json";
 
@@ -42,5 +43,13 @@ test("black text stays legible on the default panel and black on a chosen backgr
   expect(html("\x1b[30mtext")).toBe(html("\x1b[90mtext"));
   expect(html("\x1b[38;5;0mtext")).toBe(html("\x1b[90mtext"));
   expect(html("\x1b[30;47mtext")).toContain("color:#111116;background-color:#dcdce2;");
+  // Some output is drawn in its page's own colour, which could match.
+  expect(html("\x1b[44mtext")).toContain("color:#dcdce2;background-color:#547bd6;");
   expect(html("\x1b[40mtext")).toContain("background-color:#111116;");
+});
+
+test("a colour carries on from one piece of output to the next", () => {
+  const style = unstyled();
+  styled("\x1b[31mred\n", style);
+  expect(render(h("pre", null, styled("still red", style)))).toContain("color:");
 });

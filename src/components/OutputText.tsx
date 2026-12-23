@@ -21,6 +21,7 @@ function indexed(n: number) {
 }
 
 type Style = { fg?: string; bg?: string; effects: Set<number> };
+export const unstyled = (): Style => ({ effects: new Set() });
 
 function apply(style: Style, params: string) {
   const codes = params.split(";").map(Number);
@@ -57,6 +58,7 @@ function apply(style: Style, params: string) {
 function run(text: string, { fg, bg, effects }: Style) {
   if (!fg && !bg && !effects.size) return text;
   if (effects.has(7)) [fg, bg] = [bg ?? "var(--shade-2)", fg ?? "#dcdce2"];
+  if (bg) fg ??= "#dcdce2";
   // Use bright black for black text on the panel's own dark background.
   if (!bg && fg === palette[0]) fg = palette[8];
   const css: JSX.CSSProperties = { color: fg, backgroundColor: bg };
@@ -72,10 +74,10 @@ function run(text: string, { fg, bg, effects }: Style) {
 }
 
 /* Only SGR changes the appearance of output. Ignore cursor and other
-   terminal controls, and always give program text to Preact as text. */
-export function styled(text: string): ComponentChildren[] {
+   terminal controls, and always give program text to Preact as text. Output shown in
+   pieces passes one style along, so a colour carries on into the next. */
+export function styled(text: string, style = unstyled()): ComponentChildren[] {
   const parts: ComponentChildren[] = [];
-  const style: Style = { effects: new Set() };
   let at = 0;
   for (const match of text.matchAll(controls)) {
     if (match.index > at) parts.push(run(text.slice(at, match.index), style));

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-preact";
 import { plainOutput } from "../lib/ansi";
 import { parseValue, type Frame, type Steps, type Value } from "../lib/trace";
-import { styled } from "./OutputText";
+import { styled, unstyled } from "./OutputText";
 
 /* More than this and a value stops being something to take in at a glance. */
 const MOST_ITEMS = 24;
@@ -102,6 +102,7 @@ export function StepThrough({
   const frames = useMemo(() => step.frames.map((frame, n) => ({ frame, n })).reverse(), [step]);
   const fresh = run.output.slice(before?.printed ?? 0, step.printed);
   const earlier = run.output.slice(0, step.printed - fresh.length);
+  const style = unstyled();
 
   return (
     <div class="steps-run">
@@ -174,8 +175,8 @@ export function StepThrough({
           <div class="output__label">Printed so far</div>
           {step.printed ? (
             <pre class="output__text">
-              {styled(earlier)}
-              <span class="is-new">{styled(fresh)}</span>
+              {styled(earlier, style)}
+              <span class="is-new">{styled(fresh, style)}</span>
             </pre>
           ) : (
             <p class="steps-run__none">Nothing yet.</p>
