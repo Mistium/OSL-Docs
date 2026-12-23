@@ -447,6 +447,7 @@ export function CodeExample({
   };
 
   const reset = () => {
+    stepping.current = false;
     runId.current++;
     stopper.current?.abort();
     stopper.current = null;

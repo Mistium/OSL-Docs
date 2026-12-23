@@ -85,6 +85,32 @@ export function parameterNames(text: string): string[] {
   });
 }
 
+/* The names bound to constants among parameters or statements, with the type
+   of each. The compiler won't hand a const array or object to anything that
+   could change it, and a report would. */
+type Constants = Map<string, string>;
+
+const SCALAR = /^(string|int|number|float|byte|uint8|boolean|bool)$/;
+
+/* What a loop over a constant of this type gives each time round, or null
+   when that is safe to report. A type nobody wrote down could hold anything. */
+function heldBy(type: string): string | null {
+  const whole = type.match(/^const<(.*)>$/s)?.[1] ?? type;
+  if (SCALAR.test(whole)) return null;
+  const item = whole.match(/^(.*)\[\]$/s)?.[1] ??
+    topLevelSplit(whole.match(/^map<(.*)>$/s)?.[1] ?? "").at(-1) ?? "";
+  return SCALAR.test(item) ? null : item;
+}
+
+function constantParameters(text: string): Constants {
+  const found: Constants = new Map();
+  for (const p of topLevelSplit(text)) {
+    const [, type, name] = p.replace(/=.*$/s, "").trim().match(/^(const<.*>)\s*(\w+)$/s) ?? [];
+    if (name) found.set(name, type);
+  }
+  return found;
+}
+
 /* A function being written, where a call is a `fnc` named for what it calls. */
 const isFunction = (node: Node | undefined) => node?.type === "fnc" && node.data === "@function";
 
@@ -128,10 +154,29 @@ function declared(statement: Statement): string[] {
   return names;
 }
 
+/* Every name a function's body declares for itself, however deep, leaving out
+   the functions inside it. */
+function declaredWithin(value: unknown, names = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    const [first, second] = value as Statement;
+    if (first?.type === "cmd" && isVar(second) && (first.data === "for" || !COMMANDS.has(String(first.data)))) {
+      names.add(second.data);
+    }
+    value.forEach((v) => declaredWithin(v, names));
+  } else if (value && typeof value === "object") {
+    const node = value as Node;
+    if (isFunction(node)) return names;
+    if (node.type === "asi" && node.set_type && isVar(node.left)) names.add(node.left.data);
+    if (node.type === "dtr") declared([node]).forEach((n) => names.add(n));
+    Object.values(node).forEach((v) => declaredWithin(v, names));
+  }
+  return names;
+}
+
 const bodyOf = (node: Node): Statement[] | null => (node.type === "blk" && Array.isArray(node.data) ? (node.data as Statement[]) : null);
 
 /* `depth` is the variable in the copy that has how deep this call is. */
-type Scope = { fn: string; names: string[]; depth?: string };
+type Scope = { fn: string; names: string[]; constants: Constants; depth?: string };
 
 export type Instrumented = {
   code: string;
@@ -155,22 +200,21 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
     return results ? `try(${value}).unwrapOr("{\\"v\\":error}")` : value;
   };
 
-  // Generators, threads and constants have nothing to show or can't be shown.
-  const hidden = new Set<string>();
+  // Generators and threads have nothing to show.
   const handles = new Set(
     [...source.matchAll(/\basync\s+(\w+)|\bdef\s+(\w+)[^\n]*\)\s*iter</g)].map((m) => m[1] ?? m[2]),
   );
-  for (const m of source.matchAll(/\bconst\b[^=\n]*?(\w+)\s*(?=[=,)])/g)) hidden.add(m[1]);
   const isHandle = (node: Node | undefined): boolean =>
     node?.type === "fnc" && typeof node.data === "string" && handles.has(node.data);
 
   const report = (line: number, scope: Scope) => {
     const names = [...new Set(scope.names)].filter((n) => n !== "_");
-    // The program itself is always the outermost, even while a generator it
-    // reads from is part way through.
     const depth = concurrent || !scope.fn ? '"0"' : `${scope.depth}.toStr()`;
     const values = names.map((n) => ` ++ "${SEP_OSL}${n}=" ++ ${shown(n)}`).join("");
-    return `log "${START_OSL}${line}${SEP_OSL}${scope.fn}${SEP_OSL}" ++ ${depth}${values}`;
+    // A generator is still counted while it's paused, so whatever runs next
+    // puts the count back to its own depth before it calls anything.
+    const count = concurrent ? "" : `osl_depth = ${scope.depth ?? 0}\n`;
+    return `${count}log "${START_OSL}${line}${SEP_OSL}${scope.fn}${SEP_OSL}" ++ ${depth}${values}`;
   };
 
   const enter = (scope: Scope) => `osl_depth ++\nint ${scope.depth} = osl_depth\ndefer osl_leave()`;
@@ -183,7 +227,12 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
   };
 
   const block = (statements: Statement[], outer: Scope, how: "run" | "members" | "function") => {
-    const scope: Scope = { ...outer, names: [...outer.names] };
+    const scope: Scope = { ...outer, names: [...outer.names], constants: new Map(outer.constants) };
+    // Functions can read a constant that comes after them.
+    for (const statement of statements) {
+      const at = statement.find((n) => n.type === "asi" && isVar(n.left));
+      if (at && constant(statement)) scope.constants.set(String(at.left!.data), at.set_type ?? "");
+    }
     let entered = how !== "function";
     for (const statement of statements) {
       const first = statement[0];
@@ -206,7 +255,9 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
       }
       inside(statement, scope, BODY_ONLY.has(command));
       if (how !== "members" && !isHandle(first.right)) {
-        scope.names.push(...declared(statement));
+        const names = declared(statement);
+        scope.names.push(...names);
+        names.forEach((n) => scope.constants.delete(n));
       }
     }
   };
@@ -224,18 +275,21 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
 
   /* The blocks within a statement: loop bodies, branches, functions. */
   const inside = (statement: Statement, scope: Scope, members: boolean) => {
-    const loop: string[] = [];
     const [first] = statement;
+    let within = scope;
     if (first?.type === "cmd" && first.data === "for") {
-      const header = lines[(first.line ?? 1) - 1]?.match(/\bfor\s+(\w+)(?:\s*,\s*(\w+))?/);
-      // What a constant holds can't be handed on either.
-      const over = lines[(first.line ?? 1) - 1]?.match(/\bin\s+(\w+)/)?.[1];
-      const names = header?.slice(1).filter(Boolean) ?? [];
-      if (over && hidden.has(over)) names.forEach((n) => hidden.add(n));
-      else loop.push(...names);
+      const text = lines[(first.line ?? 1) - 1] ?? "";
+      const loop = text.match(/\bfor\s+(\w+)(?:\s*,\s*(\w+))?/)?.slice(1).filter(Boolean) ?? [];
+      const constants = new Map(scope.constants);
+      loop.forEach((n) => constants.delete(n));
+      // What a constant holds can't be handed on either, only its position.
+      const over = scope.constants.get(text.match(/\bin\s+(\w+)/)?.[1] ?? "");
+      const held = over === undefined ? null : heldBy(over);
+      const kept = held === null ? loop : loop.slice(0, -1);
+      if (held !== null && loop.length) constants.set(loop.at(-1)!, held);
+      within = { ...scope, names: [...scope.names.filter((n) => !loop.includes(n)), ...kept], constants };
     }
-    const names = loop.length ? { ...scope, names: [...scope.names, ...loop] } : scope;
-    for (const node of statement) walk(node, names, members, "");
+    for (const node of statement) walk(node, within, members, "");
   };
 
   const walk = (value: unknown, scope: Scope, members: boolean, name: string): void => {
@@ -247,12 +301,21 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
       const own = typeof parameters?.data === "string" ? parameterNames(parameters.data) : [];
       const statements = body && bodyOf(body);
       if (statements) {
-        // One written inside another can see that one's variables. The
-        // program's own are on show already.
-        const around = scope.fn ? scope.names.filter((n) => !own.includes(n)) : [];
-        const here = {
+        const constants = new Map(scope.constants);
+        own.forEach((n) => constants.delete(n));
+        if (typeof parameters?.data === "string") {
+          constantParameters(parameters.data).forEach((type, n) => constants.set(n, type));
+        }
+        // One written inside another can see that one's variables, but not
+        // use a name before declaring its own. The program's own variables
+        // are on show already.
+        const mine = declaredWithin(statements);
+        [...own, ...constants.keys()].forEach((n) => mine.add(n));
+        const around = scope.fn ? scope.names.filter((n) => !mine.has(n)) : [];
+        const here: Scope = {
           fn: name.replace(/\s*<.*$/s, "") || "def",
           names: [...around, ...own],
+          constants,
           depth: `osl_at_${node.line}`,
         };
         // An arrow's expression is on the line that opens it.
@@ -274,7 +337,7 @@ export function instrument(source: string, tree: Statement[]): Instrumented | nu
     for (const key of ["parameters", "final", "static", "cases", "data"] as const) walk(node[key], scope, false, "");
   };
 
-  block(tree, { fn: "", names: [] }, "run");
+  block(tree, { fn: "", names: [], constants: new Map() }, "run");
   if (before.size + rewritten.size < 2) return null;
   const out: string[] = [];
   const from: number[] = [];

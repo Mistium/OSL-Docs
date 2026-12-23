@@ -16,10 +16,10 @@ class Signup (
   )
   def view() ui.node (
     // What <input bind=self.name/> and <button on:click=self.send("free")> are.
-    return ui.el("column", {},
-      ui.el("input", {bind: ui.bind(self, "name")}),
-      ui.el("button", {"on:click": ui.handler(self.send, "free")}, "Join")
-    )
+    return ui.el("column", {}, def(*ui.Children column) (
+      column.add(ui.el("input", {bind: ui.bind(self, "name")}))
+      column.add(ui.el("button", {"on:click": ui.handler(self.send, "free")}, "Join"))
+    ))
   )
 )
 log ui.html(Signup()).contains("Join")

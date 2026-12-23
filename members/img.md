@@ -76,7 +76,8 @@ import "std:fs"
 
 // From bytes, such as a font that came from the web.
 byte[] data = fs.readFileBytes("Poppins-Bold.ttf").unwrap()
-log img.decodeFont(data).unwrap().name()
+auto font = img.decodeFont(data).unwrap()
+pic.text("Hi", {x: 5, y: 5}, {font: font, size: 18, color: "white"})
 ```
 ## decodeFontFile, Font.name
 ```osl norun
