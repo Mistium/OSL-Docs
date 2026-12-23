@@ -40,11 +40,20 @@ function Preview({ program }: { program: Program }) {
   );
 }
 
+/* Where home.css has the files down the side. */
+const FILES_IN_COLUMN = "(min-width: 1081px)";
+
 export function Programs() {
-  const { at, tab, onKeyDown } = useTabs(PROGRAMS.length);
+  const { at, tab, orientation, onKeyDown } = useTabs(PROGRAMS.length, FILES_IN_COLUMN);
   return (
     <div class="programs">
-      <div class="programs__files" role="tablist" aria-label="Programs" onKeyDown={onKeyDown}>
+      <div
+        class="programs__files"
+        role="tablist"
+        aria-label="Programs"
+        aria-orientation={orientation}
+        onKeyDown={onKeyDown}
+      >
         {PROGRAMS.map(({ file }, n) => (
           <button key={file} {...tab(n)} id={`file-${n}`} aria-controls={`program-${n}`}>
             {file}

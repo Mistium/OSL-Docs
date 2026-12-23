@@ -227,7 +227,7 @@
 
 /* ---------- Narrow screens ---------- */
 
-/* The step controls need this much beside the code. */
+/* Programs.tsx has this width too, for the arrow keys. */
 @media (max-width: 1080px) {
   .programs {
     display: block;
