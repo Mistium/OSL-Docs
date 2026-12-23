@@ -21,9 +21,10 @@ import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import type { Diagnostic, Recorded } from "../src/lib/types.ts";
 import { contentFiles } from "../vite/content.ts";
 import { writtenMembers } from "../vite/members.ts";
+import { plainOutput } from "../src/lib/ansi.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
 import { HOME } from "../src/landing/home.ts";
-import { OSL, exec, loadCompiler, pin, root, strip } from "./osl.ts";
+import { OSL, cleanPaths, exec, loadCompiler, pin, root } from "./osl.ts";
 
 const OUT = join(root, "generated/examples.json");
 const args = process.argv.slice(2);
@@ -102,7 +103,7 @@ async function runOne(job: Job): Promise<Outcome> {
       return { id: example.id, ok: false, message, warnings };
     }
     const compiled = built.code === 0 && existsSync(join(dir, "app"));
-    const compilerText = strip(built.out, dir).replace(/^Built .*\n?/gm, "").trim();
+    const compilerText = plainOutput(cleanPaths(built.out, dir)).replace(/^Built .*\n?/gm, "").trim();
     if (example.mode === "error") {
       if (compiled) return { id: example.id, ok: false, message: "should fail to compile, but it compiled", warnings };
       return { id: example.id, ok: true, warnings: [], record: { output: compilerText, exit: built.code, diagnostics, osl: pin.version } };
@@ -110,18 +111,19 @@ async function runOne(job: Job): Promise<Outcome> {
     if (!compiled) return { id: example.id, ok: false, message: `doesn't compile:\n${compilerText}`, warnings };
     if (example.mode === "norun") return { id: example.id, ok: true, warnings, record: { output: "", exit: 0, diagnostics, osl: pin.version } };
     const ran = await exec(["./app"], dir, 20_000, example.stdin ?? "");
-    const output = strip(ran.out, dir);
+    const output = cleanPaths(ran.out, dir);
+    const visible = plainOutput(output);
     if (ran.timedOut) return { id: example.id, ok: false, message: "didn't finish within 20 seconds: mark it norun?", warnings };
-    if (ran.code !== 0 && !example.fails) return { id: example.id, ok: false, message: `exited with status ${ran.code}:\n${output}`, warnings };
+    if (ran.code !== 0 && !example.fails) return { id: example.id, ok: false, message: `exited with status ${ran.code}:\n${visible}`, warnings };
     /* Run it again: a program whose output changes between runs (map order,
        timing, randomness) can't have a fixed output block, and a recording of
        one run would mislead readers. */
-    const again = strip((await exec(["./app"], dir, 20_000, example.stdin ?? "")).out, dir);
+    const again = cleanPaths((await exec(["./app"], dir, 20_000, example.stdin ?? "")).out, dir);
     if (again !== output && !example.varies) {
-      return { id: example.id, ok: false, message: `printed different output on a second run, so its output isn't fixed (map order? randomness?):\n--- first\n${output}\n--- second\n${again}`, warnings };
+      return { id: example.id, ok: false, message: `printed different output on a second run, so its output isn't fixed (map order? randomness?):\n--- first\n${visible}\n--- second\n${plainOutput(again)}`, warnings };
     }
-    if (example.expect !== undefined && output.trimEnd() !== example.expect.trimEnd()) {
-      return { id: example.id, ok: false, message: `printed something other than its output block.\n--- expected\n${example.expect}\n--- got\n${output}`, warnings };
+    if (example.expect !== undefined && visible.trimEnd() !== example.expect.trimEnd()) {
+      return { id: example.id, ok: false, message: `printed something other than its output block.\n--- expected\n${example.expect}\n--- got\n${visible}`, warnings };
     }
     return { id: example.id, ok: true, warnings, record: { output, exit: ran.code, diagnostics, osl: pin.version } };
   } finally {

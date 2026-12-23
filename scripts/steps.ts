@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import { cutSteps, instrument, readSteps, restoreLines } from "../src/lib/trace.ts";
 import { STEPS, contentFiles, loadRecordings, readJSON, slugOf } from "../vite/content.ts";
-import { OSL, exec, loadCompiler, pin, strip } from "./osl.ts";
+import { OSL, cleanPaths, exec, loadCompiler, pin, strip } from "./osl.ts";
 
 const MOST_STEPS = 300;
 /* Packages' own pages build their steps in the browser: there are many, and
@@ -67,7 +67,7 @@ async function record(example: Example): Promise<string | null> {
   if (built.code !== 0) throw new Error(`the copy doesn't compile:\n${strip(built.out, dir)}`);
   const ran = await exec(["./app"], dir, 20_000, example.stdin ?? "");
   if (ran.timedOut) throw new Error("the copy didn't finish within 20 seconds");
-  const raw = restoreLines(strip(ran.out, dir), copy.lines);
+  const raw = restoreLines(cleanPaths(ran.out, dir), copy.lines);
   const { output } = readSteps(raw);
   const expected = recorded[example.id]?.output;
   if (!example.varies && output !== expected) {

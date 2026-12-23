@@ -10,6 +10,7 @@ import { check, warmCompiler } from "../lib/compiler";
 import { run as runProgram } from "../lib/runner";
 import type { Diagnostic } from "../lib/types";
 import { LINES } from "./home";
+import { plainOutput } from "../lib/ansi";
 
 /* A compiler message without its error kind. */
 const complaint = (diagnostics: Diagnostic[] | undefined) =>
@@ -21,7 +22,7 @@ function recorded(code: string): string | null {
   const line = LINES[LINE_CODE.indexOf(code)];
   const recording = line && recordings[line.example.id];
   if (!recording) return null;
-  return complaint(recording.diagnostics) ?? recording.output.trimEnd();
+  return complaint(recording.diagnostics) ?? plainOutput(recording.output).trimEnd();
 }
 
 /* A short answer is one line as wide as the page, so a longer one is smaller. */
@@ -107,13 +108,14 @@ export function Hero() {
       });
       if (mine !== turn.current) return;
       const problem = result.error ?? complaint(result.diagnostics);
-      const lines = result.output.trimEnd().split("\n");
+      const output = plainOutput(result.output);
+      const lines = output.trimEnd().split("\n");
       // It's a headline: the start of a long answer is enough.
       print(problem ?? (lines.slice(0, 20).join("\n").slice(0, 600) || "Nothing"));
       if (problem) return;
       if (result.timedOut) setStatus("Stopped after 10 seconds.");
-      else if (!result.output.trim()) setStatus("It ran, but it didn't print anything.");
-      else if (result.truncated || lines.length > 20 || result.output.length > 600)
+      else if (!output.trim()) setStatus("It ran, but it didn't print anything.");
+      else if (result.truncated || lines.length > 20 || output.length > 600)
         setStatus("This is only the start of what it printed.");
     } catch (error) {
       if (mine === turn.current) print(String((error as Error).message ?? error));

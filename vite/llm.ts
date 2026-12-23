@@ -12,6 +12,7 @@
 
 import { readFileSync } from "node:fs";
 import { dirname, relative } from "node:path";
+import { plainOutput } from "../src/lib/ansi.ts";
 import { parsePage, plain, type Block, type Example, type Page } from "../src/lib/markdown.ts";
 import type { MemberExample, PackageAPI, Recorded } from "../src/lib/types.ts";
 import { ownerOf, signatureOf } from "../src/lib/signature.ts";
@@ -65,7 +66,7 @@ function exampleMarkdown(example: Example, ctx: Context): string {
     const text = recorded?.output?.trim();
     out.push(text ? `This doesn't compile. The compiler reports:\n\n${fence(text, "text")}` : "This example doesn't compile, on purpose.");
   } else if (example.mode === "run") {
-    const output = recorded?.output ?? example.expect;
+    const output = recorded ? plainOutput(recorded.output) : example.expect;
     if (example.varies) out.push("Its output changes from run to run.");
     else if (output !== undefined && output.trim() !== "") out.push(`Output:\n\n${fence(output, "text")}`);
     else if (output !== undefined) out.push("It prints nothing.");
@@ -82,7 +83,7 @@ function apiMarkdown(api: PackageAPI, examples: Record<string, MemberExample>): 
     if (doc) parts.push(docMarkdown(doc));
     // An example from the page has been read already.
     if (example && !example.section) parts.push(fence(example.code, "osl"));
-    if (example?.output) parts.push(`Output:\n\n${fence(example.output, "text")}`);
+    if (example?.output) parts.push(`Output:\n\n${fence(plainOutput(example.output), "text")}`);
     return parts.join("\n\n");
   };
   if (api.functions.length) {
@@ -264,7 +265,7 @@ function homeMarkdown(ctx: Omit<Context, "entry">): string {
         "install.",
     ].join("\n"),
     fence(hero.files["main.osl"], "osl"),
-    recorded?.output ? `Output:\n\n${fence(recorded.output, "text")}` : "",
+    recorded?.output ? `Output:\n\n${fence(plainOutput(recorded.output), "text")}` : "",
     "## Next to other languages",
     ...COMPARISONS.map((c) => {
       const osl = ctx.recorded[c.osl.example.id];
