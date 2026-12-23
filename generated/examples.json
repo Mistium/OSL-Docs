@@ -1062,6 +1062,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "190331b64866a": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "192172a9c1c73": {
   "output": "",
   "exit": 0,
@@ -1250,6 +1256,12 @@
  },
  "1dba51e3a3ab9": {
   "output": "ok https://osl-lang.org\nerror: url must start with http\nok http://a b\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "1dbc05e210a2a": {
+  "output": "true\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
@@ -2087,6 +2099,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "2eb477fec4582": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "2eff1c84f85a6": {
   "output": "HI (nothing)\nfallback\n",
   "exit": 0,
@@ -2830,6 +2848,12 @@
  },
  "4015c069e1859": {
   "output": "true 12 plain\ntrue\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "4019cfb6ccbe2": {
+  "output": "",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
@@ -3588,6 +3612,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "52bdec262ef8e": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "52d27f8248504": {
   "output": "",
   "exit": 0,
@@ -4043,6 +4073,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "5f24eb55b95eb": {
+  "output": "true\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "5f96f567ee251": {
   "output": "",
   "exit": 0,
@@ -4057,6 +4093,12 @@
  },
  "5fcd9887f20d5": {
   "output": "2024-06-01T00:00:00Z\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "60422e4e5d3d4": {
+  "output": "true\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
@@ -4221,6 +4263,12 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
+ "62d5ff9fec72d": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
  "62d749ae21e80": {
   "output": "ParseError csv.parse: line 2: 3 fields, but the header has 2 columns\nParseError csv.parse: line 1: the column \"a\" appears more than once\nParseError csv.parse: line 2, column 5: extraneous or missing \" in quoted-field\nok [{\"a\":\"1\",\"b\":\"\"}]\ntrue false\n",
   "exit": 0,
@@ -4276,6 +4324,12 @@
   "osl": "30.0.13"
  },
  "63fcc08470f06": {
+  "output": "",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "6420ad0c9a6ca": {
   "output": "",
   "exit": 0,
   "diagnostics": [],
@@ -6649,6 +6703,12 @@
  },
  "986d8cafec417": {
   "output": "82\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "9882a03267ed6": {
+  "output": "",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
@@ -10955,12 +11015,6 @@
  },
  "f622735e43778": {
   "output": "270\n",
-  "exit": 0,
-  "diagnostics": [],
-  "osl": "30.0.13"
- },
- "f65b21035366d": {
-  "output": "Ada chose free\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
