@@ -379,91 +379,40 @@
   font-weight: 500;
 }
 
-/* ---------- Made with OSL ---------- */
+/* ---------- OSL in production ---------- */
 
-/* One grid all the way down: what it is on the left, the thing itself on the
-   right. */
-.made {
-  --made-cols: minmax(0, 4fr) minmax(0, 8fr);
-  --made-gap: clamp(24px, 4vw, 64px);
-}
-.made__row {
+.prod__use {
   display: grid;
-  grid-template-columns: var(--made-cols);
-  gap: 24px var(--made-gap);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 8px clamp(24px, 4vw, 64px);
+  align-items: baseline;
   margin-top: clamp(40px, 5vw, 64px);
 }
-.made img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.made__pixels {
-  image-rendering: pixelated;
-}
-.made h3 {
+.prod__use h3 {
   margin: 0;
+  color: var(--c);
   font-family: var(--r-font-display);
   font-size: clamp(1.7rem, 2.8vw, 2.25rem);
   font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
 }
-.made p {
-  margin: 0;
+.prod__use p {
+  max-width: 40rem;
+  margin: 12px 0 0;
   color: var(--r-text-muted);
   font-size: var(--r-text-lg);
   line-height: 1.6;
 }
-.made__row p {
-  margin-top: 12px;
-}
-.made a {
+.prod__use .prod__how {
+  max-width: none;
+  margin: 0;
   color: var(--r-text);
-}
-.made .made__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-.made pre {
-  overflow-x: auto;
-  font-size: clamp(14px, 1.4vw, 18px);
-  line-height: 1.7;
-}
-.made__more {
-  display: grid;
-  gap: 18px;
-  margin: clamp(56px, 7vw, 96px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.made__more li {
-  display: grid;
-  grid-template-columns: var(--made-cols);
-  gap: 4px var(--made-gap);
-  align-items: baseline;
-}
-.made__more li > div {
-  display: flex;
-  gap: 24px;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.made__more h3 {
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
-}
-.made__more h3 a {
-  text-decoration: none;
-}
-.made__more h3 a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-.made__more li > div > a {
-  flex: none;
-  font-size: var(--r-text-lg);
+  font-family: var(--r-font-display);
+  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
 /* ---------- It's already in there ---------- */
@@ -558,8 +507,8 @@
   .hero__actions {
     margin-top: 22px;
   }
-  .made {
-    --made-cols: minmax(0, 1fr);
+  .prod__use {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {

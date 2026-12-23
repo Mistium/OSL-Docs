@@ -1,13 +1,13 @@
 /* osl-lang.org's front page. A line of OSL and the headline it prints, the
-   reader's own language beside OSL, things made with it, what's in the
-   standard library, and where to start. */
+   reader's own language beside OSL, who runs it in production, what's in
+   the standard library, and where to start. */
 
 import index from "virtual:docs-index";
 import { CopyButton } from "../components/CodeExample";
 import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug, groupColour } from "../nav";
 import { Compare } from "./Compare";
 import { Hero } from "./Hero";
-import { Made } from "./Made";
+import { Production } from "./Production";
 
 function Box() {
   const about = new Map(index.packages.map((p) => [p.import, p.description]));
@@ -84,7 +84,7 @@ export function Landing() {
     <div class="home">
       <Hero />
       <Compare />
-      <Made />
+      <Production />
       <Box />
       <Start />
     </div>
