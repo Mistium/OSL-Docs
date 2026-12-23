@@ -1710,7 +1710,7 @@ pre {
 }
 .threads__job input {
   width: 100%;
-  accent-color: var(--c);
+  --slider: var(--c);
 }
 .threads__ms {
   text-align: right;
@@ -2673,7 +2673,7 @@ pre {
   background: color-mix(in srgb, var(--warn) 24%, var(--code-bg));
 }
 .is-stepping .example__code {
-  max-height: min(28em, 56vh);
+  max-height: min(30em, 60vh);
   overflow: auto;
   cursor: auto;
 }
@@ -2694,8 +2694,44 @@ pre {
   min-width: 60px;
   height: 30px;
   margin: 0 10px;
-  accent-color: var(--warn);
+  --slider: var(--warn);
+}
+
+/* Browsers each draw a slider their own way, and Firefox's is a white bar. */
+.steps-run__bar input,
+.threads__job input {
+  appearance: none;
+  background: none;
   cursor: pointer;
+}
+.steps-run__bar input::-webkit-slider-runnable-track,
+.threads__job input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--shade-4);
+}
+.steps-run__bar input::-moz-range-track,
+.threads__job input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--shade-4);
+}
+.steps-run__bar input::-webkit-slider-thumb,
+.threads__job input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--slider);
+}
+.steps-run__bar input::-moz-range-thumb,
+.threads__job input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--slider);
 }
 .steps-run__bar .icon-btn:disabled {
   opacity: 0.35;

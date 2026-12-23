@@ -22,7 +22,8 @@ struct Player (
   int score = 0
 )
 
-fs.writeFile("player.json", `{"name": "Ada", "score": 12}`).unwrap()
+string saved = `{"name": "Ada", "score": 12}`
+fs.writeFile("player.json", saved).unwrap()
 
 string text = fs.readFile("player.json").unwrap()
 Player player = json.parse<Player>(text).unwrap()

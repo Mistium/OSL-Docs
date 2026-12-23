@@ -5216,12 +5216,6 @@
   "diagnostics": [],
   "osl": "30.0.13"
  },
- "75a50acba4b7f": {
-  "output": "Ada has 12 points\n",
-  "exit": 0,
-  "diagnostics": [],
-  "osl": "30.0.13"
- },
  "75c137d5909b7": {
   "output": "",
   "exit": 0,
@@ -8222,6 +8216,12 @@
  },
  "baf47c81c3fd9": {
   "output": "36\nabc\nguest kept\n",
+  "exit": 0,
+  "diagnostics": [],
+  "osl": "30.0.13"
+ },
+ "bb7b422d38f95": {
+  "output": "Ada has 12 points\n",
   "exit": 0,
   "diagnostics": [],
   "osl": "30.0.13"
