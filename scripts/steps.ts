@@ -1,5 +1,5 @@
-/* Records each step of the examples in the lessons, tutorials and language
-   reference, in generated/steps.json, so Step through opens at once instead
+/* Records each step of the examples in the lessons, tutorials, language
+   reference and home page, in generated/steps.json, so Step through opens at once instead
    of building the program first. Run it after scripts/examples.ts.
 
      bun scripts/steps.ts            record new and changed examples
@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import { cutSteps, instrument, readSteps, restoreLines } from "../src/lib/trace.ts";
+import { PROGRAMS } from "../src/landing/home.ts";
 import { STEPS, contentFiles, loadRecordings, readJSON, slugOf } from "../vite/content.ts";
 import { OSL, cleanPaths, exec, loadCompiler, pin, strip } from "./osl.ts";
 
@@ -34,6 +35,13 @@ for (const file of contentFiles()) {
   if (!AREAS.test(slug) || (filters.length && !filters.some((f) => slug.startsWith(f)))) continue;
   for (const example of examplesOf(parsePage(readFileSync(file, "utf8")).blocks)) {
     if (example.mode === "run" && example.files.length === 1) wanted.set(example.id, { example, slug });
+  }
+}
+
+if (!filters.length || filters.includes("home")) {
+  for (const { sample } of PROGRAMS) {
+    const { example } = sample;
+    if (example.mode === "run") wanted.set(example.id, { example, slug: "home" });
   }
 }
 

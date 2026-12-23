@@ -52,6 +52,26 @@ for i, name in crew (
 def shout(string text) string -> text.toUpper() ++ "!"
 log shout("one binary, no runtime")`,
   ),
+  planets: sample(
+    "A small program",
+    `struct Planet (
+  string name
+  int moons
+)
+
+Planet[] planets = [
+  Planet{name: "Earth", moons: 1},
+  Planet{name: "Mars", moons: 2},
+  Planet{name: "Neptune", moons: 16}
+]
+
+for planet in planets (
+  log planet.name.padEnd(" ", 8) ++ ("o" * planet.moons)
+)
+
+int total = planets.map(p -> p.moons).sum()
+log \`\${total} moons between them\``,
+  ),
   script: sample("No ceremony", `log "Hello, world"`),
   types: sample(
     "Types at the edges",
@@ -117,14 +137,14 @@ class Counter (
   )
 
   def view() ui.node (
-    return <column gap=12 pad=24 align=center>
+    return <column gap=12 pad=24 align=center bg="#101014" color="#fff">
       <text size=28 weight=bold>\${self.count}</text>
       <button on:click=self.add>Add one</button>
     </column>
   )
 )
 
-*window.Window win = window.create({title: "Counter", width: 320, height: 240}).unwrap()
+auto win = window.create({title: "Counter", width: 320, height: 240}).unwrap()
 win.show(def() -> Counter())
 window.run()`,
     "norun",

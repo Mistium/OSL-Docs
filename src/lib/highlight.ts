@@ -1,9 +1,12 @@
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
+import cpp from "highlight.js/lib/languages/cpp";
 import go from "highlight.js/lib/languages/go";
+import java from "highlight.js/lib/languages/java";
 import javascript from "highlight.js/lib/languages/javascript";
 import json from "highlight.js/lib/languages/json";
 import lua from "highlight.js/lib/languages/lua";
+import python from "highlight.js/lib/languages/python";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 import sql from "highlight.js/lib/languages/sql";
@@ -23,7 +26,9 @@ const aliases: Record<string, string> = {
   toml: "ini",
 };
 
-const languages = { bash, go, javascript, json, lua, osl, xml, yaml, sql, ini };
+const languages = {
+  bash, cpp, go, ini, java, javascript, json, lua, osl, python, sql, xml, yaml,
+};
 for (const [name, language] of Object.entries(languages)) hljs.registerLanguage(name, language);
 
 export function canonicalLanguage(language: string) {

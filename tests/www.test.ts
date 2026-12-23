@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import worker from "../www/worker.js";
-import { LINES } from "../src/landing/home.ts";
 
 const goesTo = (url: string) => {
   const response = worker.fetch(new Request(url));
@@ -18,8 +17,4 @@ test("www sends every address to the same one on osl-lang.org", () => {
     301,
     "https://osl-lang.org//example.com/x",
   ]);
-});
-
-test("the lines the hero offers fit its one-line field", () => {
-  for (const line of LINES) expect(line.files["main.osl"]).not.toContain("\n");
 });

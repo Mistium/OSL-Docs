@@ -142,9 +142,14 @@ export function docs(): Plugin {
       }
       if (id === "\0" + LANDING) {
         this.addWatchFile(EXAMPLES);
+        this.addWatchFile(STEPS);
         const recorded = readJSON<Record<string, Recorded>>(EXAMPLES, {});
         const outputs: Record<string, Recorded> = {};
-        for (const { example } of HOME) if (recorded[example.id]) outputs[example.id] = recorded[example.id];
+        const steps = loadSteps();
+        for (const { example } of HOME) {
+          const { id } = example;
+          if (recorded[id]) outputs[id] = { ...recorded[id], ...(steps[id] ? { steps: true } : {}) };
+        }
         return `export default ${JSON.stringify(outputs)}`;
       }
       const [path, query] = id.split("?");

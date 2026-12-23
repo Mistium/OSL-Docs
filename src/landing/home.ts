@@ -4,19 +4,36 @@
    COMPARISONS was copied from running each program shown, with its imports: Python 3.14,
    Node 24, OpenJDK 25 (javac -g), Go 1.27 and g++ 16. */
 
-import { sample, type Sample } from "./samples";
+import { SAMPLES, sample, type Sample } from "./samples";
 
-/* The lines at the top of the page. The first prints the headline. */
-export const LINES: Sample[] = [
-  sample("Headline", `log "Meet OSL"`),
-  sample("Batman", `log "na" * 8 ++ " batman"`),
-  sample("Sum", `log (1 to 100).sum()`),
-  sample("Python", `print("Hello")`, "error"),
+/* The files in the editor at the top of the page. */
+export type Program = {
+  file: string;
+  sample: Sample;
+  /* For one that keeps running, so can't be run here: what it did when it was
+     run, copied or captured from the real thing. */
+  text?: string;
+  window?: "counter" | "bounce";
+};
+
+export const PROGRAMS: Program[] = [
+  { file: "planets.osl", sample: SAMPLES.planets },
+  { file: "words.osl", sample: SAMPLES.cli },
+  { file: "orders.osl", sample: SAMPLES.hero },
+  { file: "squares.osl", sample: SAMPLES.threads },
+  {
+    file: "server.osl",
+    sample: SAMPLES.server,
+    text: `$ curl localhost:8080/hello/ada\n{"greeting":"Hello, ada"}`,
+  },
+  { file: "counter.osl", sample: SAMPLES.ui, window: "counter" },
+  { file: "bounce.osl", sample: SAMPLES.game, window: "bounce" },
 ];
 
 export type Comparison = {
   id: string;
   language: string;
+  /* The colour people know the language by. */
   colour: string;
   title: string;
   text: string;
@@ -31,8 +48,8 @@ export const COMPARISONS: Comparison[] = [
   {
     id: "python",
     language: "Python",
-    colour: "#ffc35a",
-    title: "Find the mistake before anyone else does",
+    colour: "#3572a5",
+    title: "Mistakes are found before anything runs",
     text:
       "Python runs until it reaches the bad line, so the order has already gone through. OSL " +
       "checks the whole file first, and a program with a mistake in it never starts.",
@@ -57,8 +74,8 @@ log receipt("tea", 2, 3.5)`,
   {
     id: "javascript",
     language: "JavaScript",
-    colour: "#74d48f",
-    title: "A typo is an error, not a NaN",
+    colour: "#f1e05a",
+    title: "A misspelt field is an error, not NaN",
     text:
       "JavaScript reads a field that isn't there and carries on with nothing. OSL knows what a " +
       "User has in it, and has a good guess at what you meant.",
@@ -83,8 +100,8 @@ log \`Turning \${nextYear}\``,
   {
     id: "java",
     language: "Java",
-    colour: "#ff8a80",
-    title: "No surprise nulls",
+    colour: "#e76f00",
+    title: "Nothing is null unless you say so",
     text:
       "Any String in Java might turn out to be null, and you find out when it crashes. In OSL " +
       "only a type with a ? can be null, and it won't compile until you've said what happens then.",
@@ -113,8 +130,8 @@ log bob.toUpper()`,
   {
     id: "go",
     language: "Go",
-    colour: "#56c6e8",
-    title: "Pass an error up with one character",
+    colour: "#00add8",
+    title: "One character passes an error up",
     text:
       "OSL compiles to Go and can import any Go package, so you keep the parts you like. A ! " +
       "after a call hands its error to whoever called you.",
@@ -147,8 +164,8 @@ log best("[3, 9, 4]").unwrap()`,
   {
     id: "cpp",
     language: "C++",
-    colour: "#8aa2ff",
-    title: "Threads that don't lose count",
+    colour: "#f34b7d",
+    title: "Threads can share a number safely",
     text:
       "Four threads each add 100,000 to the same number. C++ needs a lock or an atomic to get " +
       "that right. In OSL each statement on shared data finishes before another thread gets in.",
@@ -185,4 +202,7 @@ log stars`,
   },
 ];
 
-export const HOME: Sample[] = [...LINES, ...COMPARISONS.map((c) => c.osl)];
+export const HOME: Sample[] = [
+  ...PROGRAMS.map((p) => p.sample),
+  ...COMPARISONS.map((c) => c.osl),
+];
