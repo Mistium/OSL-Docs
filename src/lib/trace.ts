@@ -99,7 +99,9 @@ function declared(statement: Statement): string[] {
   if (first.type === "asi" && first.set_type && isVar(first.left) && first.right?.type !== "fnc") {
     // The compiler won't hand a const array or object to anything that could
     // change it, and a report would.
-    const fixed = word === "const" && !/^(int|number|string|boolean)$/.test(first.set_type);
+    const fixed =
+      first.set_type.startsWith("const<") ||
+      (word === "const" && !/^(int|number|string|boolean)$/.test(first.set_type));
     if (!fixed && !OPAQUE.test(first.set_type)) names.push(first.left.data);
   }
   if (first.type === "dtr") {
@@ -132,10 +134,15 @@ export function instrument(source: string, tree: Statement[]): string | null {
   // Depth counts calls, which only means something when one runs at a time.
   const concurrent = /std:(thread|sync|cron|events)|\basync\b/.test(source);
 
+  // A result that failed throws when it's written out, and only the compiler
+  // knows which variables hold one, so each value is tried.
+  const results = /\btry\b|tryAs|\bresult<|\berr\(|std:/.test(source);
+  const shown = (name: string) => (results ? `try([${name}].toStr()).unwrapOr("[error]")` : `[${name}].toStr()`);
+
   const report = (line: number, scope: Scope) => {
     const names = [...new Set(scope.names)].filter((n) => n !== "_");
     const depth = concurrent ? '"0"' : "osl_depth.toStr()";
-    const values = names.map((n) => ` ++ "${SEP_OSL}${n}=" ++ [${n}].toStr()`).join("");
+    const values = names.map((n) => ` ++ "${SEP_OSL}${n}=" ++ ${shown(n)}`).join("");
     return `log "${START_OSL}${line}${SEP_OSL}${scope.fn}${SEP_OSL}" ++ ${depth}${values}`;
   };
 
@@ -157,6 +164,8 @@ export function instrument(source: string, tree: Statement[]): string | null {
       const names = first.type === "asi" && !first.set_type && first.right?.type === "fnc";
       const defines = DECLARES.has(command) || names;
       const label = command === "case" || command.startsWith("default");
+      // What one case declares is gone by the next.
+      if (label) scope.names = [...outer.names];
       if (how !== "members" && !defines && !label && line) {
         if (put(line, scope) && !entered) {
           entered = true;

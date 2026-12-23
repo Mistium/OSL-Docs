@@ -17,11 +17,11 @@ log crypto.hashFile("notes.txt", {algorithm: "md5"}).unwrap()
 ```osl
 import "std:fs"
 
-fs.mkdir("site/css", {recursive: true}).unwrap()
+fs.mkdir("site", {recursive: true}).unwrap()
 fs.writeFile("site/index.html", "<h1>Hi</h1>").unwrap()
 string before = crypto.hashDirectory("site").unwrap()
 
-fs.writeFile("site/css/main.css", "h1 { color: red }").unwrap()
+fs.writeFile("site/index.html", "<h1>Bye</h1>").unwrap()
 log crypto.hashDirectory("site").unwrap() == before
 ```
 ## randomFloat

@@ -116,6 +116,15 @@ export function StepThrough({
         </button>
         <button
           type="button"
+          class="btn steps-run__next"
+          aria-disabled={at === last}
+          onClick={() => at < last && move(at + 1)}
+        >
+          Next line
+          <ChevronRight aria-hidden="true" />
+        </button>
+        <button
+          type="button"
           class="icon-btn"
           aria-label={playing ? "Pause" : "Play the steps"}
           title={playing ? "Pause" : "Play the steps"}
@@ -125,16 +134,6 @@ export function StepThrough({
           }}
         >
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-        </button>
-        <button
-          type="button"
-          class="icon-btn"
-          aria-label="Step forward"
-          title="Step forward"
-          disabled={at === last}
-          onClick={() => move(at + 1)}
-        >
-          <ChevronRight aria-hidden="true" />
         </button>
         <input
           type="range"

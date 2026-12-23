@@ -55,7 +55,7 @@ import "std:requests"
 auto reply = requests.get("https://api.github.com/zen", {timeout: 5000})
 switch reply (
   case ok(page)
-    log page.status page.text()
+    log page.status page.body
   case err(e)
     log "no luck: " ++ e.message
 )

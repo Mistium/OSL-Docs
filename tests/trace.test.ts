@@ -14,3 +14,7 @@ test("output with no reports in it is all output", () => {
   expect(read.output).toBe("plain\n");
   expect(cutSteps("plain\n", 5)).toBe("plain\n");
 });
+
+test("a result that failed is shown as an error", () => {
+  expect(parseValue("error")).toEqual({ kind: "plain", text: "error" });
+});

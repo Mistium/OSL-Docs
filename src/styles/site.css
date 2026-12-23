@@ -2698,6 +2698,23 @@ pre {
 .steps-run__bar .icon-btn:disabled {
   opacity: 0.35;
 }
+.steps-run__next {
+  flex: none;
+  height: var(--r-control-sm);
+  margin-right: 4px;
+  padding: 0 8px 0 12px;
+  background: var(--warn);
+  color: #1c1405;
+  font-size: var(--r-text-sm);
+}
+.steps-run__next:hover {
+  background: color-mix(in srgb, var(--warn) 85%, white);
+}
+.steps-run__next[aria-disabled="true"] {
+  background: var(--shade-4);
+  color: var(--r-text-faint);
+  cursor: default;
+}
 .steps-run__count {
   min-width: 5.5em;
   text-align: right;

@@ -539,7 +539,9 @@ export function CodeExample({
               aria-label="Step through"
             >
               <Footprints aria-hidden="true" />
-              Step<span class="example__wide"> through</span>
+              <span>
+                Step<span class="example__wide"> through</span>
+              </span>
             </button>
           )}
           {!editing && (

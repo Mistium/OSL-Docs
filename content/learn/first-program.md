@@ -50,7 +50,7 @@ log distance / speed
 2.5
 ```
 
-That one is open in the step view. Press the arrow to run a line at a time and watch the values appear, or drag the bar to go back and forth. **Step through** opens the same view under other examples, including ones you've changed.
+That one is open in the step view. Press **Next line** and watch the values appear, or drag the bar to go back and forth. **Step through** opens the same view under other examples, including ones you've changed.
 
 The lines that start with a type, like `number distance = 150`, declare *variables*. They are the subject of the next lesson.
 
