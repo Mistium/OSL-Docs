@@ -17,6 +17,7 @@ import type { PackageAPI, Recorded } from "../src/lib/types.ts";
 import { ownerOf, signatureOf } from "../src/lib/signature.ts";
 import { AREAS, INSTALL, PACKAGE_GROUPS, SOURCE, packageSlug } from "../src/nav.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
+import { COMPARISONS } from "../src/landing/home.ts";
 import { CONTENT, SITE, contentFiles, loadAPI, loadRecordings, slugOf } from "./content.ts";
 
 type Entry = { slug: string; file: string; page: Page };
@@ -251,9 +252,27 @@ function homeMarkdown(ctx: Omit<Context, "entry">): string {
     ].join("\n"),
     fence(hero.files["main.osl"], "osl"),
     recorded?.output ? `Output:\n\n${fence(recorded.output, "text")}` : "",
+    "## Next to other languages",
+    ...COMPARISONS.map((c) => {
+      const osl = ctx.recorded[c.osl.example.id];
+      const problem = osl?.diagnostics?.find((d) => d.severity === "error");
+      const result = problem
+        ? `OSL doesn't compile it, and says: line ${problem.line}: ${problem.message}`
+        : `OSL prints:\n\n${fence(osl?.output ?? "", "text")}`;
+      return [
+        `### ${c.language}: ${c.title}`,
+        c.text,
+        fence(c.code, c.id),
+        `${c.language} prints:\n\n${fence(c.output, "text")}`,
+        c.note ?? "",
+        fence(c.osl.files["main.osl"], "osl"),
+        result,
+      ].filter(Boolean).join("\n\n");
+    }),
     "## Install",
     fence(INSTALL, "bash"),
-    "You need a Go toolchain to compile. The programs you build don't need Go or OSL to run.",
+    "The installer runs on macOS and Linux, and adds Go if it isn't there. The programs you " +
+      "build don't need Go or OSL to run.",
     ...AREAS.map((area) => `## ${area.title}\n\n${area.blurb}\n\n${link(area.slug, { ...ctx, entry: ctx.pages.get(area.slug)! }, false)}`),
     "## Try it",
     `The playground at ${SITE}/playground compiles OSL in the browser. The compiler's source is at ${SOURCE}.`,

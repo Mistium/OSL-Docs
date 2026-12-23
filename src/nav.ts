@@ -70,8 +70,8 @@ export const PACKAGE_GROUPS: { title: string; slug: string; blurb: string; packa
   {
     title: "Embedding and testing",
     slug: "tools",
-    blurb: "Run JavaScript and Lua inside OSL, and test your code.",
-    packages: ["js", "lua", "testing"],
+    blurb: "Run JavaScript and Lua inside OSL, call the compiler, and test your code.",
+    packages: ["js", "lua", "osl", "testing"],
   },
   {
     title: "Accounts and chat bots",
@@ -89,7 +89,7 @@ export const AREAS: Area[] = [
     title: "Learn",
     blurb: "A course that takes you from your first line to threads, generics and Go interop.",
     sections: [
-      { title: "Start here", pages: ["learn", "install", "learn/first-program"] },
+      { title: "Start here", pages: ["learn", "install", "learn/first-program", "learn/coming-from"] },
       { title: "The basics", pages: ["learn/variables", "learn/types", "learn/strings", "learn/arrays", "learn/objects", "learn/control-flow", "learn/match"] },
       { title: "Reusing code", pages: ["learn/functions", "learn/lambdas"] },
       { title: "Your own types", pages: ["learn/structs", "learn/enums", "learn/classes", "learn/interfaces", "learn/generics"] },

@@ -33,6 +33,8 @@ bun run build       # static site in dist/, every route prerendered
 
 The site is deployed to Cloudflare Pages with `wrangler pages deploy dist`,
 run from the repository root so that `functions/` goes up with it.
+The www redirect is a Worker of its own, deployed with
+`bunx wrangler deploy -c www/wrangler.jsonc` when it changes.
 `functions/install.sh.ts` serves `/install.sh` (the installer from the
 compiler's repository); `bun dev` doesn't run it.
 
@@ -45,11 +47,13 @@ compiler's repository); `bun dev` doesn't run it.
 | `content/packages/` | A page per `std:` package; the API tables come from `generated/api.json` |
 | `content/reference/` | Language and tool reference, and the legacy OSL pages |
 | `src/` | The Preact app: pages, editor, quizzes, exercises, navigation |
+| `src/landing/` | The home page; `home.ts` holds the programs it shows |
 | `src/nav.ts` | Sidebar order and labels |
 | `vite/` | Content loading, the `.md` copy of every page, `llms.txt` |
 | `scripts/` | `osl-assets`, `examples` and the prerender step |
 | `tools/` | The wasm and API-dump commands, built inside the pinned compiler |
 | `tests/` | `bun test`: the Markdown parser, share links, the router and the in-browser filesystem |
+| `www/` | The Worker that sends www.osl-lang.org to osl-lang.org |
 | `osl.json` | The OSL commit and version the site documents |
 
 ## Writing pages

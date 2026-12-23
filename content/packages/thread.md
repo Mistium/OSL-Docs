@@ -405,7 +405,7 @@ string[int] counts = {}
 
 async countUp(int times) int (
   loop times (
-    counts["total"] = (counts["total"] ?? 0) + 1
+    counts["total"] += 1
   )
   return times
 )

@@ -98,13 +98,14 @@ def checkPositive(int n) result<int, error> (
   return result.ok(n)
 )
 
-def parsePositive(string text) result<int, error> (
-  return parseNumber(text).andThen(checkPositive).andThen(n -> result.ok(n * 10))
+for text in ["4", "-4", "four"] (
+  auto answer = parseNumber(text).andThen(checkPositive).andThen(n -> result.ok(n * 10))
+  if answer.isOk() (
+    log answer.unwrap()
+  ) else (
+    log answer.unwrapErr().message
+  )
 )
-
-log parsePositive("4").unwrap()
-log parsePositive("-4").unwrapErr().message
-log parsePositive("four").unwrapErr().message
 ```
 
 ```output
@@ -340,11 +341,11 @@ def parse(string text) result<int, error> (
 )
 
 def total(string[] texts) result<int, error> (
-  result<int, error> sum = result.ok(0)
+  auto sum = result.ok(0)
   for text in texts (
     sum = sum.andThen(acc -> parse(text).andThen(n -> result.ok(acc + n)))
   )
-  return sum
+  return result.ok(sum!)
 )
 
 log total(["1", "2", "3"]).unwrapOr(-1)

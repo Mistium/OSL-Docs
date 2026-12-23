@@ -27,11 +27,11 @@ Hello, OSL
 | `s[n]` | the character at position `n` (1 is the first, -1 the last) |
 | `s[a:b]` | the characters from `a` to `b`, both included; leave either out for the start or the end |
 | `s.runeCount()` | the same count as `.len`, as a method |
-| `s.toBytes().len` | the size in UTF-8 bytes |
+| `s.as<byte[]>.len` | the size in UTF-8 bytes |
 
 ```osl
 string s = "héllo, world"
-log s.len s.toBytes().len
+log s.len s.as<byte[]>.len
 log s[1] s[-1] s[2]
 log s[1:5] s[:3] s[8:]
 ```
@@ -84,15 +84,12 @@ ab has 2 characters
 | `toTitle()` | the first letter of each word in upper case |
 | `toMixed()` | alternating case, starting with upper: `hello` becomes `HeLlO` |
 | `trim()` or `strip()` | without whitespace at both ends |
-| `trimStart()` | without whitespace at the start |
-| `trimEnd()` | without whitespace at the end |
 | `stripStart(text)` | without `text` at the start, once, if it is there |
 | `stripEnd(text)` | without `text` at the end, once, if it is there |
 
 ```osl
 string s = "  hello world  "
 log "[" ++ s.trim() ++ "]"
-log "[" ++ s.trimStart() ++ "]" "[" ++ s.trimEnd() ++ "]"
 log s.trim().toUpper() s.trim().toTitle() s.trim().toMixed()
 log "xxabcxx".stripStart("x") "xxabcxx".stripEnd("x")
 log "v1.2.3".stripStart("v")
@@ -100,13 +97,11 @@ log "v1.2.3".stripStart("v")
 
 ```output
 [hello world]
-[hello world  ] [  hello world]
 HELLO WORLD Hello World HeLlO WoRlD
 xabcxx xxabcx
 1.2.3
 ```
 
-`trimStart()` and `trimEnd()` take no argument. To remove given text use `stripStart(text)` and `stripEnd(text)`.
 
 ## Searching
 
@@ -278,7 +273,7 @@ true ABB 2
 | `decodeBin()` | a `result` holding the decoded text |
 | `hashMD5()`, `hashSHA1()`, `hashSHA256()`, `hashSHA512()` | the hash as hex text |
 | `ord()` | the code of the first character |
-| `toBytes()` | the UTF-8 bytes as a `byte[]` |
+| `as<byte[]>` | the UTF-8 bytes; `bytes.as<string>` turns them back into text |
 
 For URL escaping use `encodeURIComponent` and `decodeURIComponent`, listed with the [built-in functions](builtins.md).
 
@@ -289,7 +284,7 @@ log "hi".encodeBin() "1101000 1101001".decodeBin().unwrap()
 log "hi".hashMD5()
 log "hi".hashSHA256()
 log "A".ord() "é".ord()
-log "hi".toBytes().len
+log "é".as<byte[]>.len "hi".as<byte[]>.as<string>
 ```
 
 ```output
@@ -299,7 +294,7 @@ aGk= hi
 49f68a5c8493ec2c0bf489821c21fc3b
 8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4
 65 233
-2
+2 hi
 ```
 
 ## Converting

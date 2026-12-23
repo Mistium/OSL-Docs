@@ -241,7 +241,11 @@ bool ok = tui.confirm("Create " ++ name ++ "'s folder").unwrapOr(false)
 string secret = tui.password("Token: ").unwrap()
 log ok secret.len
 string? pick = tui.choose("Pick a colour", ["red", "green", "blue"]).unwrap()
-if pick == null ( log "cancelled" ) else ( log "chose" pick )
+if pick == null (
+  log "cancelled"
+) else (
+  log "chose" pick
+)
 ```
 
 `confirm` adds `[y/N]` and treats an empty line as no. `choose` shows a menu moved with the arrow keys, and returns `null` when the user cancels with Esc. When input is piped instead of typed, the same functions read plain lines, so scripts can feed them.

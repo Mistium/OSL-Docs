@@ -53,7 +53,7 @@ def mapValues<T, U>(T[] items, def(T) U step) U[] (
 )
 
 log pair("age", 36)
-log mapValues([1, 2, 3], def(int n) number -> n * 1.5)
+log mapValues<int, number>([1, 2, 3], n -> n * 1.5)
 log mapValues<string, int>(["a", "bb"], s -> s.len)
 ```
 

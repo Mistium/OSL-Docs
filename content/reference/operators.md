@@ -241,7 +241,9 @@ none
 log 1 to 5 5 to 1
 int n = 3
 log 1 to n + 1
-for i in 1 to 3 ( log i )
+for i in 1 to 3 (
+  log i
+)
 ```
 
 ```output

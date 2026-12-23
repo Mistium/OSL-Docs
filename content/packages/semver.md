@@ -189,7 +189,9 @@ string need = "^1.2.0"
 for name in plugins.getKeys().toSorted() (
   string version = plugins[name]
   string verdict = "incompatible"
-  if semver.satisfies(version, need).unwrapOr(false) ( verdict = "ok" )
+  if semver.satisfies(version, need).unwrapOr(false) (
+    verdict = "ok"
+  )
   log name version verdict
 )
 ```

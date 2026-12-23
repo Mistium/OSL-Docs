@@ -116,7 +116,7 @@ plums: 7
 ```osl
 string[int] wordCounts = {}
 for word in "the cat and the hat".split(" ") (
-  wordCounts[word] = (wordCounts[word] ?? 0) + 1
+  wordCounts[word] += 1
 )
 log wordCounts
 log wordCounts["the"]
@@ -126,6 +126,8 @@ log wordCounts["the"]
 {"and":1,"cat":1,"hat":1,"the":2}
 2
 ```
+
+A key that isn't there yet reads as `0` in a map of ints, not `null`, so `+= 1` can start a count from nothing.
 
 The compiler now knows every value is an `int`, so `wordCounts["the"] + 1` is checked and fast, and putting a string in by mistake is a compile error:
 

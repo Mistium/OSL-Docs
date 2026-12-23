@@ -64,7 +64,7 @@ import "std:emoji"
 string chat = "👍 👍 🎉 👍 🎉 😀"
 string[int] tally = {}
 for e in emoji.extract(chat) (
-  tally[e] = (tally[e] ?? 0) + 1
+  tally[e] += 1
 )
 for e in tally.getKeys().toSorted() (
   log e tally[e]

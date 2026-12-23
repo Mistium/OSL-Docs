@@ -76,7 +76,7 @@ log timestamp > 1700000000000
 ```output
 true
 true
-25.7.0
+30.0.12
 true
 ```
 
@@ -121,7 +121,6 @@ Angles for `sin`, `cos` and `tan` are in degrees. `round`, `floor`, `ceil` and `
 | `sin(x)`, `cos(x)`, `tan(x)` | trigonometry, in degrees |
 | `degtorad(x)`, `radtodeg(x)` | converts between degrees and radians |
 | `random(low, high)` | a random whole number from `low` to `high` inclusive when both are whole, otherwise a decimal from `low` up to `high` |
-| `dist(x1, y1, x2, y2)` | the distance between two points |
 | `gcd(a, b)`, `lcm(a, b)` | the greatest common divisor and the least common multiple of two whole numbers |
 
 ```osl
@@ -131,7 +130,6 @@ log clamp(15, 0, 10) clamp(-5, 0, 10)
 log pow(2, 10) pow(2, 0.5)
 log sin(90) cos(0) tan(45)
 log degtorad(180) radtodeg(3.14159)
-log dist(0, 0, 3, 4)
 log gcd(12, 18) lcm(4, 6)
 log random(1, 6) >= 1 and random(1, 6) <= 6
 ```
@@ -142,8 +140,7 @@ log random(1, 6) >= 1 and random(1, 6) <= 6
 10 0
 1024 1.4142135623730951
 1 1 1
-3.141592653589793 179.9998479605043
-5
+3.141592653589793 179.99984796050427
 6 12
 true
 ```

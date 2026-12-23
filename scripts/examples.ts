@@ -20,6 +20,7 @@ import { examplesOf, parsePage, type Example } from "../src/lib/markdown.ts";
 import type { Diagnostic, Recorded } from "../src/lib/types.ts";
 import { contentFiles } from "../vite/content.ts";
 import { SAMPLES } from "../src/landing/samples.ts";
+import { HOME } from "../src/landing/home.ts";
 
 const root = resolve(import.meta.dir, "..");
 const pin = JSON.parse(readFileSync(join(root, "osl.json"), "utf8")) as { version: string };
@@ -56,7 +57,10 @@ for (const file of contentFiles()) {
   }
   for (const example of examplesOf(page.blocks)) add(example, rel);
 }
-if (!filters.length || filters.some((f) => "landing".startsWith(f))) for (const [key, sample] of Object.entries(SAMPLES)) add(sample.example, `landing:${key}`);
+if (!filters.length || filters.some((f) => "landing".startsWith(f))) {
+  for (const [key, sample] of Object.entries(SAMPLES)) add(sample.example, `playground:${key}`);
+  for (const sample of HOME) add(sample.example, `home:${sample.title}`);
+}
 
 const recorded: Record<string, Recorded> = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : {};
 const ansi = /\x1b\[[0-9;]*[A-Za-z]/g;
@@ -122,6 +126,10 @@ async function runOne(job: Job): Promise<Outcome> {
     const warnings = diagnostics.filter((d) => d.severity !== "error");
     const entry = example.files[0].name;
     const built = await exec([OSL, "compile", entry, "-o", "app"], dir, 180_000);
+    if (built.timedOut) {
+      const message = "took over 3 minutes to compile, so it was stopped: run this again";
+      return { id: example.id, ok: false, message, warnings };
+    }
     const compiled = built.code === 0 && existsSync(join(dir, "app"));
     const compilerText = strip(built.out, dir).replace(/^Built .*\n?/gm, "").trim();
     if (example.mode === "error") {

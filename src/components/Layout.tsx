@@ -85,7 +85,7 @@ export function Footer() {
             <span class="brand__name">OSL</span>
           </a>
           <p>
-            A simple, powerful language that compiles to fast native programs. MIT licensed.
+            A small language that does a lot, and compiles to fast native programs. MIT licensed.
           </p>
         </div>
         <div class="footer__cols">
@@ -363,7 +363,9 @@ export function NotFound() {
   return (
     <div class="notfound">
       <h1 class="docs__title">No page here</h1>
-      <p class="lede">The docs moved to a new home, and some pages have new addresses. Try the search, or start from one of these.</p>
+      <p class="lede">
+        It may have moved, or never been here. Search with <kbd>/</kbd>, or start from one of these.
+      </p>
       <div class="notfound__links">
         {AREAS.map((a) => (
           <a key={a.slug} class="btn btn--ghost" href={`/${a.slug}`}>

@@ -64,7 +64,7 @@ Naming the type, as in `json.parse<string[]>`, checks the shape of the data as i
 | `.getProto()` | None. |
 | `.JsonParse()` | `json.parse(text)`. |
 | `.oslTokenise()` | None. `.split(" ")` splits on spaces, and does not keep quoted text together. |
-| `.toOrdArray()` | `.toBytes()` gives the UTF-8 bytes, and `.ord()` the code of one character. |
+| `.toOrdArray()` | `.as<byte[]>` gives the UTF-8 bytes, and `.ord()` the code of one character. |
 | `.wrapText(n)` | None. |
 | `.encodeUTF16()`, `.decodeUTF16()` | [`std:encodings/utf16`](../../packages/encodings-utf16.md), which works on UTF-16 lengths and positions as JavaScript does. |
 | `.encrypt(password)`, `.decrypt(password)` | `crypto.encrypt(bytes, password)` and `crypto.decrypt(data, password)` from [`std:crypto`](../../packages/crypto.md). |
@@ -86,9 +86,9 @@ string word = "helllo world"
 log word.left(3) ++ word.trim(5, -1)
 
 log "A".ord()
-log "Hello".toBytes().len
+log "Hello".as<byte[]>.len
 
-string secret = crypto.encrypt("secret message".toBytes(), "myPassword123")
+string secret = crypto.encrypt("secret message".as<byte[]>, "myPassword123")
 log crypto.decrypt(secret, "myPassword123").unwrap()
 ```
 
@@ -99,7 +99,7 @@ hello world
 secret message
 ```
 
-The old `toOrdArray` returned its numbers as strings. `toBytes()` returns real bytes. A wrong password does not give garbled text now: `crypto.decrypt` returns an error result, because the data is authenticated.
+The old `toOrdArray` returned its numbers as strings. `as<byte[]>` gives real bytes. A wrong password does not give garbled text now: `crypto.decrypt` returns an error result, because the data is authenticated.
 
 ## Numbers
 

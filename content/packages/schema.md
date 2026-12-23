@@ -277,8 +277,14 @@ auto signup = schema.object({
   age: schema.integer().min(0)
 })
 auto value = {name: "A", age: -1}
-for p in signup.issues(value) ( log p.path )
-if signup.isValid(value) ( log "valid" ) else ( log "invalid" )
+for p in signup.issues(value) (
+  log p.path
+)
+if signup.isValid(value) (
+  log "valid"
+) else (
+  log "invalid"
+)
 ```
 
 ```output

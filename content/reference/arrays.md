@@ -94,7 +94,7 @@ a.resize(5)
 log a
 a.fill(7)
 log a
-log [1, 2].concat([3])
+log a.concat([3])
 ```
 
 ```output
@@ -104,7 +104,7 @@ log [1, 2].concat([3])
 [2,1,3,4]
 [2,1,3,4,0]
 [7,7,7,7,7]
-[1,2,3]
+[7,7,7,7,7,3]
 ```
 
 ## Looking inside

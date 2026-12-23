@@ -23,7 +23,7 @@ struct Point (
 
 def cellAt(Point[] snake, Point p) string (
   if p == snake[1] return "@"
-  if snake.contains(p) return "o"
+  if p in snake return "o"
   return "."
 )
 
@@ -94,7 +94,7 @@ struct Point (
 
 def cellAt(Point[] snake, Point p) string (
   if p == snake[1] return "@"
-  if snake.contains(p) return "o"
+  if p in snake return "o"
   return "."
 )
 
@@ -119,7 +119,7 @@ def delta(string dir) Point -> match dir (
 def step(Point[] snake, string dir) Point[] (
   Point d = delta(dir)
   Point head = snake[1]
-  return [Point(head.x + d.x, head.y + d.y)] ++ snake.trim(1, snake.len - 1)
+  return [Point(head.x + d.x, head.y + d.y), ...snake.trim(1, snake.len - 1)]
 )
 
 // try it
@@ -196,7 +196,7 @@ def opposite(string dir) string -> match dir (
 def step(Point[] snake, string dir) Point[] (
   Point d = delta(dir)
   Point head = snake[1]
-  return [Point(head.x + d.x, head.y + d.y)] ++ snake.trim(1, snake.len - 1)
+  return [Point(head.x + d.x, head.y + d.y), ...snake.trim(1, snake.len - 1)]
 )
 
 class Game (
@@ -217,7 +217,7 @@ class Game (
 
   def cellAt(Point p) string (
     if p == self.snake[1] return "@"
-    if self.snake.contains(p) return "o"
+    if p in self.snake return "o"
     return "."
   )
 
@@ -293,7 +293,7 @@ def opposite(string dir) string -> match dir (
 def step(Point[] snake, string dir) Point[] (
   Point d = delta(dir)
   Point head = snake[1]
-  return [Point(head.x + d.x, head.y + d.y)] ++ snake.trim(1, snake.len - 1)
+  return [Point(head.x + d.x, head.y + d.y), ...snake.trim(1, snake.len - 1)]
 )
 
 class Game (
@@ -312,7 +312,7 @@ class Game (
 
   def placeFood() (
     Point spot = Point(random.int(1, self.width), random.int(1, self.height))
-    while self.snake.contains(spot) (
+    while spot in self.snake (
       spot = Point(random.int(1, self.width), random.int(1, self.height))
     )
     self.food = spot
@@ -330,7 +330,7 @@ class Game (
 
   def cellAt(Point p) string (
     if p == self.snake[1] return "@"
-    if self.snake.contains(p) return "o"
+    if p in self.snake return "o"
     if p == self.food return "*"
     return "."
   )
@@ -441,7 +441,7 @@ def opposite(string dir) string -> match dir (
 def step(Point[] snake, string dir) Point[] (
   Point d = delta(dir)
   Point head = snake[1]
-  return [Point(head.x + d.x, head.y + d.y)] ++ snake.trim(1, snake.len - 1)
+  return [Point(head.x + d.x, head.y + d.y), ...snake.trim(1, snake.len - 1)]
 )
 
 class Game (
@@ -461,7 +461,7 @@ class Game (
 
   def placeFood() (
     Point spot = Point(random.int(1, self.width), random.int(1, self.height))
-    while self.snake.contains(spot) (
+    while spot in self.snake (
       spot = Point(random.int(1, self.width), random.int(1, self.height))
     )
     self.food = spot
@@ -473,7 +473,7 @@ class Game (
     Point[] moved = step(self.snake, self.dir)
     Point head = moved[1]
     boolean wall = head.x < 1 or head.x > self.width or head.y < 1 or head.y > self.height
-    if wall or self.snake.contains(head) (
+    if wall or (head in self.snake) (
       self.over = true
       return
     )
@@ -487,7 +487,7 @@ class Game (
 
   def cellAt(Point p) string (
     if p == self.snake[1] return "@"
-    if self.snake.contains(p) return "o"
+    if p in self.snake return "o"
     if p == self.food return "*"
     return "."
   )
@@ -610,7 +610,7 @@ def opposite(string dir) string -> match dir (
 def step(Point[] snake, string dir) Point[] (
   Point d = delta(dir)
   Point head = snake[1]
-  return [Point(head.x + d.x, head.y + d.y)] ++ snake.trim(1, snake.len - 1)
+  return [Point(head.x + d.x, head.y + d.y), ...snake.trim(1, snake.len - 1)]
 )
 
 class Game (
@@ -630,7 +630,7 @@ class Game (
 
   def placeFood() (
     Point spot = Point(random.int(1, self.width), random.int(1, self.height))
-    while self.snake.contains(spot) (
+    while spot in self.snake (
       spot = Point(random.int(1, self.width), random.int(1, self.height))
     )
     self.food = spot
@@ -642,7 +642,7 @@ class Game (
     Point[] moved = step(self.snake, self.dir)
     Point head = moved[1]
     boolean wall = head.x < 1 or head.x > self.width or head.y < 1 or head.y > self.height
-    if wall or self.snake.contains(head) (
+    if wall or (head in self.snake) (
       self.over = true
       return
     )

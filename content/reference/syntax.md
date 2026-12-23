@@ -215,7 +215,7 @@ A declaration gives a type, a name and a value: `int count = 0`. `auto` takes th
 | `[T a, T b] = array` | destructure an array into new variables |
 | `auto [a, b] = array` | the same, with inferred types |
 | `{a, b} = object` | read keys `a` and `b` of an object into variables |
-| `_ = expr` | evaluate `expr` and throw the value away |
+| `void expr` | evaluate `expr` and throw the value away |
 
 ```osl
 int count = 0
@@ -226,7 +226,7 @@ const<int[]> primes = [2, 3, 5]
 auto [first, second] = ["a", "b"]
 object point = {x: 3, y: 4}
 {x, y} = point
-_ = primes.len
+void primes.len
 count += 2
 log count label nickname primes low high first second x y
 ```
@@ -280,16 +280,34 @@ big
 `break` leaves the innermost loop, and `continue` skips to its next round. For a loop that runs until something breaks it, use `while true`.
 
 ```osl
-for i 3 ( log "i" i )
-for x in ["a", "b"] ( log x )
-for i, x in ["a", "b"] ( log i x )
-for ch in "hi" ( log ch )
-for k, v in {a: 1} ( log k v )
-for year in 2020 to 2022 ( log year )
-loop 2 ( log "hello" )
+for i 3 (
+  log "i" i
+)
+for x in ["a", "b"] (
+  log x
+)
+for i, x in ["a", "b"] (
+  log i x
+)
+for ch in "hi" (
+  log ch
+)
+for k, v in {a: 1} (
+  log k v
+)
+for year in 2020 to 2022 (
+  log year
+)
+loop 2 (
+  log "hello"
+)
 int n = 0
-while n < 3 ( n++ )
-until n == 0 ( n-- )
+while n < 3 (
+  n++
+)
+until n == 0 (
+  n--
+)
 log n
 for i 10 (
   if i % 2 == 0 continue
@@ -720,7 +738,9 @@ class Dog extends Animal (
   def sound() string -> "woof"
 )
 Animal[] pets = [Dog("Rex"), Animal.named("Rock")]
-for pet in pets ( log pet.speak() )
+for pet in pets (
+  log pet.speak()
+)
 
 class Vec (
   int x = 0
@@ -788,7 +808,9 @@ class Circle (
   def area() number -> 3 * self.r * self.r
 )
 Shape[] shapes = [Square(2), Circle(1)]
-for s in shapes ( log s.area() )
+for s in shapes (
+  log s.area()
+)
 ```
 
 ```output
@@ -868,7 +890,9 @@ def countdown(int from) iter<int> (
     n--
   )
 )
-for n in countdown(3) ( log n )
+for n in countdown(3) (
+  log n
+)
 log countdown(10).filter(n -> n % 2 == 0).take(2).toArray()
 ```
 

@@ -54,7 +54,7 @@ log count * price name ready scores stock nickname id
 int8 a = 127
 uint8 b = 255
 number32 d = 1.5
-byte[] bytes = "hi".toBytes()
+byte[] bytes = "hi".as<byte[]>
 int[2] pair = [1, 2]
 [int, string] row = [1, "a"]
 string[int] m = {a: 1}
@@ -120,7 +120,9 @@ int 5 string AB
 `typeof(x)` gives the type name as text: `int`, `number`, `string`, `boolean`, `array`, `object`, `null`, `function`, `byte`, `option`, `result`, `set`, `map`, or the name of a struct, class or enum. `.getType()` is the method form.
 
 ```osl
-class Box ( int v = 0 )
+class Box (
+  int v = 0
+)
 def kind(int | string | Box value) string -> typeof(value)
 log kind(1) kind("a") kind(Box())
 log 2.5.getType() [1].getType() {a: 1}.getType()
@@ -200,9 +202,9 @@ def double<T>(T value) T -> value + value
 | `x.toInt()` | whole number; fractions are cut, bad text is `0` |
 | `x.toNum()` | decimal; bad text is `0` |
 | `x.toBool()` | `true` only for the text `"true"` |
-| `x.toArray()` | an array holding `x`, or `x` if it already is one |
 | `x.toObject()` | an object from an object, struct or class |
-| `s.toBytes()`, `s.toArr()` | a string as `byte[]`, or as an array of characters |
+| `s.as<byte[]>`, `bytes.as<string>` | text as its UTF-8 bytes, and back |
+| `s.toArr()` | a string as an array of characters |
 | `x.<T>` | checks the type at run time (never converts) |
 | `x.<T>(fallback)` | the same, giving `fallback` if the type is wrong |
 
@@ -211,7 +213,7 @@ log "42".as<int> "x".as<int> 3.9.as<int> 65.as<string> 1.as<boolean>
 log "42".tryAs<int>.unwrap() "x".tryAs<int>.isErr() 300.tryAs<uint8>.isErr()
 log 5.toStr() [1, 2].toStr() {a: 1}.toStr()
 log "7.9".toInt() 7.9.toInt() "3.5".toNum() "true".toBool() "yes".toBool()
-log "ab".toArr() 5.toArray()
+log "ab".toArr()
 ```
 
 ```output
@@ -219,7 +221,7 @@ log "ab".toArr() 5.toArray()
 42 true true
 5 [1,2] {"a":1}
 7 7 3.5 true false
-["a","b"] [5]
+["a","b"]
 ```
 
 

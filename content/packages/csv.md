@@ -86,7 +86,9 @@ Objects don't keep column order, and a header can be missing or wrong. `csv.pars
 import "std:csv"
 
 auto rows = csv.parseRows("a,b,c\n1,2\n3,4,5,6\n").unwrap()
-for r in rows ( log r.len r )
+for r in rows (
+  log r.len r
+)
 ```
 
 ```output
@@ -103,7 +105,9 @@ Tab-separated and semicolon-separated files are common. Pass `delimiter` (one ch
 import "std:csv"
 
 auto rows = csv.parse("id;price\n1;2,50\n2;3,10\n", {delimiter: ";"}).unwrap()
-for r in rows ( log r.id r.price )
+for r in rows (
+  log r.id r.price
+)
 log csv.parseRows("a\tb\n1\t2", {delimiter: "\t"}).unwrap()
 ```
 
@@ -221,7 +225,11 @@ string[number] totals = {}
 for r in csv.parse(text).unwrap() (
   string cat = r.category
   number amount = string(r.amount).tryAs<number>.unwrapOr(0)
-  if totals.contains(cat) ( totals[cat] += amount ) else ( totals[cat] = amount )
+  if totals.contains(cat) (
+    totals[cat] += amount
+  ) else (
+    totals[cat] = amount
+  )
 )
 
 object[] report = []

@@ -6,7 +6,7 @@ import { exampleKey, type Example, type ExampleMode } from "../lib/markdown";
 
 export type Sample = { title: string; files: Record<string, string>; example: Example };
 
-function sample(title: string, code: string, mode: ExampleMode = "run"): Sample {
+export function sample(title: string, code: string, mode: ExampleMode = "run"): Sample {
   const files = { "main.osl": code };
   const example: Example = { id: "", files: [{ name: "main.osl", code }], mode, title: "main.osl" };
   example.id = exampleKey(example);

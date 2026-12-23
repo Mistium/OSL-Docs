@@ -168,7 +168,7 @@ for word in "the cat and the hat and the end".split(" ") (
 )
 
 for word in counts.keys().toSorted() (
-  log word counts.get(word)
+  log word ++ " " ++ counts.get(word)
 )
 ```
 
@@ -194,7 +194,7 @@ for word in ["apple", "avocado", "banana", "blueberry", "cherry"] (
 )
 
 for letter in byLetter.keys().toSorted() (
-  log letter byLetter.get(letter)
+  log letter ++ " " ++ byLetter.get(letter)
 )
 ```
 
@@ -213,7 +213,7 @@ map cache = map()
 int calls = 0
 
 def square(int n) int (
-  if cache.has(n) ( return cache.get(n) )
+  if cache.has(n) return cache.get(n)
   calls++
   int answer = n * n
   cache.set(n, answer)

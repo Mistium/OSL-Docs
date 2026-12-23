@@ -37,7 +37,7 @@ import "std:originchats"
 *originchats.Client client = originchats.new("wss://chats.example.com", {token: "your rotur token"})
 
 client.command("!add", def(*originchats.Message msg) (
-  string[] parts = msg.args()
+  auto parts = msg.args()
   if parts.len != 2 (
     msg.reply("usage: !add 1 2").unwrap()
     return
@@ -93,10 +93,12 @@ import "std:random"
 
 client.slashCommand("roll")
   .description("Roll a die")
-  .addInteger("sides", {description: "How many sides", min: 2})
+  .addInteger("sides", {description: "How many sides"})
   .fn(def(*originchats.Slash call) (
     int sides = 6
-    if call.has("sides") ( sides = call.argNum("sides").as<int> )
+    if call.has("sides") (
+      sides = call.argNum("sides").as<int>
+    )
     call.respond("You rolled " ++ random.int(1, sides)).unwrap()
   ))
 
@@ -119,13 +121,13 @@ auto general = client.channel("general")
 general.send("Deploy finished").unwrap()
 
 for item in general.messages(5).unwrap() (
-  auto msg = item.<originchats.Message>
+  auto msg = item.<*originchats.Message>
   log msg.user() ++ ": " ++ msg.content()
 )
 client.stop()
 ```
 
-The list a read returns holds untyped items, so narrow each one with `item.<originchats.Message>`. `start()` connects and waits until the server is ready, which suits a script that does a job and exits. `run()` is for a bot that stays. Channels can also make threads, pin messages, search and manage webhooks.
+The list a read returns holds untyped items, so narrow each one with `item.<*originchats.Message>`. `start()` connects and waits until the server is ready, which suits a script that does a job and exits. `run()` is for a bot that stays. Channels can also make threads, pin messages, search and manage webhooks.
 
 ## Embeds
 

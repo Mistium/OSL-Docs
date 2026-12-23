@@ -1,239 +1,95 @@
-/* osl-lang.org: hello, what OSL is about, one live example, and where to
-   start. The code sample is live: it is compiled when the site is built, and
-   in the browser it can be edited, checked and run. Colours are rotur-ui
-   swatches; the little drawings are flat CSS in the style of its motifs. */
+/* osl-lang.org's front page. A line of OSL and the headline it prints, the
+   reader's own language beside OSL, things made with it, what's in the
+   standard library, and where to start. */
 
-import type { ComponentChildren } from "preact";
-import { ArrowRight } from "lucide-preact";
 import index from "virtual:docs-index";
-import { CodeExample, CopyButton } from "../components/CodeExample";
-import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE } from "../nav";
-import { SAMPLES } from "./samples";
-import recordings from "virtual:landing-outputs";
+import { CopyButton } from "../components/CodeExample";
+import { INSTALL, LESSONS, PACKAGE_GROUPS, SOURCE, packageSlug } from "../nav";
+import { Compare } from "./Compare";
+import { Hero } from "./Hero";
+import { Made } from "./Made";
 
-/* rotur-ui's SWATCHES, by name. */
-const LILAC = "#c299cf";
-const SKY = "#56c6e8";
-const MARIGOLD = "#ffc35a";
-const MINT = "#74d48f";
-const CORAL = "#ff8a80";
-const PERIWINKLE = "#8aa2ff";
+/* rotur-ui's SWATCHES, one to a group of packages, going round. */
+const SWATCHES = ["#56c6e8", "#ffc35a", "#74d48f", "#ff8a80", "#8aa2ff", "#c299cf"];
 
-function Install() {
+function Box() {
+  const about = new Map(index.packages.map((p) => [p.import, p.description]));
+  const count = PACKAGE_GROUPS.reduce((n, g) => n + g.packages.length, 0);
   return (
-    <div class="install">
-      <span class="install__prompt" aria-hidden="true">
-        $
-      </span>
-      <code>{INSTALL}</code>
-      <CopyButton text={INSTALL} label="Copy the install command" />
-    </div>
-  );
-}
-
-/* A hand-drawn wave under the name. */
-function Wave() {
-  return (
-    <svg class="home-wave" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M3 13 C 25 3, 42 3, 60 11 S 98 19, 118 10 S 160 2, 197 9" pathLength="1" />
-    </svg>
-  );
-}
-
-/* One short line of code, typing itself. */
-function SimpleDoodle() {
-  return (
-    <div class="doodle doodle--simple" aria-hidden="true">
-      <i>
-        <b />
-        <b />
-        <b />
-      </i>
-    </div>
-  );
-}
-
-/* Small blocks stacking into something bigger. */
-function PowerfulDoodle() {
-  return (
-    <div class="doodle doodle--powerful" aria-hidden="true">
-      <i>
-        {Array.from({ length: 6 }, (_, n) => (
-          <b key={n} />
+    <section class="box" aria-labelledby="box-title">
+      <div class="home-heading">
+        <h2 id="box-title" class="home-title">
+          It's already in there
+        </h2>
+        <p>
+          {count} packages come with the compiler, so there's nothing to choose or install. For
+          anything else, <a href="/learn/go">import any Go package</a>.
+        </p>
+      </div>
+      <dl class="box__groups">
+        {PACKAGE_GROUPS.map((group, n) => (
+          <div key={group.slug} style={{ "--c": SWATCHES[n % SWATCHES.length] }}>
+            <dt>{group.title}</dt>
+            <dd>
+              {group.packages.map((name) => (
+                <a key={name} href={`/${packageSlug(name)}`} title={about.get(`std:${name}`)}>
+                  {name.replace("encodings/", "")}
+                </a>
+              ))}
+            </dd>
+          </div>
         ))}
-      </i>
-    </div>
+      </dl>
+    </section>
   );
 }
 
-/* A dot that gets there first. */
-function FastDoodle() {
+function Start() {
   return (
-    <div class="doodle doodle--fast" aria-hidden="true">
-      <i>
-        <b />
-        <b />
-        <b />
-        <b />
-      </i>
-    </div>
+    <section class="start" aria-labelledby="start-title">
+      <h2 id="start-title" class="home-title">
+        Your turn
+      </h2>
+      <ul class="start__ways">
+        <li>
+          <a href="/learn">Take the course</a>
+          <p>{LESSONS.length} short lessons, from your first line to threads and generics.</p>
+        </li>
+        <li>
+          <a href="/build">Build something</a>
+          <p>A game, a chat app, a desktop timer. One small step at a time.</p>
+        </li>
+        <li>
+          <a href="/playground">Open the playground</a>
+          <p>The whole compiler, in your browser. Nothing to install.</p>
+        </li>
+      </ul>
+      <div class="start__install">
+        <div class="install">
+          <code>{INSTALL}</code>
+          <CopyButton text={INSTALL} label="Copy the install command" />
+        </div>
+        <p>
+          For macOS and Linux. It adds Go if you don't have it, and the programs you build don't
+          need either. <a href="/install">More about installing</a>, or{" "}
+          <a href={SOURCE} target="_blank" rel="noopener">
+            read the source
+          </a>
+          . It's MIT licensed.
+        </p>
+      </div>
+    </section>
   );
 }
-
-type Idea = {
-  tag: string;
-  colour: string;
-  title: string;
-  Doodle: () => ComponentChildren;
-  text: ComponentChildren;
-};
-
-function ideas(packages: number): Idea[] {
-  return [
-    {
-      tag: "simple",
-      colour: LILAC,
-      title: "Simple to write",
-      Doodle: SimpleDoodle,
-      text: (
-        <>
-          <code>log "Hello"</code> is a whole program. There's no main function, no build file and
-          no boilerplate: you write what you mean, and <code>osl run</code> runs it.
-        </>
-      ),
-    },
-    {
-      tag: "powerful",
-      colour: SKY,
-      title: "Powerful when you need it",
-      Doodle: PowerfulDoodle,
-      text: (
-        <>
-          Classes, generics, enums, threads and errors as values are all built in, with{" "}
-          {packages} packages for servers, databases, games and desktop apps. You can call into any
-          Go package too.
-        </>
-      ),
-    },
-    {
-      tag: "fast",
-      colour: MARIGOLD,
-      title: "And still fast",
-      Doodle: FastDoodle,
-      text: (
-        <>
-          OSL compiles to Go, and Go builds a native executable. There's no virtual machine and no
-          runtime to install, just one file you can hand to anyone.
-        </>
-      ),
-    },
-  ];
-}
-
-const STARTS = [
-  {
-    href: "/learn",
-    colour: MINT,
-    title: "Take the course",
-    text: `${LESSONS.length} short lessons, from your first line to generics and threads.`,
-    cta: "Start learning",
-  },
-  {
-    href: "/build",
-    colour: CORAL,
-    title: "Build something",
-    text: "A CLI tool, a web API, a desktop app, a game or a bot, one step at a time.",
-    cta: "Pick a project",
-  },
-  {
-    href: "/packages",
-    colour: PERIWINKLE,
-    title: "Explore the packages",
-    text: "Everything in the standard library, with a walkthrough and its full API.",
-    cta: "Browse packages",
-  },
-];
-
-const tint = (colour: string) => ({ "--c": colour });
 
 export function Landing() {
-  const packages = PACKAGE_GROUPS.reduce((n, g) => n + g.packages.length, 0);
-  const hero = SAMPLES.hero.example;
   return (
     <div class="home">
-      <section class="home-hero">
-        <div class="home-hero__copy">
-          <h1 class="home-hero__title">
-            Meet{" "}
-            <span class="home-hero__name">
-              OSL
-              <Wave />
-            </span>
-          </h1>
-          <p class="home-hero__lede">
-            A small, simple language with a lot of power behind it. Write a one-line script or a
-            whole web server, then run it as a fast native program.
-          </p>
-          <div class="home-actions">
-            <a class="btn btn--primary btn--lg" href="/learn">
-              Get started
-            </a>
-            <a class="btn btn--secondary btn--lg" href="/playground">
-              Try it in your browser
-            </a>
-          </div>
-          <div class="home-install">
-            <Install />
-            <p class="home-meta">
-              OSL {index.version} · MIT licence ·{" "}
-              <a href={SOURCE} target="_blank" rel="noopener">
-                Source
-              </a>{" "}
-              · <a href="/install">Other ways to install</a>
-            </p>
-          </div>
-        </div>
-        <div class="home-hero__code">
-          <CodeExample example={hero} recorded={recordings[hero.id]} />
-          <p class="home-note">
-            Read some JSON into a typed struct, handle the error, add it up. Press Run, or click the
-            code and change it.
-          </p>
-        </div>
-      </section>
-
-      <section class="home-section" aria-labelledby="ideas">
-        <h2 id="ideas" class="home-title">
-          Simple, powerful, and still fast
-        </h2>
-        <div class="ideas">
-          {ideas(packages).map(({ tag, colour, title, Doodle, text }) => (
-            <article key={tag} class="idea" style={tint(colour)}>
-              <Doodle />
-              <span class="idea__tag">{tag}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section class="home-section" aria-labelledby="start">
-        <h2 id="start" class="home-title">
-          Jump in
-        </h2>
-        <div class="starts">
-          {STARTS.map((s) => (
-            <a key={s.href} class="start" href={s.href} style={tint(s.colour)}>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <span class="arrow-link">
-                {s.cta} <ArrowRight aria-hidden="true" />
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
+      <Hero />
+      <Compare />
+      <Made />
+      <Box />
+      <Start />
     </div>
   );
 }

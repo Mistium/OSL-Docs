@@ -252,6 +252,8 @@ import "go:strings"
 log "no strings used"
 ```
 
+`ReadabilityWarning` (`OSL-DISCARD-ASSIGN`) is reported for `_ = value`. Write `void value` to drop a value on purpose. `osl fix` changes it.
+
 ### Failure that nobody handles
 
 `ThrowWarning` (`OSL-UNHANDLED-THROW`) is reported when a call that can fail is used as a plain value, so a failure would crash the program. The message names the condition that would make the call safe, lists the call chain, and names the error kinds the call can fail with.
@@ -296,6 +298,7 @@ log typeof(a)
 | `OSL-REDUNDANT-ASSERT` | The value is already known to be `T`. | Remove the assertion. `osl fix` does. |
 | `OSL-KNOWN-ASSERT-ELSE` | `.<T>(fallback)` is applied to a type that is never `T`, so it always gives the fallback. | Convert with `.as<T>` instead. |
 | `OSL-CHAINED-ASSERT` | Two assertions in a row. | Assert once, against the final type. |
+| `OSL-ASSERT-COALESCE` | `.<T>(fallback)` is used on a `T?`, where only `null` can miss. | Write `value ?? fallback`. |
 | `OSL-NARROWING-ASSERT` | A known type is asserted as another, which can hide invalid values. | Convert explicitly, or validate first. |
 
 ```osl norun
@@ -339,6 +342,15 @@ log name
 ```
 
 `SafetyWarning` (`OSL-RAW-WITHOUT-COMMENT`) is reported for a `raw()` call, which emits Go verbatim and skips every check, when no `//` comment above it says why it is needed.
+
+Four more `TypeWarning` codes cover values that aren't what the code expects:
+
+| Code | Reported when | Fix |
+| --- | --- | --- |
+| `OSL-TYPEOF-IMPOSSIBLE` | `typeof` is compared with a type the value can never be, so the answer never changes. | Remove the comparison. |
+| `OSL-MAP-ITEM-COALESCE` | `??` follows a read from a typed map such as `counts[word] ?? 0`. A missing key gives the type's empty value, not `null`. | Remove the `??`, or use `.get(key, fallback)`. |
+| `OSL-IMPLICIT-WIDEN` | An array or object is passed to a function whose parameter says less about its type, so the result says less too. | Give the parameter the fuller type, or make the function generic. |
+| `OSL-RESULT-AS-BOOLEAN` | A `result` that holds no value is stored as a boolean, as in `boolean ok = save()`, which drops its error. | Handle the error with `catch`, or write `.isOk()` to drop it on purpose. |
 
 ### Conditions and comparisons
 
@@ -390,6 +402,9 @@ log a + b * c
 | `OSL-NESTED-TERNARY` | A conditional inside another conditional | An `else if` chain, or `match` |
 | `OSL-REDUNDANT-COALESCE` | `value ?? null` | `value` |
 | `OSL-PREFIX-STRIP` | `if s.startsWith(p) ( s = s.replace(p, "") )` | `s.stripStart(p)` |
+| `OSL-KEYS-LOOP` | `for key in map.getKeys()`, looking up `map[key]` in the loop | `for key, value in map` |
+| `OSL-ONE-LINE-BLOCK` | `if ready ( go() )`, a block on one line | The block over three lines, or no brackets where one statement is allowed |
+| `OSL-REDUNDANT-RENAME` | `auto b = a`, where `b` only gives `a` a second name | `a` |
 | `OSL-TUPLE-UNION` | `([string] \| [int])[]` | `[string \| int][]` |
 
 ```osl norun
@@ -412,7 +427,11 @@ log ok ? "yes" "no"
 
 ```osl norun
 def isBig(int n) boolean (
-  if n > 10 ( return true ) else ( return false )
+  if n > 10 (
+    return true
+  ) else (
+    return false
+  )
 )
 
 log isBig(3)
@@ -455,6 +474,18 @@ log points[1].x
 
 `StructCopyNote` (`OSL-STRUCT-COPY`) is a note rather than a warning. It marks code where a type that used to be shared became a struct, so assignment now copies. Check that a copy is what the code needs.
 
+`RedeclarationWarning` (`OSL-REDECLARED-VARIABLE`) is reported when a block declares a name that is already declared outside it. The declaration updates the outer variable; it doesn't make a new one. Leave the type out to update it, or pick another name.
+
+```osl norun
+int total = 1
+if total > 0 (
+  int total = 5
+)
+log total
+```
+
+`CatchRethrowWarning` (`OSL-CATCH-RETHROW`) is reported when a `catch` block ends with an assignment that gives no value, so the error is thrown again after the block runs. End the block with a fallback value, a `return` or a `throw`.
+
 ### Concurrency and cleanup
 
 `ConcurrencyWarning` has two codes:
@@ -480,7 +511,7 @@ for i in 1 to 3 (
 
 ### Deprecation
 
-`DeprecationWarning` (`OSL-DEPRECATED`, `OSL-DEPRECATED-IMPORT`) is reported for a function, method, option, constant or import that still works but has a replacement. The message names the replacement. `osl/name` imports are the old spelling of `std:name`.
+`DeprecationWarning` (`OSL-DEPRECATED`) is reported for a function, method, option or constant that still works but has a replacement. The message names the replacement.
 
 ```osl norun
 auto items = [1, 2, 3].toSet().toArr()
@@ -497,8 +528,10 @@ Each package page marks its deprecated members, and the [API reference](../packa
 
 | Code | Kind | Group |
 | --- | --- | --- |
+| `OSL-ASSERT-COALESCE` | `AssertionWarning` | Types |
 | `OSL-ATOMIC-BLOCKING` | `ConcurrencyWarning` | Concurrency |
 | `OSL-BOOLEAN-BRANCHES` | `BranchWarning` | Readability |
+| `OSL-CATCH-RETHROW` | `CatchRethrowWarning` | Values |
 | `OSL-CHAINED-ASSERT` | `AssertionWarning` | Types |
 | `OSL-COMMENT` (opt in) | `CommentWarning` | Opt in |
 | `OSL-CONCURRENCY-FOREIGN-ESCAPE` | `ConcurrencyWarning` | Concurrency |
@@ -506,11 +539,13 @@ Each package page marks its deprecated members, and the [API reference](../packa
 | `OSL-DEFER-IN-LOOP` | `DeferWarning` | Concurrency |
 | `OSL-DELETE-IN-PLACE` | `Warning` | Values |
 | `OSL-DEPRECATED` | `DeprecationWarning` | Deprecation |
-| `OSL-DEPRECATED-IMPORT` | `DeprecationWarning` | Deprecation |
+| `OSL-DISCARD-ASSIGN` | `ReadabilityWarning` | Unused code |
 | `OSL-DOUBLE-NEGATION` | `NegationWarning` | Conditions |
 | `OSL-IDENTICAL-BRANCHES` | `BranchWarning` | Readability |
 | `OSL-IMPLICIT-NARROW` (pedantic) | `Warning` | Types |
+| `OSL-IMPLICIT-WIDEN` | `TypeWarning` | Types |
 | `OSL-INVERTED-CONDITION` | `BranchWarning` | Readability |
+| `OSL-KEYS-LOOP` | `ReadabilityWarning` | Readability |
 | `OSL-KNOWN-ASSERT-ELSE` | `AssertionWarning` | Types |
 | `OSL-LEGACY-TERNARY` | `ReadabilityWarning` | Readability |
 | `OSL-LONG-FUNCTION` (opt in) | `LengthWarning` | Opt in |
@@ -519,6 +554,7 @@ Each package page marks its deprecated members, and the [API reference](../packa
 | `OSL-LOOSE-PARAM` | `BoundaryWarning` | Types |
 | `OSL-LOOSE-RETURN` | `BoundaryWarning` | Types |
 | `OSL-LOST-STRUCT-CHANGE` | `StructWarning` | Values |
+| `OSL-MAP-ITEM-COALESCE` | `TypeWarning` | Types |
 | `OSL-MIXED-KIND-EQUALITY` | `ComparisonWarning` | Conditions |
 | `OSL-MIXED-LOGICAL-OPERATORS` | `PrecedenceWarning` | Conditions |
 | `OSL-MIXED-OPERATORS` | `PrecedenceWarning` | Conditions |
@@ -529,19 +565,24 @@ Each package page marks its deprecated members, and the [API reference](../packa
 | `OSL-NULLABLE-UNION` | `NullableWarning` | Types |
 | `OSL-OBJECT-MEMBER-CALL` | `MethodWarning` | Readability |
 | `OSL-OBJECT-PARAM` (opt in) | `BoundaryWarning` | Opt in |
+| `OSL-ONE-LINE-BLOCK` | `ReadabilityWarning` | Readability |
 | `OSL-POINTER-EQUALITY` | `ComparisonWarning` | Conditions |
 | `OSL-PREFIX-STRIP` | `ReadabilityWarning` | Readability |
 | `OSL-RAW-WITHOUT-COMMENT` | `SafetyWarning` | Types |
+| `OSL-REDECLARED-VARIABLE` | `RedeclarationWarning` | Values |
 | `OSL-REDUNDANT-ASSERT` | `AssertionWarning` | Types |
 | `OSL-REDUNDANT-CALL` | `RedundantWarning` | Readability |
 | `OSL-REDUNDANT-COALESCE` | `ReadabilityWarning` | Readability |
+| `OSL-REDUNDANT-RENAME` | `ReadabilityWarning` | Readability |
 | `OSL-REDUNDANT-TERNARY` | `ReadabilityWarning` | Readability |
 | `OSL-REFLECT-IMPORT` | `BoundaryWarning` | Types |
+| `OSL-RESULT-AS-BOOLEAN` | `TypeWarning` | Types |
 | `OSL-SELF-ASSIGNMENT` | `AssignmentWarning` | Conditions |
 | `OSL-SELF-COMPARISON` | `ComparisonWarning` | Conditions |
 | `OSL-STRING-TO-ARRAY` | `MethodWarning` | Readability |
 | `OSL-STRUCT-COPY` | `StructCopyNote` | Values |
 | `OSL-TUPLE-UNION` | `ReadabilityWarning` | Readability |
+| `OSL-TYPEOF-IMPOSSIBLE` | `TypeWarning` | Types |
 | `OSL-TYPEOF-KNOWN` | `TypeWarning` | Types |
 | `OSL-TYPEOF-NULLABLE` | `TypeWarning` | Types |
 | `OSL-UNHANDLED-THROW` | `ThrowWarning` | Failure |

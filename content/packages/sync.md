@@ -139,7 +139,7 @@ import "std:sync"
 auto lock = sync.newLock()
 string[int] prices = {"apple": 3, "pear": 4}
 
-def price(string name) int -> lock.withRLock(def() int -> prices[name] ?? 0)
+def price(string name) int -> lock.withRLock(def() int -> prices[name])
 
 def setPrice(string name, int value) (
   lock.with(def() -> (
