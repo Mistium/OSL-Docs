@@ -520,6 +520,8 @@ kbd {
   padding: 28px 0 40px;
 }
 .docs__article {
+  /* A long call or key has no spaces to break at on a phone. */
+  overflow-wrap: break-word;
   min-width: 0;
   max-width: var(--article-width);
   width: 100%;
