@@ -30,8 +30,8 @@ async function start() {
     if (!(nextSlug in SPECIAL) && hasPage(nextSlug)) void loadPage(nextSlug).catch(() => {});
   });
   const root = document.getElementById("app")!;
-  // Prerendered pages hydrate; the dev server's empty shell renders.
-  if (root.hasChildNodes()) hydrate(<App path={path} page={page} />, root);
+  // The dev template contains only the <!--app--> comment. Hydrate real markup.
+  if (root.firstElementChild) hydrate(<App path={path} page={page} />, root);
   else render(<App path={path} page={page} />, root);
 }
 
