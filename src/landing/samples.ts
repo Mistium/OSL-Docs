@@ -2,7 +2,7 @@
    compiled (and the runnable ones run) by scripts/examples.ts, like the
    examples in the docs, so the front page can't show code that doesn't work. */
 
-import { exampleKey, type Example, type ExampleMode } from "../lib/markdown";
+import { exampleKey, type Example, type ExampleMode } from "../lib/markdown.ts";
 
 export type Sample = { title: string; files: Record<string, string>; example: Example };
 

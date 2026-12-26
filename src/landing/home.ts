@@ -4,7 +4,7 @@
    COMPARISONS was copied from running each program shown, with its imports: Python 3.14,
    Node 24, OpenJDK 25 (javac -g), Go 1.27 and g++ 16. */
 
-import { SAMPLES, sample, type Sample } from "./samples";
+import { SAMPLES, sample, type Sample } from "./samples.ts";
 
 /* The files in the editor at the top of the page. */
 export type Program = {

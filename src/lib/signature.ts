@@ -1,7 +1,7 @@
 /* How the reference writes a package member: OSL's own declaration syntax.
    Shared by the API widget and the Markdown versions of pages. */
 
-import type { APIMethod, APIParam } from "./types";
+import type { APIMethod, APIParam } from "./types.ts";
 
 /* A parameter as OSL declares one: type first, ? for an argument that may be
    left out, and `type ...name` for a rest parameter. */
