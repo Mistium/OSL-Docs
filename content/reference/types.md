@@ -98,6 +98,29 @@ int? maybe = null
 int sure = maybe
 ```
 
+### Nullable class and struct values in OSL 31
+
+A lookup that returns a nullable class or struct needs a check before you use its members. A guard that returns early lets you use the value for the rest of the function. Assigning a possibly null value again means you need another check.
+
+```osl
+struct Point (
+  int x = 4
+)
+def coordinate(Point? point) int (
+  if point == null return 0
+  return point.x
+)
+log coordinate(null)
+log coordinate(Point())
+```
+
+```output
+0
+4
+```
+
+For a single read, `point?.x ?? 0` gives the same result. See [null handling](operators.md#null-handling).
+
 ## Unions and any
 
 A union accepts any of its types. `typeof` narrows it inside the check. `any` holds anything, and gives the compiler nothing to check, so prefer a real type.

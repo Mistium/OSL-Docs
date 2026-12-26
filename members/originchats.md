@@ -399,3 +399,172 @@ lunch.unpinThread().unwrap()
 lunch.lock(true).unwrap()
 lunch.archive(true).unwrap()
 ```
+## Client.help, Client.slashes, Client.user, Client.rotur, Client.sign, Client.signingKind
+```osl norun
+log client.help()
+log client.slashes().unwrap()
+log client.user("ada").unwrap()
+if client.isSigning() (
+  log client.signingKind()
+  auto proof = client.sign("hello").unwrap()
+  log client.rotur().signing().identify(proof, "hello").unwrap()
+)
+```
+## Client.attachment, Client.deleteAttachment
+```osl norun
+log client.attachment("attachment-id").unwrap()
+client.deleteAttachment("attachment-id").unwrap()
+```
+## Client.joinRole, Client.orderOwnRoles, Client.leaveRole
+```osl norun
+client.joinRole("reader").unwrap()
+client.orderOwnRoles(["reader", "member"]).unwrap()
+client.leaveRole("reader").unwrap()
+```
+## Client.moveChannel, Client.orderRoles, Client.setUsername
+```osl norun
+client.moveChannel("news", 1).unwrap()
+client.orderRoles(["moderator", "member"]).unwrap()
+client.setUsername("ada", "Ada").unwrap()
+```
+## Client.leaveServer, Client.unvote
+```osl norun
+client.unvote("poll-id").unwrap()
+client.leaveServer({deleteMessages: false}).unwrap()
+```
+## Client.webhook, Client.updateWebhook, Client.resetWebhook
+```osl norun
+auto hook = client.webhook("hook-id").unwrap()
+log hook.name
+client.updateWebhook("hook-id", {name: "News"}).unwrap()
+// Rotate the token and keep the returned webhook private.
+auto _updated = client.resetWebhook("hook-id").unwrap()
+```
+## Channel.message, Channel.waitForMessage, Message.waitForReply, Message.author, Message.authorRoles
+```osl norun
+auto general = client.channel("general")
+auto recent = general.messages(1).unwrap()
+if recent.len > 0 (
+  auto latest = general.message(recent[1].assert(object))
+  log latest.author().unwrap() latest.authorRoles().unwrap()
+)
+auto incoming = general.waitForMessage({from: "ada", timeout: 5000})
+if incoming.isOk() (
+  auto followUp = incoming.unwrap().waitForReply({timeout: 5000})
+  if followUp.isOk() (
+    log followUp.unwrap().content()
+  )
+)
+```
+## Channel.setTags, Channel.threads
+```osl norun
+auto forum = client.channel("ideas")
+forum.setTags(["new", "planned"]).unwrap()
+log forum.threads({limit: 10}).unwrap()
+```
+## Channel.useSlash
+```osl norun
+auto answer = client.channel("general").useSlash("ping", {}).unwrap()
+if answer != null (
+  log answer.content()
+)
+```
+## Message.signedContent, Message.signer
+```osl norun
+client.command("!who", def(*originchats.Message msg) (
+  log msg.signedContent() msg.signer().unwrap()
+))
+```
+## Slash.caller, Slash.callerRoles, Slash.signedContent, Slash.signer
+```osl norun
+client.slash({name: "who", description: "Check the caller"}, def(*originchats.Slash call) (
+  log call.caller().unwrap() call.callerRoles().unwrap()
+  log call.signedContent() call.signer().unwrap()
+))
+```
+## Reaction.client, Reaction.emoji, Reaction.message, Reaction.messageID, Reaction.raw, Reaction.target, Reaction.total, Reaction.user, Reaction.userID
+```osl norun
+client.on("reaction", def(*originchats.Reaction reaction) (
+  log reaction.client().url() reaction.target().name()
+  log reaction.user() reaction.userID() reaction.emoji() reaction.total()
+  log reaction.messageID() reaction.message().unwrap().content()
+  log reaction.raw()
+))
+```
+## Client.access, Access.info, Access.allow, Access.whitelist, Access.disallow
+```osl norun
+auto access = client.access()
+log access.info().unwrap()
+access.allow("ada").unwrap()
+log access.whitelist().unwrap()
+access.disallow("ada").unwrap()
+```
+## Access.applications, Access.review, Access.deleteApplication
+```osl norun
+auto access = client.access()
+log access.applications().unwrap()
+access.review("application-id", true).unwrap()
+access.deleteApplication("old-application-id").unwrap()
+```
+## Access.invites, Access.createInvite, Access.deleteInvite
+```osl norun
+auto access = client.access()
+auto invite = access.createInvite({maxUses: 1}).unwrap()
+log access.invites().unwrap().len
+access.deleteInvite(invite.code.toStr()).unwrap()
+```
+## Access.setMode, Access.setPassword
+```osl norun
+auto access = client.access()
+access.setPassword("replace-with-a-private-password").unwrap()
+access.setMode("password").unwrap()
+```
+## Client.admin, Admin.auditLog, Admin.auditSummary, Admin.maintenance
+```osl norun
+auto admin = client.admin()
+log admin.auditSummary().unwrap()
+log admin.auditLog({limit: 10}).unwrap()
+log admin.maintenance().unwrap()
+```
+## Admin.config, Admin.updateConfig, Admin.updateServer
+```osl norun
+auto admin = client.admin()
+auto settings = admin.config().unwrap()
+log settings.name
+admin.updateConfig({name: "Reading club"}).unwrap()
+admin.updateServer({description: "Books and reviews"}).unwrap()
+```
+## Admin.federation, Admin.updateFederation
+```osl norun
+auto admin = client.admin()
+log admin.federation().unwrap()
+admin.updateFederation({add: "wss://chats.example.com"}).unwrap()
+```
+## Admin.update, Admin.restart
+```osl norun
+// Run during a planned maintenance window.
+auto admin = client.admin()
+log admin.update().unwrap()
+log admin.restart().unwrap()
+```
+## Client.assets, Assets.create, Assets.get, Assets.update, Assets.setImage, Assets.remove
+```osl norun
+import "std:fs"
+
+auto assets = client.assets()
+auto image = fs.readFileBytes("wave.png").unwrap()
+auto wave = assets.create("emoji", "wave", image).unwrap()
+string id = wave.id.toStr()
+log assets.get("emoji", id).unwrap()
+assets.update("emoji", id, {description: "Hello!"}).unwrap()
+assets.setImage("emoji", id, fs.readFileBytes("new-wave.png").unwrap()).unwrap()
+assets.remove("emoji", id).unwrap()
+```
+## Client.reports, Reports.create, Reports.list, Reports.resolve, Reports.dismiss
+```osl norun
+auto reports = client.reports()
+reports.create("message", "message-id", {channel: "general", reason: "Spam"}).unwrap()
+log reports.list().unwrap()
+reports.resolve("report-id").unwrap()
+reports.dismiss("duplicate-id").unwrap()
+```

@@ -215,8 +215,10 @@ guest kept
 | --- | --- |
 | `a ?? b` | `a`, or `b` if `a` is `null`; chains: `a ?? b ?? c` |
 | `x.<T>(fallback)` | `x` as `T`, or `fallback` if it isn't one |
+| `a?.field` | reads the field when `a` has a value, otherwise returns `null` |
+| `a?.method()` | calls the method only when `a` has a value |
 
-There is no optional chaining (`?.`): check `o.x != null`, or use `??`. A missing object key reads as `null`.
+In OSL 31, `?.` evaluates the receiver once. If it is null, the rest of that chain is skipped. Guard each nullable link, as in `node?.next?.val ?? 0`. A missing object key still reads as `null`.
 
 ```osl
 object o = {a: 1}

@@ -123,6 +123,34 @@ HI
 (nothing)
 ```
 
+### Reading a field that might be missing
+
+In OSL 31, reading a field or calling a method on a class or struct that might be `null` is a compile error. The `?` in `Player?` says the player might be missing. The `?.` in `player?.score` tells OSL what to do if that happens.
+
+```osl
+class Player (
+  int score = 12
+)
+def showScore(Player? player) (
+  log player?.score ?? 0
+  if player != null (
+    log "Playing with" player.score "points"
+  )
+)
+showScore(null)
+showScore(Player())
+```
+
+```output
+0
+12
+Playing with 12 points
+```
+
+The first call skips the field read and uses the fallback, `0`. The second reads the score. Inside the `if`, the check proves the player exists, so a plain dot works.
+
+A check also counts when the missing case exits early, as in `if player == null return`. If you assign another possibly missing value, check it again. For a function that might return a different player on each call, save its result in a variable and check that variable.
+
 ## Converting between types
 
 Every value has methods that turn it into another type. They're how text from a file, a form or a terminal becomes a number you can do sums with:
