@@ -643,3 +643,10 @@ client.sessions().start().unwrap()
 ```osl norun
 log client.systems().list().unwrap()
 ```
+## Signing.certificate, Signing.certify, Signing.identify
+```osl norun
+auto signing = client.signing()
+log signing.certificate().unwrap().expires_at
+auto proof = signing.certify("hello").unwrap()
+log signing.identify(proof, "hello").unwrap()
+```

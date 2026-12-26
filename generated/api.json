@@ -9238,11 +9238,11 @@
     {
       "name": "originchats",
       "import": "std:originchats",
-      "description": "Bot framework for originChats servers: connect, react to messages and slash commands, and manage channels, threads and users.",
+      "description": "Bot framework for originChats servers: connect, react to messages and slash commands, and manage channels, threads, members and the server itself.",
       "functions": [
         {
           "name": "new",
-          "signature": "originchats.new(url: string, options?: {clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, signing?: boolean, timeout?: number, token?: string, username?: string}) -> *originchats.Client",
+          "signature": "originchats.new(url: string, options?: {application?: string, capabilities?: array, clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, serverURL?: string, signing?: boolean, timeout?: number, token?: string, username?: string}) -> *originchats.Client",
           "params": [
             {
               "name": "url",
@@ -9250,12 +9250,12 @@
             },
             {
               "name": "options",
-              "type": "{clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, signing?: boolean, timeout?: number, token?: string, username?: string}",
+              "type": "{application?: string, capabilities?: array, clientName?: string, ignoreSelf?: boolean, invite?: string, password?: string, register?: boolean, roturURL?: string, serverPassword?: string, serverURL?: string, signing?: boolean, timeout?: number, token?: string, username?: string}",
               "optional": true
             }
           ],
           "returns": "*originchats.Client",
-          "doc": "new builds a bot client for url; start() or run() connects it. Options:\ntoken, username, password, register, serverPassword, invite, clientName,\ntimeout (milliseconds, default 10000), ignoreSelf, signing and roturURL.\nRequests fail with StateError, TimeoutError, PermissionError,\nNotFoundError, ValueError or RuntimeError."
+          "doc": "new builds a bot client for url; start() or run() connects it. Options:\ntoken (rotur token), username and password (an account on the server\nitself), register (create that account first), serverPassword, invite,\napplication (a note to send with a join application when the server wants\none), clientName, timeout (milliseconds, default 10000), ignoreSelf\n(default true), signing (default true), serverURL (the server's public\nURL, when url isn't it), capabilities (extra event forms to ask the server\nfor) and roturURL. Requests fail with StateError, TimeoutError,\nPermissionError, NotFoundError, ValueError or RuntimeError. A request the\nserver rate limits is sent again when the wait fits in timeout."
         },
         {
           "name": "newEmbed",
@@ -9297,6 +9297,39 @@
         {
           "name": "originchats.Client",
           "methods": [
+            {
+              "name": "access",
+              "signature": "client.access() -> originchats.Access",
+              "params": [],
+              "returns": "originchats.Access",
+              "doc": "access manages who can join: the access mode, invites, whitelist and join\napplications."
+            },
+            {
+              "name": "admin",
+              "signature": "client.admin() -> originchats.Admin",
+              "params": [],
+              "returns": "originchats.Admin",
+              "doc": "admin manages the server itself: its settings, audit log and federation."
+            },
+            {
+              "name": "assets",
+              "signature": "client.assets() -> originchats.Assets",
+              "params": [],
+              "returns": "originchats.Assets",
+              "doc": "assets manages custom emojis and stickers."
+            },
+            {
+              "name": "attachment",
+              "signature": "client.attachment(id: string) -> result<object, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "attachment returns the attachment id."
+            },
             {
               "name": "attachments",
               "signature": "client.attachments(offset: int, limit: int) -> result<array, error>",
@@ -9363,7 +9396,7 @@
             },
             {
               "name": "command",
-              "signature": "client.command(prefix: string, handler: any)",
+              "signature": "client.command(prefix: string, handler: any, options?: {aliases?: array, description?: string})",
               "params": [
                 {
                   "name": "prefix",
@@ -9372,9 +9405,14 @@
                 {
                   "name": "handler",
                   "type": "any"
+                },
+                {
+                  "name": "options",
+                  "type": "{aliases?: array, description?: string}",
+                  "optional": true
                 }
               ],
-              "doc": "command runs handler(message) for messages starting with prefix (as a\nwhole word), with the prefix stripped from message.content(). The first\nmatching command wins and the message event doesn't fire for it."
+              "doc": "command runs handler(message) for messages starting with prefix (as a\nwhole word), with the prefix stripped from message.content(). The first\nmatching command wins and the message event doesn't fire for it. Options:\ndescription (string, shown by help()), aliases (array of other prefixes)."
             },
             {
               "name": "createChannel",
@@ -9404,6 +9442,18 @@
               ],
               "returns": "result<unit, error>",
               "doc": "createRole creates a role from its fields (name, color, permissions, ...\nin the server's format)."
+            },
+            {
+              "name": "deleteAttachment",
+              "signature": "client.deleteAttachment(id: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "deleteAttachment deletes the attachment id."
             },
             {
               "name": "deleteChannel",
@@ -9453,7 +9503,7 @@
               "signature": "client.emojis() -> result<object, error>",
               "params": [],
               "returns": "result<object, error>",
-              "doc": "emojis returns the server's custom emojis."
+              "doc": "emojis returns the server's custom emojis, by id."
             },
             {
               "name": "endPoll",
@@ -9478,6 +9528,13 @@
               ],
               "returns": "any",
               "doc": "get returns the value set under key, or null."
+            },
+            {
+              "name": "help",
+              "signature": "client.help() -> string",
+              "params": [],
+              "returns": "string",
+              "doc": "help lists the prefix commands, one per line with aliases and description,\nready to send as a message."
             },
             {
               "name": "httpURL",
@@ -9505,7 +9562,24 @@
               "signature": "client.isSigning() -> boolean",
               "params": [],
               "returns": "boolean",
-              "doc": "isSigning reports whether outgoing messages are signed: signing is on, the\nserver supports it and the bot's rotur key was loaded."
+              "doc": "isSigning reports whether outgoing messages are signed: signing is on, the\nserver supports it and the bot has a rotur key to sign with."
+            },
+            {
+              "name": "joinRole",
+              "signature": "client.joinRole(role: string, options?: {payment?: string}) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "role",
+                  "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{payment?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "joinRole gives the bot the self-assignable role. Options: payment (string,\nthe rotur payment id for a role with a price)."
             },
             {
               "name": "kickUser",
@@ -9532,6 +9606,31 @@
               "doc": "latency measures the round trip to the server in ms."
             },
             {
+              "name": "leaveRole",
+              "signature": "client.leaveRole(role: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "role",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "leaveRole takes the self-assignable role off the bot."
+            },
+            {
+              "name": "leaveServer",
+              "signature": "client.leaveServer(options?: {deleteMessages?: boolean}) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{deleteMessages?: boolean}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "leaveServer gives up the bot's membership and stops the client. Options:\ndeleteMessages (boolean, also delete everything the bot posted)."
+            },
+            {
               "name": "limits",
               "signature": "client.limits() -> any",
               "params": [],
@@ -9544,6 +9643,22 @@
               "params": [],
               "returns": "any",
               "doc": "me is the bot's user object from the server, or null before it is ready."
+            },
+            {
+              "name": "moveChannel",
+              "signature": "client.moveChannel(name: string, position: int) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "position",
+                  "type": "int"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "moveChannel moves the channel name to position in the channel list, 1 for\nthe top."
             },
             {
               "name": "muteUser",
@@ -9601,7 +9716,31 @@
                   "type": "any"
                 }
               ],
-              "doc": "on adds handler for event. \"ready\" runs as handler(client, packet) after\nevery (re)connect, \"disconnect\" as handler(client) when a ready\nconnection drops, \"message\" as handler(message) for each new message no\nprefix command took (the bot's own are skipped unless ignoreSelf is\nfalse), and any server command name (\"message_new\", \"message_edit\",\n\"reaction_add\", \"typing\", \"user_join\", \"thread_create\", \"poll_vote\",\n\"error\", ...) or \"*\" for every packet as handler(client, packet). Handlers\nrun on background threads; a throw is printed and the bot keeps running."
+              "doc": "on adds handler for event. The everyday events pass one ready-made value:\n\n\t\"message\"   (message)   a new message no command took\n\t\"mention\"   (message)   the same, when it pings the bot\n\t\"edit\"      (message)   a message changed\n\t\"delete\"    (message)   a message was removed; only its id() and place are known\n\t\"reaction\"  (reaction)  someone reacted\n\t\"unreaction\" (reaction) someone took a reaction back\n\t\"join\"      (user)      someone joined the server\n\t\"leave\"     (user)      someone left it\n\t\"ready\"     (client, packet)  after every (re)connect\n\t\"disconnect\" (client)   a ready connection dropped\n\t\"failure\"   (error)     a handler or background work failed\n\nThe bot's own messages and reactions are skipped unless ignoreSelf is\nfalse. Any server event name (\"message_new\", \"typing\", \"user_update\",\n\"thread_new\", \"poll_vote\", \"error\", ...) or \"*\" for every packet runs\nhandler(client, packet) with the packet as the server sent it. Handlers run\non background threads and may return a result, so ! works in them. What a\nhandler throws, and an error it returns, goes to the \"failure\" handlers, or\nis printed without one, and the bot keeps running."
+            },
+            {
+              "name": "orderOwnRoles",
+              "signature": "client.orderOwnRoles(roles: string[]) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "roles",
+                  "type": "string[]"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "orderOwnRoles puts the bot's own roles in this order; the first with a\ncolor sets the color of its name."
+            },
+            {
+              "name": "orderRoles",
+              "signature": "client.orderRoles(roles: string[]) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "roles",
+                  "type": "string[]"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "orderRoles ranks the server's roles, highest first."
             },
             {
               "name": "poll",
@@ -9629,6 +9768,25 @@
               "doc": "recentPings returns recent messages that mention the bot. Options: limit (number)."
             },
             {
+              "name": "reports",
+              "signature": "client.reports() -> originchats.Reports",
+              "params": [],
+              "returns": "originchats.Reports",
+              "doc": "reports files and reviews reports."
+            },
+            {
+              "name": "resetWebhook",
+              "signature": "client.resetWebhook(id: string) -> result<object, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "resetWebhook gives the webhook id a new token and returns the webhook with\nit. The old token stops working."
+            },
+            {
               "name": "roles",
               "signature": "client.roles() -> result<object, error>",
               "params": [],
@@ -9636,18 +9794,25 @@
               "doc": "roles returns an object of role name to role."
             },
             {
+              "name": "rotur",
+              "signature": "client.rotur() -> *rotur.Client",
+              "params": [],
+              "returns": "*rotur.Client",
+              "doc": "rotur is the bot's rotur client: signed in when the bot uses a token,\nanonymous when it uses a server account. Its signing() makes and checks\nproofs of your own content with the same key the bot signs messages with."
+            },
+            {
               "name": "run",
               "signature": "client.run() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "run starts the client and blocks until stop(), retrying a failed start\nwith backoff (1 s up to 30 s, noted on stderr); later drops reconnect by\nthemselves. Fails with PermissionError when the server refuses the login,\nwhich retrying can't fix."
+              "doc": "run starts the client and blocks until stop(), retrying a failed start\nwith backoff (1 s up to 30 s, noted on stderr); later drops reconnect by\nthemselves. Fails with PermissionError when the server refuses the login,\nat the start or when reconnecting (after a ban, say), which retrying can't\nfix."
             },
             {
               "name": "server",
               "signature": "client.server() -> any",
               "params": [],
               "returns": "any",
-              "doc": "server is the server's info object from the handshake ({name, icon, ...}),\nor null before the handshake."
+              "doc": "server is the server's info object ({name, icon, ...}), or null before the\nhandshake."
             },
             {
               "name": "set",
@@ -9678,7 +9843,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "setNickname sets the nickname of username."
+              "doc": "setNickname sets the nickname of username (\"\" removes it)."
             },
             {
               "name": "setRoles",
@@ -9708,11 +9873,46 @@
               "doc": "setSigning turns message signing on or off while the bot runs."
             },
             {
+              "name": "setUsername",
+              "signature": "client.setUsername(username: string, name: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "username",
+                  "type": "string"
+                },
+                {
+                  "name": "name",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "setUsername renames the server account username to name. Rotur accounts\nare renamed on rotur."
+            },
+            {
+              "name": "sign",
+              "signature": "client.sign(content: any) -> result<object, error>",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "any"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "sign signs content of your own with the key the bot signs messages with\nand returns the proof, for client.rotur().signing().identify to check.\ncontent may be a function that gets the author's id and returns what to\nsign. Fails with StateError when the bot isn't signing."
+            },
+            {
               "name": "signingKeyID",
               "signature": "client.signingKeyID() -> string?",
               "params": [],
               "returns": "string?",
               "doc": "signingKeyID is the id of the rotur key the bot signs with, or null when\nit isn't signing."
+            },
+            {
+              "name": "signingKind",
+              "signature": "client.signingKind() -> string?",
+              "params": [],
+              "returns": "string?",
+              "doc": "signingKind says which key signs the bot's messages: \"certified\" for this\ndevice's app key, which also proves the channel, message and app, \"account\"\nfor the account's identity key, or null when nothing is signed. Tokens from\na registered rotur app are certified."
             },
             {
               "name": "signingURL",
@@ -9749,11 +9949,18 @@
               "doc": "slashCommand starts describing the slash command name (a leading \"/\" is\ndropped). Chain description and add* calls, then register it with fn(handler)."
             },
             {
+              "name": "slashes",
+              "signature": "client.slashes() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "slashes returns every slash command the bot can run: the server's own,\nplugins' and other bots'."
+            },
+            {
               "name": "start",
               "signature": "client.start() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "start opens the connection, logs in and waits until the server says the\nbot is ready; dropped connections reconnect by themselves afterwards.\nAlready started is a no-op. Fails with NetworkError when the server can't\nbe reached, PermissionError when it refuses the login, TimeoutError when\nit doesn't answer within the timeout, and StateError when stop()\ninterrupts it."
+              "doc": "start opens the connection, logs in and waits until the server says the\nbot is ready; dropped connections reconnect by themselves afterwards.\nAlready started is a no-op. Fails with NetworkError when the server can't\nbe reached, PermissionError when it refuses the login or isn't the server\nat the client's address, TimeoutError when it doesn't answer within the\ntimeout, and StateError when stop() interrupts it."
             },
             {
               "name": "stats",
@@ -9779,7 +9986,7 @@
               "signature": "client.stickers() -> result<object, error>",
               "params": [],
               "returns": "result<object, error>",
-              "doc": "stickers returns the server's stickers."
+              "doc": "stickers returns the server's stickers, by id."
             },
             {
               "name": "stop",
@@ -9831,6 +10038,18 @@
               "doc": "unreads returns an object of channel to unread state."
             },
             {
+              "name": "unvote",
+              "signature": "client.unvote(pollID: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "pollID",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "unvote takes back the bot's votes in the poll pollID."
+            },
+            {
               "name": "updateChannel",
               "signature": "client.updateChannel(name: string, updates: object) -> result<unit, error>",
               "params": [
@@ -9856,7 +10075,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "updateRole updates the role role.name with the other fields."
+              "doc": "updateRole updates the role role.name with the other fields. To rename a\nrole, give its id with the new name."
             },
             {
               "name": "updateStatus",
@@ -9876,8 +10095,25 @@
               "doc": "updateStatus sets the bot's status (\"online\", \"idle\", \"dnd\" or\n\"offline\"). Options: text (string shown with it)."
             },
             {
+              "name": "updateWebhook",
+              "signature": "client.updateWebhook(id: string, options?: {avatar?: string, name?: string}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{avatar?: string, name?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "updateWebhook changes the webhook id and returns it. Options: name,\navatar (strings; \"\" removes the avatar)."
+            },
+            {
               "name": "uploadBytes",
-              "signature": "client.uploadBytes(name: string, data: byte[], options?: {mimeType?: string}) -> result<object, error>",
+              "signature": "client.uploadBytes(name: string, data: byte[], options?: {expiresInDays?: number, mimeType?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "name",
@@ -9889,16 +10125,16 @@
                 },
                 {
                   "name": "options",
-                  "type": "{mimeType?: string}",
+                  "type": "{expiresInDays?: number, mimeType?: string}",
                   "optional": true
                 }
               ],
               "returns": "result<object, error>",
-              "doc": "uploadBytes stores data on the server as a file called name and returns\nthe attachment object to pass to send({attachments}). Options: mimeType\n(default guessed from name's extension). Fails with NetworkError when the\nserver can't be reached, the server's error kinds (by HTTP status) when it\nrefuses the file, and the rotur errors when the bot's token can't be\nvalidated."
+              "doc": "uploadBytes stores data on the server as a file called name and returns\nthe attachment object to pass to send({attachments}). Options: mimeType\n(default guessed from name's extension), expiresInDays (number). Fails\nwith NetworkError when the server can't be reached, the server's error\nkinds (by HTTP status) when it refuses the file, and StateError before the\nbot is ready."
             },
             {
               "name": "uploadFile",
-              "signature": "client.uploadFile(path: string, options?: {mimeType?: string, name?: string}) -> result<object, error>",
+              "signature": "client.uploadFile(path: string, options?: {expiresInDays?: number, mimeType?: string, name?: string}) -> result<object, error>",
               "params": [
                 {
                   "name": "path",
@@ -9906,12 +10142,12 @@
                 },
                 {
                   "name": "options",
-                  "type": "{mimeType?: string, name?: string}",
+                  "type": "{expiresInDays?: number, mimeType?: string, name?: string}",
                   "optional": true
                 }
               ],
               "returns": "result<object, error>",
-              "doc": "uploadFile uploads the file at path; see uploadBytes. Options: name\n(default the file's name), mimeType (default guessed from the\nextension). Fails with NotFoundError when the file doesn't exist."
+              "doc": "uploadFile uploads the file at path; see uploadBytes. Options: name\n(default the file's name), mimeType (default guessed from the\nextension), expiresInDays (number). Fails with NotFoundError when the file\ndoesn't exist."
             },
             {
               "name": "url",
@@ -9919,6 +10155,18 @@
               "params": [],
               "returns": "string",
               "doc": "url is the websocket address the client connects to."
+            },
+            {
+              "name": "user",
+              "signature": "client.user(username: string) -> result<object, error>",
+              "params": [
+                {
+                  "name": "username",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "user returns the member called username (or with that user id): {id,\nusername, nickname, roles, status, ...}."
             },
             {
               "name": "userID",
@@ -9983,6 +10231,18 @@
               ],
               "returns": "result<unit, error>",
               "doc": "vote votes in the poll pollID for one or more option ids (strings)."
+            },
+            {
+              "name": "webhook",
+              "signature": "client.webhook(id: string) -> result<object, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "webhook returns the webhook id."
             }
           ]
         },
@@ -10010,15 +10270,20 @@
             },
             {
               "name": "createThread",
-              "signature": "channel.createThread(name: string) -> result<*originchats.Channel, error>",
+              "signature": "channel.createThread(name: string, options?: {tags?: array}) -> result<*originchats.Channel, error>",
               "params": [
                 {
                   "name": "name",
                   "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{tags?: array}",
+                  "optional": true
                 }
               ],
               "returns": "result<*originchats.Channel, error>",
-              "doc": "createThread starts a thread called name in the channel and returns it."
+              "doc": "createThread starts a thread called name in the forum channel and returns\nit. Options: tags (array of thread tag names or ids)."
             },
             {
               "name": "createWebhook",
@@ -10083,7 +10348,7 @@
                 }
               ],
               "returns": "result<array, error>",
-              "doc": "listThreads returns the channel's threads. Options: limit (number)."
+              "doc": "listThreads returns the channel's threads, pinned then most recently used\nfirst. Options: limit (number). See threads for more pages."
             },
             {
               "name": "lock",
@@ -10109,6 +10374,18 @@
               ],
               "returns": "result<unit, error>",
               "doc": "markRead marks the channel read. Options: messageID (string, read up to it)."
+            },
+            {
+              "name": "message",
+              "signature": "channel.message(data: object) -> *originchats.Message",
+              "params": [
+                {
+                  "name": "data",
+                  "type": "object"
+                }
+              ],
+              "returns": "*originchats.Message",
+              "doc": "message makes a handle for a message object from messages(), search() and\nthe like, so you can reply to it, edit it or check its signature."
             },
             {
               "name": "messages",
@@ -10225,11 +10502,11 @@
                 }
               ],
               "returns": "result<object, error>",
-              "doc": "search searches messages for query and returns {results, total,\nhas_more}. filters is passed to the server as-is (such as {pinned: true})."
+              "doc": "search searches messages for query and returns {results, total, has_more,\n...}. The first object holds the server's filters (such as {pinned: true},\n{from: \"alice\"} or {has: \"image\"}), the second its search fields (fuzzy,\noffset, limit)."
             },
             {
               "name": "send",
-              "signature": "channel.send(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean, replyTo?: string}) -> result<*originchats.Message, error>",
+              "signature": "channel.send(content: string, options?: {alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, replyTo?: string, sign?: boolean}) -> result<*originchats.Message, error>",
               "params": [
                 {
                   "name": "content",
@@ -10237,12 +10514,24 @@
                 },
                 {
                   "name": "options",
-                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean, replyTo?: string}",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, replyTo?: string, sign?: boolean}",
                   "optional": true
                 }
               ],
               "returns": "result<*originchats.Message, error>",
-              "doc": "send posts content (text, may be \"\") and returns the sent message.\nOptions: embeds (array of embeds or objects), attachments (array of\nobjects from client.upload), alias ({name, avatar, color}: post under\nanother name), replyTo (message id), ping (boolean, default true: notify\nthe replied-to author). Signed when the client is signing."
+              "doc": "send posts content (text, may be \"\") and returns the sent message.\nOptions: embeds (array of embeds or objects), files (array of paths to\nupload and attach), attachments (array of objects from client.uploadBytes\nor uploadFile), alias ({name, avatar}: post under another name), replyTo\n(message id), ping (boolean, default true: notify the replied-to author),\nsign (boolean, default true: sign it when the client is signing). Embeds\nare signed too, apart from polls."
+            },
+            {
+              "name": "setTags",
+              "signature": "channel.setTags(tags: string[]) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "tags",
+                  "type": "string[]"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "setTags replaces the thread's tags (names or ids). Throws StateError on a\nchannel handle."
             },
             {
               "name": "threadID",
@@ -10252,11 +10541,30 @@
               "doc": "threadID is the thread id, or null for a channel."
             },
             {
+              "name": "threads",
+              "signature": "channel.threads(options?: {above?: int, around?: string, below?: int, cursor?: string, limit?: int}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{above?: int, around?: string, below?: int, cursor?: string, limit?: int}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "threads returns one page of the channel's threads: {threads, has_more,\nnext_cursor}. Options: limit (number), cursor (string, the last page's\nnext_cursor), around (thread id, instead of a cursor) with above and below\n(numbers, how many threads to include either side)."
+            },
+            {
               "name": "typing",
-              "signature": "channel.typing() -> result<unit, error>",
-              "params": [],
+              "signature": "channel.typing(options?: {duration?: number}) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{duration?: number}",
+                  "optional": true
+                }
+              ],
               "returns": "result<unit, error>",
-              "doc": "typing shows the bot as typing here for a few seconds."
+              "doc": "typing shows the bot as typing here. Options: duration (milliseconds; the\nserver's default is a few seconds)."
             },
             {
               "name": "unpinThread",
@@ -10264,6 +10572,40 @@
               "params": [],
               "returns": "result<unit, error>",
               "doc": "unpinThread unpins the thread. Throws StateError on a channel handle."
+            },
+            {
+              "name": "useSlash",
+              "signature": "channel.useSlash(name: string, args: object, options?: {owner?: string}) -> result<*originchats.Message?, error>",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "args",
+                  "type": "object"
+                },
+                {
+                  "name": "options",
+                  "type": "{owner?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<*originchats.Message?, error>",
+              "doc": "useSlash runs the slash command name here with args (an object of input\nname to value) and returns the answer, or null when it belongs to a bot,\nwhich answers with a message of its own later. Options: owner (string, the\nregisteredBy of client.slashes(), to choose between commands with the same\nname). Rotur accounts must be signing."
+            },
+            {
+              "name": "waitForMessage",
+              "signature": "channel.waitForMessage(options?: {from?: string, timeout?: number}) -> result<*originchats.Message, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{from?: string, timeout?: number}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<*originchats.Message, error>",
+              "doc": "waitForMessage waits for the next message here and returns it, for a bot\nthat asks something and needs the answer. The message goes to the caller\nonly: commands and message handlers don't get it. Options: from (username\nor user id, anyone by default), timeout (milliseconds, default 60000).\nFails with TimeoutError when nothing came. Call it from a handler or a\nthread, as it blocks."
             },
             {
               "name": "webhooks",
@@ -10282,7 +10624,7 @@
               "signature": "message.alias() -> any",
               "params": [],
               "returns": "any",
-              "doc": "alias is the {name, avatar, usercolor} the message was posted under, or null."
+              "doc": "alias is the {name, avatar} the message was posted under, or null."
             },
             {
               "name": "arg",
@@ -10311,11 +10653,25 @@
               "doc": "attachments lists the message's attachment objects."
             },
             {
+              "name": "author",
+              "signature": "message.author() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "author returns the author's user object from the server: {id, username,\nnickname, roles, ...}."
+            },
+            {
               "name": "authorID",
               "signature": "message.authorID() -> string",
               "params": [],
               "returns": "string",
               "doc": "authorID is the author's rotur user id (\"\" when the server didn't send one)."
+            },
+            {
+              "name": "authorRoles",
+              "signature": "message.authorRoles() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "authorRoles returns the names of the author's roles, to check who may use a\ncommand."
             },
             {
               "name": "channel",
@@ -10343,7 +10699,7 @@
               "signature": "message.data() -> object",
               "params": [],
               "returns": "object",
-              "doc": "data is the message object as the server sent it."
+              "doc": "data is the message object from the server. Inside a prefix command its\ncontent is the text after the prefix, like content()."
             },
             {
               "name": "delete",
@@ -10354,7 +10710,7 @@
             },
             {
               "name": "edit",
-              "signature": "message.edit(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean}) -> result<unit, error>",
+              "signature": "message.edit(content: string, options?: {alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, sign?: boolean}) -> result<unit, error>",
               "params": [
                 {
                   "name": "content",
@@ -10362,12 +10718,12 @@
                 },
                 {
                   "name": "options",
-                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean}",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, sign?: boolean}",
                   "optional": true
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "edit replaces the message's text. Options: embeds, attachments (as for\nchannel.send). Only the bot's own messages can be edited."
+              "doc": "edit replaces the message's text. Options: embeds, files, attachments,\nalias, sign (as for channel.send). Only the bot's own messages can be\nedited."
             },
             {
               "name": "embeds",
@@ -10449,14 +10805,14 @@
                 }
               ],
               "returns": "boolean",
-              "doc": "mentions reports whether the message pings name or contains @name\n(ignoring case)."
+              "doc": "mentions reports whether the message mentions name (a username, or a user\nid), ignoring case. A name inside a longer one doesn't count."
             },
             {
               "name": "mentionsMe",
               "signature": "message.mentionsMe() -> boolean",
               "params": [],
               "returns": "boolean",
-              "doc": "mentionsMe reports whether the message mentions the bot."
+              "doc": "mentionsMe reports whether the message pings the bot: by name, role,\neveryone or here, or as a reply to it."
             },
             {
               "name": "pin",
@@ -10470,7 +10826,7 @@
               "signature": "message.pings() -> object",
               "params": [],
               "returns": "object",
-              "doc": "pings is the message's mentions as {users, roles, replies}."
+              "doc": "pings is who the message mentions: {users, roles, replies, everyone, here,\nyou}, you being whether it pinged the bot."
             },
             {
               "name": "poll",
@@ -10514,7 +10870,7 @@
             },
             {
               "name": "reply",
-              "signature": "message.reply(content: string, options?: {alias?: object, attachments?: array, embeds?: array, ping?: boolean}) -> result<*originchats.Message, error>",
+              "signature": "message.reply(content: string, options?: {alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, sign?: boolean}) -> result<*originchats.Message, error>",
               "params": [
                 {
                   "name": "content",
@@ -10522,12 +10878,12 @@
                 },
                 {
                   "name": "options",
-                  "type": "{alias?: object, attachments?: array, embeds?: array, ping?: boolean}",
+                  "type": "{alias?: object, attachments?: array, embeds?: array, files?: array, ping?: boolean, sign?: boolean}",
                   "optional": true
                 }
               ],
               "returns": "result<*originchats.Message, error>",
-              "doc": "reply replies to the message in its channel or thread and returns the\nreply. Options: ping (boolean, default true: notify the author), embeds,\nattachments, alias (as for channel.send)."
+              "doc": "reply replies to the message in its channel or thread and returns the\nreply. Options: ping (boolean, default true: notify the author), embeds,\nfiles, attachments, alias, sign (as for channel.send)."
             },
             {
               "name": "replyTo",
@@ -10542,6 +10898,20 @@
               "params": [],
               "returns": "number",
               "doc": "sentAt is when the message was sent, in unix ms."
+            },
+            {
+              "name": "signedContent",
+              "signature": "message.signedContent() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "signedContent is exactly what the message's signature covers, or [] when it\nisn't signed. client.rotur().signing().identify(message.data(),\nmessage.signedContent()) checks it by hand."
+            },
+            {
+              "name": "signer",
+              "signature": "message.signer() -> result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "params": [],
+              "returns": "result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "doc": "signer returns who signed the message and with which app: {user_id,\nusername, key_id, app_id, app_name, official}, or null when it isn't signed\nor the signature isn't valid for this author, text and place. The app\nfields are empty for signatures made with an account key. Fails only when\nthe author's key can't be fetched (NetworkError and the like)."
             },
             {
               "name": "target",
@@ -10588,14 +10958,27 @@
               "signature": "message.verify() -> result<boolean, error>",
               "params": [],
               "returns": "result<boolean, error>",
-              "doc": "verify reports whether the message's rotur signature is valid for its\nauthor. Unsigned messages, signatures more than 5 minutes off the message\ntime and unknown keys are false. Fails only when the author's key can't\nbe fetched (NetworkError and the like)."
+              "doc": "verify reports whether the message's rotur signature is valid for its\nauthor (see signer). Unsigned messages, signatures more than 5 minutes off\nthe message time and unknown keys are false. Fails like signer."
             },
             {
               "name": "verifyEmbeds",
               "signature": "message.verifyEmbeds() -> result<boolean, error>",
               "params": [],
               "returns": "result<boolean, error>",
-              "doc": "verifyEmbeds reports whether the message has embeds and every one carries\na valid author signature. Fails like verify."
+              "doc": "verifyEmbeds reports whether the message has embeds and every one carries\na valid author signature. Polls and link previews aren't signed and don't\ncount. Fails like verify."
+            },
+            {
+              "name": "waitForReply",
+              "signature": "message.waitForReply(options?: {timeout?: number}) -> result<*originchats.Message, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{timeout?: number}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<*originchats.Message, error>",
+              "doc": "waitForReply waits for the author's next message in the same place and\nreturns it, to ask them something. Options: timeout (milliseconds, default\n60000). See channel.waitForMessage."
             },
             {
               "name": "webhook",
@@ -10603,6 +10986,74 @@
               "params": [],
               "returns": "any",
               "doc": "webhook is the webhook that posted the message, or null."
+            }
+          ]
+        },
+        {
+          "name": "originchats.Reaction",
+          "methods": [
+            {
+              "name": "client",
+              "signature": "reaction.client() -> *originchats.Client",
+              "params": [],
+              "returns": "*originchats.Client",
+              "doc": "client is the client that saw the reaction."
+            },
+            {
+              "name": "emoji",
+              "signature": "reaction.emoji() -> string",
+              "params": [],
+              "returns": "string",
+              "doc": "emoji is the reaction's emoji."
+            },
+            {
+              "name": "message",
+              "signature": "reaction.message() -> result<*originchats.Message, error>",
+              "params": [],
+              "returns": "result<*originchats.Message, error>",
+              "doc": "message fetches the message reacted to."
+            },
+            {
+              "name": "messageID",
+              "signature": "reaction.messageID() -> string",
+              "params": [],
+              "returns": "string",
+              "doc": "messageID is the id of the message reacted to."
+            },
+            {
+              "name": "raw",
+              "signature": "reaction.raw() -> object",
+              "params": [],
+              "returns": "object",
+              "doc": "raw is the whole server packet the reaction arrived in."
+            },
+            {
+              "name": "target",
+              "signature": "reaction.target() -> *originchats.Channel",
+              "params": [],
+              "returns": "*originchats.Channel",
+              "doc": "target is a handle for the channel or thread the message is in."
+            },
+            {
+              "name": "total",
+              "signature": "reaction.total() -> int",
+              "params": [],
+              "returns": "int",
+              "doc": "total is how many people now have this reaction on the message."
+            },
+            {
+              "name": "user",
+              "signature": "reaction.user() -> string",
+              "params": [],
+              "returns": "string",
+              "doc": "user is the username of who reacted."
+            },
+            {
+              "name": "userID",
+              "signature": "reaction.userID() -> string",
+              "params": [],
+              "returns": "string",
+              "doc": "userID is the user id of who reacted."
             }
           ]
         },
@@ -10663,6 +11114,20 @@
               "params": [],
               "returns": "object",
               "doc": "args is an object of every argument given, by input name."
+            },
+            {
+              "name": "caller",
+              "signature": "slash.caller() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "caller returns the caller's user object from the server: {id, username,\nnickname, roles, ...}."
+            },
+            {
+              "name": "callerRoles",
+              "signature": "slash.callerRoles() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "callerRoles returns the names of the caller's roles."
             },
             {
               "name": "channel",
@@ -10730,7 +11195,7 @@
               "signature": "slash.raw() -> object",
               "params": [],
               "returns": "object",
-              "doc": "raw is the whole slash_call packet."
+              "doc": "raw is the whole server packet the call arrived in."
             },
             {
               "name": "respond",
@@ -10742,7 +11207,21 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "respond answers the call with text (signed when the client is signing).\nFails with StateError when the client isn't connected."
+              "doc": "respond answers the call with text. A call can be answered once, within 5\nminutes; send more with target().send. Fails like any request, except that\nthe server doesn't confirm answers only the caller sees: a problem with one\nof those arrives as an \"error\" event."
+            },
+            {
+              "name": "signedContent",
+              "signature": "slash.signedContent() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "signedContent is exactly what the call's signature covers, or [] when it\nisn't signed."
+            },
+            {
+              "name": "signer",
+              "signature": "slash.signer() -> result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "params": [],
+              "returns": "result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "doc": "signer returns who signed the call and with which app: {user_id, username,\nkey_id, app_id, app_name, official}, or null when it isn't signed or the\nsignature isn't valid for this caller, command, arguments and place, is\nmore than 5 minutes old, or was used before. Fails only when the caller's\nkey can't be fetched."
             },
             {
               "name": "target",
@@ -10770,7 +11249,7 @@
               "signature": "slash.verify() -> result<boolean, error>",
               "params": [],
               "returns": "result<boolean, error>",
-              "doc": "verify reports whether the call's rotur signature is valid for the\ncaller. Unsigned calls and unknown keys are false. Fails only when the\ncaller's key can't be fetched."
+              "doc": "verify reports whether the call's rotur signature is valid for the caller\n(see signer). Unsigned calls and unknown keys are false. Fails like signer."
             }
           ]
         },
@@ -11161,6 +11640,409 @@
               ],
               "returns": "*originchats.Embed",
               "doc": "withFooter sets the footer line; it mutates the embed and returns it.\nOptions: iconURL (string)."
+            }
+          ]
+        },
+        {
+          "name": "originchats.Access",
+          "methods": [
+            {
+              "name": "allow",
+              "signature": "access.allow(username: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "username",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "allow adds username to the whitelist."
+            },
+            {
+              "name": "applications",
+              "signature": "access.applications(options?: {status?: string}) -> result<array, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{status?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<array, error>",
+              "doc": "applications returns the join applications. Options: status (\"pending\",\n\"approved\" or \"rejected\")."
+            },
+            {
+              "name": "createInvite",
+              "signature": "access.createInvite(options?: {expiresIn?: number, maxUses?: int}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{expiresIn?: number, maxUses?: int}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "createInvite makes an invite and returns it with its code. Options: maxUses\n(number, default 1, 0 for no limit), expiresIn (milliseconds, never by\ndefault)."
+            },
+            {
+              "name": "deleteApplication",
+              "signature": "access.deleteApplication(id: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "deleteApplication deletes the application id."
+            },
+            {
+              "name": "deleteInvite",
+              "signature": "access.deleteInvite(code: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "code",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "deleteInvite deletes the invite code."
+            },
+            {
+              "name": "disallow",
+              "signature": "access.disallow(username: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "username",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "disallow takes username off the whitelist."
+            },
+            {
+              "name": "info",
+              "signature": "access.info() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "info returns the access mode and whether there is a password: {mode,\nhas_password}, with counts for bots that manage access."
+            },
+            {
+              "name": "invites",
+              "signature": "access.invites() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "invites returns the invite codes, used up and expired ones too."
+            },
+            {
+              "name": "review",
+              "signature": "access.review(id: string, approve: boolean) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                },
+                {
+                  "name": "approve",
+                  "type": "boolean"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "review approves (true) or rejects (false) the application id."
+            },
+            {
+              "name": "setMode",
+              "signature": "access.setMode(mode: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "mode",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "setMode sets who can join: \"open\", \"whitelist\", \"password\", \"application\"\nor \"invite\"."
+            },
+            {
+              "name": "setPassword",
+              "signature": "access.setPassword(password: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "password",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "setPassword sets the password for the \"password\" mode (\"\" removes it)."
+            },
+            {
+              "name": "whitelist",
+              "signature": "access.whitelist() -> result<array, error>",
+              "params": [],
+              "returns": "result<array, error>",
+              "doc": "whitelist returns the users who can always join."
+            }
+          ]
+        },
+        {
+          "name": "originchats.Admin",
+          "methods": [
+            {
+              "name": "auditLog",
+              "signature": "admin.auditLog(options?: {action?: string, actor?: string, after?: number, category?: string, limit?: int, offset?: int, target?: string}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{action?: string, actor?: string, after?: number, category?: string, limit?: int, offset?: int, target?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "auditLog returns moderation and admin actions, newest first, as {entries,\ntotal, ...}. Options: limit, offset (numbers), after (Unix milliseconds),\ncategory, action, actor (user id), target (id)."
+            },
+            {
+              "name": "auditSummary",
+              "signature": "admin.auditSummary() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "auditSummary returns how many of each action the audit log has."
+            },
+            {
+              "name": "config",
+              "signature": "admin.config() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "config returns the server's whole configuration, secrets left out."
+            },
+            {
+              "name": "federation",
+              "signature": "admin.federation() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "federation returns which home servers' accounts can sign in: {mode, urls}."
+            },
+            {
+              "name": "maintenance",
+              "signature": "admin.maintenance() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "maintenance returns whether the server can restart and update itself, and\nwhat it is doing."
+            },
+            {
+              "name": "restart",
+              "signature": "admin.restart() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "restart restarts the server and returns the maintenance status."
+            },
+            {
+              "name": "update",
+              "signature": "admin.update() -> result<object, error>",
+              "params": [],
+              "returns": "result<object, error>",
+              "doc": "update installs the newest server version and returns the maintenance\nstatus."
+            },
+            {
+              "name": "updateConfig",
+              "signature": "admin.updateConfig(updates: object) -> result<object, error>",
+              "params": [
+                {
+                  "name": "updates",
+                  "type": "object"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "updateConfig merges updates, shaped like config(), into the configuration\nand returns the result."
+            },
+            {
+              "name": "updateFederation",
+              "signature": "admin.updateFederation(options?: {add?: string, mode?: string, remove?: string, urls?: array}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{add?: string, mode?: string, remove?: string, urls?: array}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "updateFederation changes the federation policy and returns it. Options:\nmode (\"all\", \"whitelist\" or \"blacklist\"), urls (array of hosts, replaces\nthe list), add, remove (one host)."
+            },
+            {
+              "name": "updateServer",
+              "signature": "admin.updateServer(fields: object) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "fields",
+                  "type": "object"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "updateServer changes how the server looks: name, icon, banner or\nthread_tags, in the server's format."
+            }
+          ]
+        },
+        {
+          "name": "originchats.Assets",
+          "methods": [
+            {
+              "name": "create",
+              "signature": "assets.create(kind: string, label: string, image: byte[], options?: {description?: string}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "label",
+                  "type": "string"
+                },
+                {
+                  "name": "image",
+                  "type": "byte[]"
+                },
+                {
+                  "name": "options",
+                  "type": "{description?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "create adds an emoji or sticker called label from an image file's bytes\nand returns it with its id. Options: description (string)."
+            },
+            {
+              "name": "get",
+              "signature": "assets.get(kind: string, id: string) -> result<object, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "get returns the emoji or sticker id. kind is \"emoji\" or \"sticker\"."
+            },
+            {
+              "name": "remove",
+              "signature": "assets.remove(kind: string, id: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "remove deletes the emoji or sticker id."
+            },
+            {
+              "name": "setImage",
+              "signature": "assets.setImage(kind: string, id: string, image: byte[]) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "id",
+                  "type": "string"
+                },
+                {
+                  "name": "image",
+                  "type": "byte[]"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "setImage replaces the image of the emoji or sticker id with an image\nfile's bytes."
+            },
+            {
+              "name": "update",
+              "signature": "assets.update(kind: string, id: string, options?: {description?: string, name?: string}) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "id",
+                  "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{description?: string, name?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "update changes the emoji or sticker id. Options: name, description\n(strings)."
+            }
+          ]
+        },
+        {
+          "name": "originchats.Reports",
+          "methods": [
+            {
+              "name": "create",
+              "signature": "reports.create(kind: string, id: string, options?: {channel?: string, destination?: string, reason?: string}) -> result<object, error>",
+              "params": [
+                {
+                  "name": "kind",
+                  "type": "string"
+                },
+                {
+                  "name": "id",
+                  "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{channel?: string, destination?: string, reason?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<object, error>",
+              "doc": "create reports a message, attachment or user (kind) by its id and returns\nthe report. Options: channel (string, needed for messages), reason\n(string), destination (\"owner\" by default, or \"rotur\")."
+            },
+            {
+              "name": "dismiss",
+              "signature": "reports.dismiss(id: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "dismiss closes the report id as needing nothing."
+            },
+            {
+              "name": "list",
+              "signature": "reports.list(options?: {status?: string}) -> result<array, error>",
+              "params": [
+                {
+                  "name": "options",
+                  "type": "{status?: string}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<array, error>",
+              "doc": "list returns the reports, newest first. Options: status (\"open\",\n\"resolved\" or \"dismissed\")."
+            },
+            {
+              "name": "resolve",
+              "signature": "reports.resolve(id: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "id",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "resolve closes the report id as dealt with."
             }
           ]
         }
@@ -11629,7 +12511,7 @@
     {
       "name": "process",
       "import": "std:process",
-      "description": "Run commands and manage processes, and read the current program's arguments, working directory and IDs.",
+      "description": "Run commands and manage processes, and handle signals such as Ctrl+C, and read the current program's arguments, working directory and IDs.",
       "functions": [
         {
           "name": "args",
@@ -11729,6 +12611,32 @@
           "params": [],
           "returns": "result<{command: string, cpu: number, mem: number, pid: int, ppid: int, rssBytes: int, start: string, startTime: int, stat: string, time: string, user: string, vszBytes: int}[], error>",
           "doc": "list describes every running process, using ps (macOS, Linux and other\nUnix systems). Each object has pid, ppid, user, cpu and mem (percent of\nCPU and memory), rssBytes and vszBytes (resident and virtual memory in\nbytes), stat, start (when it started, as ps aux prints it: \"15:04\" today,\n\"Oct06\" this year, else the year), startTime (when it started, in unix\nmilliseconds), time (CPU time as ps prints it) and command. Fails with\nNotFoundError when ps isn't available."
+        },
+        {
+          "name": "offSignal",
+          "signature": "process.offSignal(name: string)",
+          "params": [
+            {
+              "name": "name",
+              "type": "string"
+            }
+          ],
+          "doc": "offSignal removes the handler onSignal set, so the signal ends the\nprogram again. Call it first in a Ctrl+C handler to let a second Ctrl+C\nstop a slow cleanup. Does nothing when there is no handler. Throws\nValueError for the names onSignal does."
+        },
+        {
+          "name": "onSignal",
+          "signature": "process.onSignal(name: string, fn: function)",
+          "params": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "fn",
+              "type": "function"
+            }
+          ],
+          "doc": "onSignal calls fn on its own thread each time this program receives a\nsignal: \"INT\" (Ctrl+C), \"TERM\" (a request to stop, as from kill or a\nservice manager), \"HUP\" (the terminal closed) or \"QUIT\" (Ctrl+\\), in any\ncase, with or without \"SIG\". The signal no longer ends the program, so\ncall process.exit in fn to stop. The program still ends when its main\ncode does. A signal has one handler: setting another replaces it. A\nsignal that arrives while its handler runs calls it once more\nafterwards. An error fn throws ends the program. While tui.readKey\nwaits, Ctrl+C is a key and not a signal. Throws ValueError for an\nunknown name and for \"KILL\", which can't be handled, and TypeError when\nfn isn't a function or needs arguments."
         },
         {
           "name": "pid",
@@ -13613,7 +14521,7 @@
             }
           ],
           "returns": "result<*raylib.Image, error>",
-          "doc": "loadSVGCanvas rasterises an SVG the way a browser draws it onto a canvas\nthat is width * scale by height * scale (sizes truncated, as canvas\ndimensions are), with the drawing at exactly that scale. Fails like\nloadSVG."
+          "doc": "loadSVGCanvas rasterises an SVG the way a browser draws it onto a canvas\nthat is width * scale by height * scale (sizes truncated, as canvas\ndimensions are), with the drawing at exactly that scale and the edges of\npaths covering the pixels Chrome's do. Fails like loadSVG."
         },
         {
           "name": "loadTexture",
@@ -19038,6 +19946,25 @@
           "name": "rotur.Signing",
           "methods": [
             {
+              "name": "certificate",
+              "signature": "signing.certificate() -> result<{app_id: string, app_name: string, certificate_id: string, expires_at: number, issued_at: number, key_id: string, official: boolean, user_id: string, username: string}, error>",
+              "params": [],
+              "returns": "result<{app_id: string, app_name: string, certificate_id: string, expires_at: number, issued_at: number, key_id: string, official: boolean, user_id: string, username: string}, error>",
+              "doc": "certificate returns what certify's proofs say about the signer:\n{certificate_id, key_id, user_id, username, app_id, app_name, official,\nissued_at, expires_at}, the times as Unix milliseconds. It is renewed\nbefore it runs out. Fails like certify."
+            },
+            {
+              "name": "certify",
+              "signature": "signing.certify(content: any) -> result<{author_id: string, certificate: string, key_id: string, signature: string}, error>",
+              "params": [
+                {
+                  "name": "content",
+                  "type": "any"
+                }
+              ],
+              "returns": "result<{author_id: string, certificate: string, key_id: string, signature: string}, error>",
+              "doc": "certify signs content with a key that belongs to this device and the app\nthe client is signed in to, and returns the proof {author_id, key_id,\ncertificate, signature}. It says which app signed as well as who, and is\npost-quantum (UOV-Is). content may be a function, as for sign. The first\ncall makes the key, registers it with rotur and keeps it in\n~/.config/rotur/signing for next time. Needs a token from a registered\nrotur app: PermissionError with any other token."
+            },
+            {
               "name": "compact",
               "signature": "signing.compact(envelope: object) -> result<string, error>",
               "params": [
@@ -19106,6 +20033,27 @@
               "doc": "encryptFor encrypts content for the current key of username; see encrypt."
             },
             {
+              "name": "identify",
+              "signature": "signing.identify(proof: object, content: any, options?: {at?: number}) -> result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "params": [
+                {
+                  "name": "proof",
+                  "type": "object"
+                },
+                {
+                  "name": "content",
+                  "type": "any"
+                },
+                {
+                  "name": "options",
+                  "type": "{at?: number}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<{app_id: string, app_name: string, key_id: string, official: boolean, user_id: string, username: string}?, error>",
+              "doc": "identify returns who signed content: {user_id, username, key_id, app_id,\napp_name, official}, or null when verify would be false. The app fields are\nempty for proofs from sign, which don't name an app. Options: at (Unix\nmilliseconds, when you received the proof, for one that has been stored;\nnow by default). Fails like verify."
+            },
+            {
               "name": "identity",
               "signature": "signing.identity() -> result<{algorithm: string, key_id: string, public_key_jwk: object, user_id: string, username: string}, error>",
               "params": [],
@@ -19166,7 +20114,7 @@
                 }
               ],
               "returns": "result<boolean, error>",
-              "doc": "verify reports whether proof {author_id, key_id, signature, username?} is\na valid signature of content by that author. A malformed proof, an unknown\nkey, a username that doesn't own the key or a wrong signature is false.\nFails only when the author's key can't be fetched (NetworkError and the\nlike)."
+              "doc": "verify reports whether proof, from sign or certify, is a valid signature\nof content by its author. Add username to the proof to check that too. A\nmalformed proof, an unknown, revoked or expired key, a username that doesn't\nown the key or a wrong signature is false. Fails only when the author's key\ncan't be fetched (NetworkError and the like)."
             }
           ]
         },
@@ -26405,5 +27353,5 @@
       ]
     }
   ],
-  "version": "30.0.13"
+  "version": "31.0.5"
 }

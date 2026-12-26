@@ -315,9 +315,9 @@ auto app = serve.new()
 app.get("/log", def(*serve.Context c) (
   c.text(200, "starting\nworking\ndone\n")
 ))
-app.start("127.0.0.1:8798").unwrap()
+app.start("127.0.0.1:24878").unwrap()
 
-auto stream = requests.stream("GET", "http://127.0.0.1:8798/log").unwrap()
+auto stream = requests.stream("GET", "http://127.0.0.1:24878/log").unwrap()
 log stream.status() stream.ok()
 for line in stream.lines() (
   log "line:" line
@@ -348,9 +348,9 @@ auto app = serve.new()
 app.get("/events", def(*serve.Context c) (
   c.send(200, "text/event-stream", "event: tick\ndata: 1\n\ndata: 2\nid: 7\n\ndata: [DONE]\n\n")
 ))
-app.start("127.0.0.1:8799").unwrap()
+app.start("127.0.0.1:24879").unwrap()
 
-auto stream = requests.stream("GET", "http://127.0.0.1:8799/events").unwrap()
+auto stream = requests.stream("GET", "http://127.0.0.1:24879/events").unwrap()
 for e in stream.events() (
   if e.data == "[DONE]" break
   log e.event e.data e.id

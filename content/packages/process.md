@@ -232,6 +232,28 @@ false -1
 StateError
 ```
 
+## Handle Ctrl+C
+
+Use `process.onSignal` to finish work before stopping. For example, a worker can stop accepting jobs on Ctrl+C and finish its current job before the main loop ends.
+
+```osl norun
+import "std:process"
+import "std:thread"
+
+boolean running = true
+process.onSignal("INT", def() -> (
+  running = false
+))
+while running (
+  thread.sleep(50)
+)
+process.offSignal("INT")
+```
+
+The handler takes no arguments and runs on its own thread. Installing another handler for the same signal replaces the first. While a handler is registered, that signal no longer stops the program automatically. Use `offSignal` to restore the default behavior.
+
+Supported names are `INT`, `TERM`, `HUP` and `QUIT`. Case and the `SIG` prefix are optional. You cannot catch `KILL`.
+
 ## The current program
 
 A few functions describe the program itself. `process.args()` gives the command-line arguments after the program name (none here, because the examples start without any), `process.cwd()` the working directory, and `process.chdir(path)` changes it for the whole program.

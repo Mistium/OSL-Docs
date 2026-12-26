@@ -208,9 +208,17 @@ log embed.fields.len
 ```
 :::
 
+## Wait for a response
+
+With protocol 2.5, use `channel.waitForMessage({timeout: 5000})` to wait up to five seconds for a message in a channel. Inside a command, use `msg.waitForReply({timeout: 5000})` for a follow-up from the caller. Both return a result. Handle a timeout before trying to read the answer.
+
+The author and signer serve different purposes. Use `msg.authorRoles()` for the author's roles. Use `client.isSigning()`, `client.signingKind()` and `client.signingKeyID()` to inspect how your own client signs outgoing messages. Those settings say nothing about who sent an incoming message.
+
 ## Server management
 
 A bot with the right permissions can manage the server: `createChannel`, `deleteChannel`, `createRole`, `setRoles`, `kickUser`, `banUser`, `muteUser`, `setNickname` and `uploadFile`. Reads such as `users()`, `usersOnline()`, `roles()` and `channels()` return results too. Check `client.supports(command)` before using something an older server may lack.
+
+Use `client.access()` for server admission, `client.assets()` for server assets and `client.reports()` for moderation reports. Check the result of each operation even when the server supports it. The bot still needs the corresponding permissions.
 
 ## API reference
 
