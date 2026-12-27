@@ -100,7 +100,7 @@ two words=true
 | `sum()`, `product()`, `min()`, `max()`, `average()` | worked out over the values, which must be numbers | |
 | `fill(value)` | sets every key to `value` | in place |
 | `isEmpty()` | `true` if there are no keys | |
-| `toStr()` | the object as JSON text | |
+| `toStr()` | text for display, which can include values like `NaN`. Use [`json.stringify`](../packages/json.md#write-json) for valid JSON | |
 | `toMap()` | the object as a `map` | |
 
 If `o.v` is `1.5`, `o.get("v", 0)` gives `1` because `0` is an `int`. Use `o.get("v")` to keep the original value.

@@ -49,7 +49,7 @@ same as log
 done
 ```
 
-`log` prints text as it is, numbers without trailing zeros, and arrays and objects as JSON with the object keys sorted. `log` with no value is an error.
+`log` prints text as it is and numbers without trailing zeros. Arrays and objects look like JSON, with object keys sorted, but can include values like `NaN`. Use [`json.stringify`](../packages/json.md#write-json) for valid JSON. `log` with no value is an error.
 
 ```osl error
 log "a", "b"

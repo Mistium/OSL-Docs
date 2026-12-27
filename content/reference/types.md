@@ -221,7 +221,7 @@ def double<T>(T value) T -> value + value
 | --- | --- |
 | `x.as<T>` | converts; text that isn't a number becomes `0` |
 | `x.tryAs<T>` | converts into a `result`: an error if it doesn't fit |
-| `x.toStr()` | text; arrays and objects become JSON |
+| `x.toStr()` | text for display. For arrays and objects, use [`json.stringify`](../packages/json.md#write-json) when you need valid JSON |
 | `x.toInt()` | whole number; fractions are cut, bad text is `0` |
 | `x.toNum()` | decimal; bad text is `0` |
 | `x.toBool()` | `true` only for the text `"true"` |

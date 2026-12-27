@@ -24,7 +24,7 @@ Dune
 {"author":"Frank Herbert","title":"Dune","year":1965}
 ```
 
-Read a value with a dot, or with the key in square brackets when the key is in a variable or isn't a plain name. Objects print as JSON, with their keys in alphabetical order.
+Read a value with a dot, or with the key in square brackets when the key is in a variable or isn't a plain name. `log` shows the keys in alphabetical order. Use [`json.stringify`](../packages/json.md#write-json) when you need JSON.
 
 ## Changing objects
 

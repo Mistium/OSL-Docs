@@ -666,7 +666,7 @@ These are the kinds the standard packages throw, and the Go errors they translat
 | `PermissionError` | The operating system refused. | Reading a file you may not read. |
 | `IOError` | Reading or writing failed for another reason. | A path that is a folder, a closed pipe, end of input. |
 | `ParseError` | Text is not in the expected format. | Bad JSON, a number that is not one, a malformed URL, a bad regular expression, a date that does not match. |
-| `ValueError` | An argument is outside what a function accepts. | A negative size, a probability above 1, NaN in JSON. |
+| `ValueError` | An argument is outside what a function accepts. | A negative size, a probability above 1. |
 | `TypeError` | A value has the wrong type at run time. | `.<int>` applied to a string, a value JSON cannot represent. |
 | `StateError` | An operation is not allowed in the object's current state. | Using something after closing it, `unwrapErr()` on a result that is `ok`. |
 | `TimeoutError` | A deadline passed. | A request or a `wait` with a timeout. |

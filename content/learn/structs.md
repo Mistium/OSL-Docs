@@ -206,7 +206,7 @@ Grace 85 false
 rejected: ParseError
 ```
 
-Missing keys take the field's default, keys the struct doesn't declare are ignored, and a value of the wrong type is an error that names the struct and field. Going the other way, `log` and `json.stringify` turn a struct into JSON.
+Missing keys take the field's default, keys the struct doesn't declare are ignored, and a value of the wrong type is an error that names the struct and field. Going the other way, use `json.stringify` to turn a struct into JSON.
 
 ## Structs without a name
 
