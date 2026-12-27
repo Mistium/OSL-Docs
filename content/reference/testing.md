@@ -122,39 +122,38 @@ Files with test blocks in the same project (the folder that holds the nearest `o
 
 ### What it prints
 
-Each block that passes prints `PASS` with the file and the line the block starts on. Each `.test.osl` file prints one `PASS` with its path. The last line counts files, not blocks.
+Each passing block prints `PASS` with its file and starting line. The summary counts each block separately. A standalone `.test.osl` program without blocks counts once and prints just its path after `PASS`.
 
 ```text
 PASS src/pricing.osl:12
 PASS src/pricing.osl:20
 PASS src/pricing.test.osl
 
-2 passed, 0 failed
+3 passed, 0 failed
 ```
 
-A failing block prints `FAIL` with the file, then the failing check with the values on each side, the source line, and where the block starts:
+If you run just `src/pricing.osl` and the first block fails, the second still counts. The report shows the failing check and the values on each side:
 
 ```text
-FAIL src/pricing.osl
 FAIL src/pricing.osl:12
 AssertionError: discount(100, 10) == 91 (left=90, right=91)
-   |
+    |
  14 | discount(100, 10) == 91
-   | ^^^^^^^^^^^^^^^^^^^^^^^
+    | ^^^^^^^^^^^^^^^^^^^^^^^
 in: src/pricing.osl:14
 at: src/pricing.osl:12
 PASS src/pricing.osl:20
 
-0 passed, 1 failed
+1 passed, 1 failed
 ```
 
-A file counts as failed when any of its blocks fails. A file that does not compile prints `FAIL` and the compile error.
+A file that does not compile prints `FAIL` and the compile error.
 
 ### Exit status
 
 | Status | Meaning |
 | --- | --- |
-| `0` | Every file passed, or there were no tests. |
+| `0` | Every test passed, or there were no tests. |
 | `1` | A test failed, a test file did not compile, or a path could not be used. |
 
 That makes `osl test` a drop-in CI step. Add it to a project's scripts so `opal run test` works anywhere:

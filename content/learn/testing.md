@@ -31,16 +31,22 @@ osl test
 
 ```text
 PASS clamp.osl:3
-1 passed
+
+1 passed, 0 failed
 ```
 
-When a check fails, you see which line, and the values on both sides of the comparison:
+The last line counts each block once, however many checks it contains. If `clamp` returned `0` for the second check, you'd see the line and both values:
 
 ```text
 FAIL clamp.osl:3
-  clamp.osl:5: clamp(5, 0, 10) == 5
-    left:  0
-    right: 5
+AssertionError: clamp(5, 0, 10) == 5 (left=0, right=5)
+   |
+ 5 | clamp(5, 0, 10) == 5
+   | ^^^^^^^^^^^^^^^^^^^^
+in: clamp.osl:5
+at: clamp.osl:3
+
+0 passed, 1 failed
 ```
 
 `osl run` and `osl compile` leave test blocks out completely, so they cost nothing in the program you ship.

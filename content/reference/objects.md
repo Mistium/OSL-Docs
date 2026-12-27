@@ -38,7 +38,9 @@ Ada 36 null
 | `o.len` | the number of keys |
 | `a ++ b` | a new object with the keys of both; `b` wins |
 | `{a, b} = o` | destructuring: reads `a` and `b` out of `o` |
-| `for k in o`, `for k, v in o` | loops over the keys, or the keys and values |
+| `for v in o` | loops over the values |
+| `for k of o` | loops over the keys |
+| `for k, v in o` | loops over the keys and values together |
 
 ```osl
 string field = "level"

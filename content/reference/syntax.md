@@ -269,7 +269,8 @@ big
 | `for x in array ( ... )` | once per item |
 | `for i, x in array ( ... )` | once per item, with its position `i` |
 | `for ch in text ( ... )` | once per character |
-| `for k in object ( ... )` | once per key |
+| `for v in object ( ... )` | once per value |
+| `for k of object ( ... )` | once per key |
 | `for k, v in object ( ... )` | once per key and value |
 | `for x in a to b ( ... )` | once per whole number from `a` to `b`, both included |
 | `for x in iterator ( ... )` | once per value of a [generator](#generators-and-yield) or `iter` |
@@ -842,13 +843,13 @@ x1 7 3
 | --- | --- |
 | `import "./file.osl"` | loads a file and makes everything it exposes available by name |
 | `import "./folder"` | loads every `.osl` file in the folder, in alphabetical order |
-| `import {a, b as c} from "./file.osl"` | takes only those names, optionally renamed |
-| `import * as ns from "./file.osl"` | puts everything under the prefix `ns.` |
+| `import {a, b as c} from "./file.osl"` | lets you use `a` by name and `b` as `c` |
+| `import * as ns from "./file.osl"` | lets you use the file's exports with the prefix `ns.` |
 | `import "std:json"` | a standard package, used as `json.parse(...)` |
 | `import "go:strings"` | a Go package, used as `strings.Repeat(...)` |
 | `export {a, b}` | exposes only those names; everything else stays private to the file |
 
-Without an `export` line, a file exposes everything it declares. `export` takes a list of names, not a declaration. See [Modules](../learn/modules.md).
+Named and namespace imports leave all public names available without a prefix when they're unambiguous. Without an `export` line, a file exposes everything it declares. `export` takes a list of names, not a declaration. See [Modules](../learn/modules.md).
 
 ```osl file=main.osl
 import {double as twice} from "./util.osl"

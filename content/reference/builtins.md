@@ -84,7 +84,7 @@ true
 
 | Function | Gives |
 | --- | --- |
-| `typeof(value)` | the name of the value's type as text: `int`, `number`, `string`, `boolean`, `array`, `object`, `null`, `function`, `byte`, `option`, `result`, `set`, `map`, or the name of a struct, class or enum |
+| `typeof(value)` | the [type name](types.md#typeof) as text, such as `int`, `array` or a function's signature, like `def(int) int` |
 | `len(value)` | the length of a string, array or object; the same as `value.len` |
 
 `typeof` is for values that can be more than one type, such as `any` or a union. Inside an `if typeof(x) == "string"` the compiler narrows `x` to that type. When the type is already known the compiler warns, because the answer never changes.
