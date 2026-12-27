@@ -37,8 +37,8 @@ A literal with a decimal point or an exponent (`2.5`, `1e3`) is a `number`; othe
 - `/` always divides exactly and gives a `number`: `6 / 2` is `3` as a number, and `7 / 2` is `3.5`. For the whole part use `floor(a / b)`. There is no integer division operator, because `//` starts a comment.
 - `%` is the remainder and has the sign of the left side: `-7 % 4` is `-3`.
 - `^` is power and gives a `number`.
-- Integer arithmetic that leaves the `int` range stops with an `OverflowError`.
-- Dividing by zero, or taking a remainder by zero, stops with a `MathError`.
+- The compiler reports `OverflowError` for constant integer overflow. At run time, `int` arithmetic wraps around, so adding 1 to the largest `int` gives the smallest.
+- The compiler reports `MathError` when it can tell that the divisor in `/` or `%` is zero. At run time, dividing by zero gives `+Inf` or `-Inf`, or `NaN` for zero divided by zero. A remainder with zero gives `0` for integers and `NaN` for decimals.
 - Floating point rounding shows: `0.1 + 0.2` is `0.30000000000000004`. Use `round` to tidy a result.
 
 ```osl
@@ -69,7 +69,7 @@ log 9223372036854775807 + 1
 
 | Method | Gives |
 | --- | --- |
-| `round()` | the nearest whole number; halves round up (`2.5` is `3`, `-2.5` is `-2`) |
+| `round()` | the nearest whole number, with halves rounded away from zero (`2.5` gives `3`, `-2.5` gives `-3`) |
 | `round(digits)` | rounded to that many decimal places; negative digits round to tens, hundreds and so on |
 | `floor()` | the largest whole number not above the value |
 | `ceiling()` | the smallest whole number not below the value |
@@ -100,7 +100,7 @@ log 7.round() 7.floor()
 | `sign()` | the text `"+"` for zero and positive numbers, `"-"` for negative ones |
 | `clamp(low, high)` | the value kept between the bounds (in either order) |
 
-`abs()` of the smallest `int` is an `OverflowError`, as it has no positive `int` counterpart.
+The positive counterpart of the smallest `int` doesn't fit in an `int`. Its `abs()` gives the same negative value at run time. The compiler reports `OverflowError` if it can work this out in advance.
 
 ```osl
 log (-4).abs() 4.abs() (-4).invabs()
@@ -192,7 +192,7 @@ true true
 | Method | Gives |
 | --- | --- |
 | `chr()` | the character with that code point |
-| `toStr()` | the number as text |
+| `toStr()` | the number in decimal digits, without an exponent |
 | `toInt()` | the whole part, as an `int` (`7.9` becomes `7`, `-7.9` becomes `-7`) |
 | `toNum()` | the value as a `number` |
 | `as<T>` | the value as another number type; see [Types](types.md#conversions) |

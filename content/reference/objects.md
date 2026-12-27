@@ -84,7 +84,7 @@ two words=true
 | `getEntries()` | an array of `[key, value]` pairs | |
 | `contains(key)` | `true` if the key exists | |
 | `get(key)` | the value, or `null` | |
-| `get(key, fallback)` | the value, or `fallback` if the key is missing | |
+| `get(key, fallback)` | the value converted to the fallback's type, or `fallback` if the key is missing | |
 | `insert(key, value)` | sets the key | in place |
 | `delete(key, ...)` | removes each key; keys that aren't there are ignored | in place |
 | `merge(other)` | a new object of both, `other` winning | copy |
@@ -102,6 +102,8 @@ two words=true
 | `isEmpty()` | `true` if there are no keys | |
 | `toStr()` | the object as JSON text | |
 | `toMap()` | the object as a `map` | |
+
+If `o.v` is `1.5`, `o.get("v", 0)` gives `1` because `0` is an `int`. Use `o.get("v")` to keep the original value.
 
 ```osl
 object o = {b: 2, a: 1, c: 3}

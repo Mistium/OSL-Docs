@@ -39,7 +39,7 @@ The examples below that show errors are marked as failing on purpose, so the sit
 | [`ImportError`](#importerror) | An import cannot be found, read or used. |
 | [`ExportError`](#exporterror) | A module exports something it does not declare. |
 | [`IndexError`](#indexerror) | A constant index is outside the array, string or tuple. |
-| [`MathError`](#matherror-overflowerror-and-shifterror) | A constant division by zero. |
+| [`MathError`](#matherror-overflowerror-and-shifterror) | The divisor in `/` or `%` is a constant zero. |
 | [`OverflowError`](#matherror-overflowerror-and-shifterror) | A constant integer calculation overflows. |
 | [`ShiftError`](#matherror-overflowerror-and-shifterror) | A shift by a negative constant. |
 | [`ConcurrencyError`](#concurrencyerror) | An `atomic` block does something that could deadlock. |
@@ -173,7 +173,7 @@ string[] items = ["a", "b"]
 log items[0]
 ```
 
-Use `items[1]` for the first item and `items[-1]` for the last. An index that is not a constant, and is out of range at run time, does not stop the program: reading it gives `null`.
+Use `items[1]` for the first item and `items[-1]` for the last. An index that turns out to be zero at run time works like any other out-of-range read. You get `""` for a string, `null` for an untyped array or the item's zero value for a typed array.
 
 ### MathError, OverflowError and ShiftError
 
@@ -192,7 +192,7 @@ log big
 log 1 << -1
 ```
 
-`MathError` covers dividing by zero and remainders with zero. `OverflowError` covers a constant integer calculation that does not fit in an `int` (addition, negation, `abs`, a left shift). `ShiftError` is a shift count that is negative. A zero divisor that is only known at run time is not an error: dividing a number by zero gives infinity.
+`MathError` covers dividing by zero and remainders with zero. `OverflowError` covers a constant integer calculation that does not fit in an `int` (addition, negation, `abs`, a left shift). `ShiftError` is a shift count that is negative. See [Arithmetic rules](numbers.md#arithmetic-rules) for what overflow and zero divisors do at run time.
 
 ### ConcurrencyError
 

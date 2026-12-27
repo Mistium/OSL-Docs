@@ -37,7 +37,7 @@ log a.map(n -> n * 2).filter(n -> n > 8)
 | `a == b` | `true` if both hold equal items in the same order |
 | `1 to 5` | the array `[1, 2, 3, 4, 5]` |
 
-Position 0 is an error. Reading past the end gives `null` (or the zero value of the item type, such as `0`, in a typed array).
+The compiler rejects an index it knows is zero. If the index turns out to be zero at run time, reading it is like reading past the end. You get `null` for an untyped array or the item's zero value, such as `0` for an `int[]`.
 
 ```osl
 int[] a = [10, 20, 30, 40]

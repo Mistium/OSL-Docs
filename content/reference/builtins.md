@@ -110,10 +110,10 @@ Angles for `sin`, `cos` and `tan` are in degrees. `round`, `floor`, `ceil` and `
 
 | Function | Gives |
 | --- | --- |
-| `round(x)` | the nearest whole number; halves round up |
+| `round(x)` | the nearest whole number, with halves rounded away from zero |
 | `floor(x)` | the largest whole number not above `x` |
 | `ceil(x)` | the smallest whole number not below `x` |
-| `abs(x)` | the size of `x` without its sign |
+| `abs(x)` | the size of `x` without its sign, except for the [smallest `int`](numbers.md#size-and-sign) |
 | `min(a, b, ...)` | the smallest value; with one array, its smallest item |
 | `max(a, b, ...)` | the largest value; with one array, its largest item |
 | `clamp(x, low, high)` | `x` kept between `low` and `high` (the bounds can come in either order) |
@@ -152,13 +152,13 @@ true
 
 ## Converting values
 
-These functions convert one value, like the methods of the same job (`.toInt()`, `.toStr()`). Prefer the methods in application code. Text that isn't a number converts to `0`. To find out whether a conversion worked use `.tryAs<T>`.
+These functions convert one value. Prefer the methods in application code. Text that isn't a number converts to `0`. To find out whether a conversion worked use `.tryAs<T>`.
 
 | Function | Gives |
 | --- | --- |
 | `int(x)` | `x.toInt()` |
 | `number(x)` | `x.toNum()` |
-| `string(x)` | `x.toStr()` |
+| `string(x)` | text for display. Numbers can use scientific notation, such as `1e+21`. Use `x.toStr()` for decimal digits without an exponent |
 | `boolean(x)` | the truthiness of `x`: `false` for `false`, `0`, `""`, `null` and empty arrays and objects, `true` for anything else |
 | `array(x)` | `x.toArray()`: an array holding `x`; an `any` that is already an array is given back as it is |
 | `object(x)` | `x.toObject()` |

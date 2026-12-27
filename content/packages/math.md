@@ -321,7 +321,7 @@ true
 true false
 ```
 
-`math.isInfinite` tests for the infinities. Dividing by zero with `/` throws a `MathError` rather than returning infinity, so a `NaN` mostly comes from the math functions: `sqrt`, `log`, `asin` and `acos` outside their domains.
+`math.isInfinite` tests for either infinity. The compiler catches division by a known zero. If the divisor turns out to be zero at run time, `/` gives an infinity for a nonzero numerator and `NaN` for zero divided by zero.
 
 ## Example: grade report
 
