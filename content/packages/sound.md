@@ -125,7 +125,7 @@ raylib.runWindow(def(ms) (
 
 ## From a URL, and cleaning up
 
-`sound.fetch(url)` downloads and decodes a sound from an `http` or `https` address. `sound.isReady()` opens the audio device and tells you whether there is one, which is how a program checks before it relies on sound. `sound.close()` stops everything and releases the device, and a sound's own `close()` frees it. Using a closed sound throws a `StateError`.
+`sound.fetch(url)` downloads and decodes a sound from an `http` or `https` address. `sound.isReady()` opens the audio device and tells you whether there is one, which is how a program checks before it relies on sound. `sound.close()` stops everything and releases the device, and a sound's own `close()` frees it. Using a closed sound is a `StateError`: from OSL 31.2.0, methods that return a result, such as `play`, return it, and the others throw it.
 
 :::exercise title="Reject bad data"
 Decode the bytes `[1, 2, 3, 4]`. They aren't a sound, so the result is an error. Print its kind.

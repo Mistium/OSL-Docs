@@ -321,7 +321,7 @@ log copy.pixel(1, 1) copy.pixel(2, 1)
 
 ## Closing
 
-Images keep their pixels until the garbage collector takes them. For a large image you are done with, `pic.close()` frees them at once. Using a closed image throws a `StateError`.
+Images keep their pixels until the garbage collector takes them. For a large image you are done with, `pic.close()` frees them at once. Using a closed image is a `StateError`: from OSL 31.2.0, methods that return a result, such as `encode`, return it, and the others throw it.
 
 :::exercise title="Checkerboard"
 Make a 4 by 4 image, black and white like a checkerboard with a white pixel at 1, 1, then print the colours of the pixels at 1, 1, 2, 1 and 1, 2. Use `setPixel` and a nested loop.
