@@ -386,7 +386,7 @@
                 }
               ],
               "returns": "any",
-              "doc": "fetch returns the live value under key, or calls loader() and stores and\nreturns what it gives back when key is missing or expired. Concurrent\nfetches of one key wait for a single loader call. Throws StateError when\nthe loader fetches its own key, which would otherwise wait forever, and\nlets an error the loader throws propagate without storing anything."
+              "doc": "fetch returns the live value under key, or calls loader() and stores and\nreturns what it gives back when key is missing or expired. Concurrent\nfetches of one key wait for a single loader call. Throws StateError when\nthe loader fetches its own key, which would otherwise wait forever, and\nlets an error the loader throws propagate without storing anything. Throws\nTypeError when the live value isn't of the type the loader returns."
             },
             {
               "name": "filter",
@@ -1521,7 +1521,7 @@
             }
           ],
           "returns": "result<date.DateTime, error>",
-          "doc": "parse reads a date or date-time from text. Without a format it accepts\nISO 8601 / RFC 3339 forms: \"2024-03-01\", \"2024-03-01T12:30\",\n\"2024-03-01 12:30:05\", \"2024-03-01T12:30:05.250Z\" and\n\"2024-03-01T12:30:05+02:00\". Options: format (a layout using the same\ntokens as dt.format, such as \"DD/MM/YYYY HH:mm\"; [text] and \\x are\nliteral) and timezone (the IANA zone for text without an offset, default\n\"UTC\"). Missing fields default to the start of the period. Fails with\nParseError when text doesn't match; throws ValueError for an unknown\ntime zone or a layout token that can't be parsed (z)."
+          "doc": "parse reads a date or date-time from text. Without a format it accepts\nISO 8601 / RFC 3339 forms: \"2024-03-01\", \"2024-03-01T12:30\", \"2024-03-01\n12:30:05\", \"2024-03-01T12:30:05.250Z\" and \"2024-03-01T12:30:05+02:00\".\nOptions: format (a layout using the same tokens as dt.format, such as\n\"DD/MM/YYYY HH:mm\"; [text] and \\x are literal) and timezone (the IANA\nzone for text without an offset, default \"UTC\"). Missing fields default\nto the start of the period. Fails with ParseError when text doesn't\nmatch and ValueError for an unknown time zone; throws ValueError for a\nlayout token that can't be parsed (z)."
         }
       ],
       "constants": [
@@ -1847,15 +1847,20 @@
       "functions": [
         {
           "name": "open",
-          "signature": "db.open(path: string) -> result<*db.DB, error>",
+          "signature": "db.open(path: string, options?: {wal?: boolean, durability?: string, timeout?: number}) -> result<*db.DB, error>",
           "params": [
             {
               "name": "path",
               "type": "string"
+            },
+            {
+              "name": "options",
+              "type": "{wal?: boolean, durability?: string, timeout?: number}",
+              "optional": true
             }
           ],
           "returns": "result<*db.DB, error>",
-          "doc": "open opens the SQLite database file at path, creating it when it doesn't\nexist; \":memory:\" opens a private in-memory database. Fails with\nNotFoundError when path's directory doesn't exist, ParseError when the\nfile isn't an SQLite database, and PermissionError or IOError when it\ncan't be opened. Close the handle with db.close() when done."
+          "doc": "open opens the SQLite database file at path, creating it when it doesn't\nexist; \":memory:\" opens a private in-memory database. Options: wal turns\nthe write-ahead log on (true) or off (false) for the file; without it the\nfile keeps the mode it has. With wal: true, threads can read while another\nwrites, and writes are faster. Until close, recent changes are then in a\n-wal file beside the database, so copy it with db.DB.backup and not as a\nfile, and don't use it on a network drive or in a read-only directory.\ndurability is \"full\" (default), where a finished write survives a power\ncut, or \"normal\", which with wal makes writes much faster but lets a power\ncut lose the last few, never damaging the file. timeout is how many\nmilliseconds to wait while the database is locked (default 5000). Fails\nwith NotFoundError when path's directory doesn't exist, ParseError when the\nfile isn't an SQLite database, PermissionError or IOError when it can't be\nopened, and TimeoutError when wal can't change because the database is in\nuse. Throws ValueError for another durability, or wal: true with a path\nthat sets journal_mode. Close the handle with db.close() when done."
         }
       ],
       "constants": [],
@@ -1864,18 +1869,30 @@
           "name": "db.DB",
           "methods": [
             {
+              "name": "backup",
+              "signature": "dB.backup(path: string) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "path",
+                  "type": "string"
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "backup writes a copy of the database to a new file at path while it stays\nin use. Copying the file yourself misses the changes still in its -wal\nfile. Fails with StateError when path exists or a transaction is open, and\notherwise like db.exec."
+            },
+            {
               "name": "begin",
               "signature": "dB.begin() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "begin starts a transaction: every statement on this database runs in it\nuntil commit or rollback. Throws StateError when a transaction is already\nopen or the database is closed; fails like db.exec."
+              "doc": "begin starts a transaction: every statement this thread runs on this\ndatabase is part of it until commit or rollback. Other threads don't see\nits changes until then, and their writes wait for it to end. Prefer\ntransaction, which can't be left open; a thread that finishes without\nending its transaction has it rolled back. Fails with StateError when\nthis thread already has a transaction open or the database is closed,\nwith TimeoutError when another transaction stays open too long, and\notherwise like db.exec."
             },
             {
               "name": "close",
               "signature": "dB.close() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "close closes the database, rolling back a transaction that is still\nopen. Closing twice does nothing; any other method on a closed database\nthrows StateError."
+              "doc": "close waits for running statements, rolls back a transaction that is\nstill open and closes the database. Closing twice does nothing; any\nother method on a closed database fails with StateError."
             },
             {
               "name": "collection",
@@ -1887,7 +1904,7 @@
                 }
               ],
               "returns": "result<*db.Collection, error>",
-              "doc": "collection returns the document collection name, creating its table\n(coll_<name>) when it doesn't exist. Throws ValueError unless name is\nletters, digits, _ and -; fails like db.exec."
+              "doc": "collection returns the document collection name, creating its table\n(coll_<name>) when it doesn't exist. Fails with ValueError unless name\nis letters, digits, _ and -, and otherwise like db.exec."
             },
             {
               "name": "collections",
@@ -1906,14 +1923,14 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "columns returns the column names of table in table order, or an empty\narray when there is no such table. Throws ValueError for an invalid name;\nfails like db.exec."
+              "doc": "columns returns the column names of table in table order, or an empty\narray when there is no such table. Fails with ValueError for an invalid\nname, and otherwise like db.exec."
             },
             {
               "name": "commit",
               "signature": "dB.commit() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "commit saves the open transaction's changes. Throws StateError when no\ntransaction is open; fails like db.exec, for example with ValueError for\na deferred constraint, and the transaction is then rolled back."
+              "doc": "commit saves this thread's transaction. Fails with StateError when it\nhas none, and otherwise like db.exec, for example with ValueError for a\ndeferred constraint, and the transaction is then rolled back."
             },
             {
               "name": "count",
@@ -1934,7 +1951,7 @@
                 }
               ],
               "returns": "result<int, error>",
-              "doc": "count returns how many rows of table match the SQL condition where (with\n? placeholders bound to whereArgs); an empty where counts every row.\nThrows ValueError for an invalid table name; fails like db.exec."
+              "doc": "count returns how many rows of table match the SQL condition where (with\n? placeholders bound to whereArgs); an empty where counts every row.\nFails with ValueError for an invalid table name, and otherwise like\ndb.exec."
             },
             {
               "name": "createTable",
@@ -1950,7 +1967,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "createTable creates table, unless it already exists, with one column per\nkey of columns, whose value is the column's SQL type and constraints\n(such as \"INTEGER PRIMARY KEY\"). Columns are created in alphabetical\norder; use db.exec with CREATE TABLE to choose the order. Throws\nValueError for an invalid name or no columns and TypeError for a type\nthat isn't a string; fails like db.exec."
+              "doc": "createTable creates table, unless it already exists, with one column per\nkey of columns, whose value is the column's SQL type and constraints\n(such as \"INTEGER PRIMARY KEY\"). Columns are created in alphabetical\norder; use db.exec with CREATE TABLE to choose the order. Fails with\nValueError for an invalid name or no columns, and otherwise like\ndb.exec; throws TypeError for a type that isn't a string."
             },
             {
               "name": "delete",
@@ -1971,7 +1988,7 @@
                 }
               ],
               "returns": "result<int, error>",
-              "doc": "delete removes every row of table matching the SQL condition where (with\n? placeholders bound to whereArgs) and returns how many it removed.\nThrows ValueError for an invalid table name or an empty where; pass \"1\" to\ndelete every row. Fails like db.exec."
+              "doc": "delete removes every row of table matching the SQL condition where (with\n? placeholders bound to whereArgs) and returns how many it removed.\nFails with ValueError for an invalid table name, and throws it for an\nempty where; pass \"1\" to delete every row. Fails like db.exec."
             },
             {
               "name": "dropTable",
@@ -1983,7 +2000,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "dropTable deletes table and its rows; a table that doesn't exist is not\nan error. Throws ValueError for an invalid name; fails like db.exec."
+              "doc": "dropTable deletes table and its rows; a table that doesn't exist is not\nan error. Fails with ValueError for an invalid name, and otherwise like\ndb.exec."
             },
             {
               "name": "exec",
@@ -2037,7 +2054,7 @@
                 }
               ],
               "returns": "result<int, error>",
-              "doc": "insert adds a row to table with the columns and values of data and\nreturns its rowid. Throws ValueError for an invalid table or column name\nor empty data; fails like db.exec."
+              "doc": "insert adds a row to table with the columns and values of data and\nreturns its rowid. Fails with ValueError for an invalid table or column\nname or empty data, and otherwise like db.exec."
             },
             {
               "name": "lastInsertID",
@@ -2045,6 +2062,18 @@
               "params": [],
               "returns": "result<int, error>",
               "doc": "lastInsertID returns the rowid of the most recent successful INSERT on\nthis database, or 0. Prefer the lastInsertID of db.exec or the result of\ndb.insert, which belong to one statement. Fails like db.exec."
+            },
+            {
+              "name": "migrate",
+              "signature": "dB.migrate(steps: (string | function)[]) -> result<int, error>",
+              "params": [
+                {
+                  "name": "steps",
+                  "type": "(string | function)[]"
+                }
+              ],
+              "returns": "result<int, error>",
+              "doc": "migrate brings the database up to date with steps, the whole history of\nits schema in order, and returns how many it ran: only those this file\nhasn't had yet. A step is SQL, which may be several statements, or a\nfunction given the transaction's handle. Each runs in its own transaction,\nso one that fails changes nothing and is tried again next time. Add steps\nto the end and never edit an old one: the file remembers only how many it\nhas had, in PRAGMA user_version. Fails like db.exec for the step that\nfailed, and with StateError when the file has had more steps than there\nare. Throws TypeError for a step that is neither SQL nor a function, and\nValueError for SQL that begins or ends a transaction. A callback that\nattempts either fails the step with StateError."
             },
             {
               "name": "query",
@@ -2078,7 +2107,7 @@
                 }
               ],
               "returns": "result<object[], error>",
-              "doc": "queryMap runs an SQL query and returns its rows as objects keyed by\ncolumn name. Fails like db.exec."
+              "doc": "queryMap runs an SQL query and returns its rows as objects keyed by\ncolumn name. queryMap<User>(...) gives User values instead, checked as\njson.parse<User[]> checks them. Fails like db.exec."
             },
             {
               "name": "queryMapOne",
@@ -2095,7 +2124,7 @@
                 }
               ],
               "returns": "result<object?, error>",
-              "doc": "queryMapOne runs an SQL query and returns its first row as an object\nkeyed by column name, or null when it returns no rows. Fails like\ndb.exec."
+              "doc": "queryMapOne runs an SQL query and returns its first row as an object\nkeyed by column name, or null when it returns no rows. queryMapOne<User>(...)\ngives a User or null, checked as json.parse<User?> checks it. Fails like\ndb.exec."
             },
             {
               "name": "queryOne",
@@ -2119,7 +2148,7 @@
               "signature": "dB.rollback() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "rollback discards the open transaction's changes. Throws StateError when\nno transaction is open."
+              "doc": "rollback discards this thread's transaction. Fails with StateError when\nit has none."
             },
             {
               "name": "run",
@@ -2155,7 +2184,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "transaction runs fn(db) inside a transaction and commits it when fn\nreturns. When fn throws, the transaction is rolled back and the error\npropagates; when fn returns an error or a failed result, the transaction\nis rolled back and that error is this call's result. Throws StateError\nwhen a transaction is already open or fn commits or rolls back itself;\nfails like db.exec when the commit fails."
+              "doc": "transaction runs fn(tx) inside a transaction and commits it when fn\nreturns. tx is a handle for this transaction, which fn may also pass to\nthreads it waits for; other threads don't see its changes until it\ncommits, and their writes wait. When fn throws, the transaction is\nrolled back and the error propagates; when fn returns an error or a\nfailed result, the transaction is rolled back and that error is this\ncall's result. Fails with StateError when this thread already has a\ntransaction open or fn commits or rolls back itself, and otherwise like\ndb.begin, and like db.exec when the commit fails."
             },
             {
               "name": "update",
@@ -2180,7 +2209,7 @@
                 }
               ],
               "returns": "result<int, error>",
-              "doc": "update sets the columns in data on every row of table matching the SQL\ncondition where (with ? placeholders bound to whereArgs) and returns how\nmany rows changed. Throws ValueError for an invalid name, empty data or an\nempty where; pass \"1\" to update every row. Fails like db.exec."
+              "doc": "update sets the columns in data on every row of table matching the SQL\ncondition where (with ? placeholders bound to whereArgs) and returns how\nmany rows changed. Fails with ValueError for an invalid name or empty\ndata, and throws it for an empty where; pass \"1\" to update every row.\nFails like db.exec."
             }
           ]
         },
@@ -2329,7 +2358,7 @@
                 }
               ],
               "returns": "result<object[], error>",
-              "doc": "find returns the documents matching filter, an object such as\n{age: {$gte: 18}, role: \"admin\"} (see db.Collection.where for the\noperators). Options: sort (an object of field to \"asc\" or \"desc\", applied\nin key order), skip and limit. Throws ValueError for an unknown operator\nor a negative skip or limit; fails with ParseError for an invalid $regex\nand otherwise like db.exec."
+              "doc": "find returns the documents matching filter, an object such as {age:\n{$gte: 18}, role: \"admin\"} (see db.Collection.where for the operators).\nOptions: sort (an object of field to \"asc\" or \"desc\", applied in key\norder), skip and limit. Fails with ValueError for an unknown operator,\nParseError for an invalid $regex and otherwise like db.exec; throws\nValueError for a negative skip or limit."
             },
             {
               "name": "findByID",
@@ -2356,6 +2385,23 @@
               "doc": "findOne returns the first document matching filter, or null when none\ndoes. Fails like find."
             },
             {
+              "name": "index",
+              "signature": "collection.index(field: string, options?: {unique?: boolean}) -> result<unit, error>",
+              "params": [
+                {
+                  "name": "field",
+                  "type": "string"
+                },
+                {
+                  "name": "options",
+                  "type": "{unique?: boolean}",
+                  "optional": true
+                }
+              ],
+              "returns": "result<unit, error>",
+              "doc": "index makes finding documents by field fast, for conditions that compare\nit with a string, number or boolean (\"==\", \"<\", \"in\" and so on). field\nmay be a dot path. With the option unique: true, no two documents may\nhave the same value in it, though any number may leave it out. Making an\nindex that exists does nothing, so call this each time the program\nstarts. Existing unique indexes keep their original rules, including\nolder ones that treat true and 1, or false and 0, as duplicates.\nDocuments found through an index come in its order unless the query\nsorts them. Fails with ValueError for an empty field, or when unique is\nset and documents already share a value, and otherwise like db.exec."
+            },
+            {
               "name": "insertMany",
               "signature": "collection.insertMany(docs: array) -> result<string[], error>",
               "params": [
@@ -2365,7 +2411,7 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "insertMany stores each object in docs like insertOne and returns their\n_ids in order. Throws TypeError when an item isn't an object, before\nstoring anything; when an insert fails, the documents before it stay\nstored."
+              "doc": "insertMany stores each object in docs like insertOne, all in one\ntransaction, and returns their _ids in order. Throws TypeError when an item isn't an object, before\nstoring anything; when an _id is taken, the documents before it stay\nstored, and when the disk is full, none are."
             },
             {
               "name": "insertOne",
@@ -2664,7 +2710,7 @@
                 }
               ],
               "returns": "*db.Query",
-              "doc": "rename queues moving field to newField for apply and returns the query."
+              "doc": "rename queues moving field to newField for apply and returns the query.\nIf an existing parent of newField is not an object, both fields stay as they are."
             },
             {
               "name": "set",
@@ -3736,7 +3782,7 @@
             }
           ],
           "returns": "result<unit, error>",
-          "doc": "set sets an environment variable for this program and the processes it\nstarts. Spaces around key are ignored. Throws ValueError for an empty\nname or one containing \"=\"."
+          "doc": "set sets an environment variable for this program and the processes it\nstarts. Spaces around key are ignored. Fails with ValueError for an\nempty name or one containing \"=\"."
         },
         {
           "name": "stringify",
@@ -3760,7 +3806,7 @@
             }
           ],
           "returns": "result<unit, error>",
-          "doc": "unset removes an environment variable. Removing one that isn't set does\nnothing. Throws ValueError for an empty name or one containing \"=\"."
+          "doc": "unset removes an environment variable. Removing one that isn't set does\nnothing. Fails with ValueError for an empty name or one containing \"=\"."
         }
       ],
       "constants": [],
@@ -3915,14 +3961,14 @@
               "signature": "file.read() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "read replaces the values with the contents of the file at file.path().\nFails with NotFoundError when it doesn't exist, PermissionError or\nIOError, leaving the values unchanged. Throws StateError when the file\nhas no path."
+              "doc": "read replaces the values with the contents of the file at file.path().\nFails with NotFoundError when it doesn't exist, PermissionError or\nIOError, leaving the values unchanged. Fails with StateError when the\nfile has no path."
             },
             {
               "name": "save",
               "signature": "file.save() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "save writes the values to file.path() as .env text (see env.stringify).\nFails with NotFoundError when the directory doesn't exist, PermissionError\nor IOError. Throws StateError when the file has no path."
+              "doc": "save writes the values to file.path() as .env text (see env.stringify).\nFails with NotFoundError when the directory doesn't exist,\nPermissionError or IOError. Fails with StateError when the file has no\npath."
             },
             {
               "name": "set",
@@ -4219,7 +4265,7 @@
             }
           ],
           "returns": "result<unit, error>",
-          "doc": "copy copies a file, or a directory and everything in it, to a new path,\nkeeping permissions. Nothing is flushed. Options: overwrite (boolean,\ndefault false) replaces files that already exist at the destination;\nwithout it, an existing destination file fails with IOError. Fails with\nNotFoundError when from doesn't exist. Throws ValueError when copying a\ndirectory into itself."
+          "doc": "copy copies a file, or a directory and everything in it, to a new path,\nkeeping permissions. Nothing is flushed. Options: overwrite (boolean,\ndefault false) replaces files that already exist at the destination;\nwithout it, an existing destination file fails with IOError. Fails with\nNotFoundError when from doesn't exist. Fails with ValueError when\ncopying a directory into itself."
         },
         {
           "name": "dir",
@@ -4640,7 +4686,7 @@
             }
           ],
           "returns": "result<unit, error>",
-          "doc": "syncLater queues a file to be flushed to disk in the background, merging\nrepeated requests for the same file; fs.syncPending waits for the queue.\nIt flushes what fs.syncFile would, a directory included, and a directory\nthat can't be flushed reaches fs.syncPending as an error, but a file\nremoved before its flush is skipped. Throws ValueError for an empty path."
+          "doc": "syncLater queues a file to be flushed to disk in the background, merging\nrepeated requests for the same file; fs.syncPending waits for the queue.\nIt flushes what fs.syncFile would, a directory included, and a directory\nthat can't be flushed reaches fs.syncPending as an error, but a file\nremoved before its flush is skipped. Fails with ValueError for an empty\npath."
         },
         {
           "name": "syncPending",
@@ -4815,7 +4861,7 @@
               "signature": "file.flush() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "flush writes buffered data to the file. Throws StateError on a closed or\nread-only handle; fails with IOError."
+              "doc": "flush writes buffered data to the file. Fails with StateError on a\nclosed or read-only handle, and IOError."
             },
             {
               "name": "grep",
@@ -4827,7 +4873,7 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "grep reads the remaining lines and returns those matching a regular\nexpression. Fails with ParseError for an invalid pattern and IOError when\nreading fails. Throws StateError on a closed or write-only handle."
+              "doc": "grep reads the remaining lines and returns those matching a regular\nexpression. Fails with ParseError for an invalid pattern and IOError\nwhen reading fails. Fails with StateError on a closed or write-only\nhandle."
             },
             {
               "name": "head",
@@ -4840,7 +4886,7 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "head reads up to count lines (default 10) from the current position. Throws\nStateError on a closed or write-only handle and ValueError for a negative\ncount; fails with IOError when reading fails."
+              "doc": "head reads up to count lines (default 10) from the current position.\nFails with StateError on a closed or write-only handle and IOError when\nreading fails; throws ValueError for a negative count."
             },
             {
               "name": "lines",
@@ -4860,7 +4906,7 @@
                 }
               ],
               "returns": "result<string, error>",
-              "doc": "read reads text from the current position: everything that is left, or\nat most count bytes when count is given. At the end of the file it returns \"\".\nThrows StateError on a closed or write-only handle and ValueError for a\nnegative count; fails with IOError when reading fails."
+              "doc": "read reads text from the current position: everything that is left, or\nat most count bytes when count is given. At the end of the file it\nreturns \"\". Fails with StateError on a closed or write-only handle and\nIOError when reading fails; throws ValueError for a negative count."
             },
             {
               "name": "readBytes",
@@ -4880,7 +4926,7 @@
               "signature": "file.readLine() -> result<string, error>",
               "params": [],
               "returns": "result<string, error>",
-              "doc": "readLine reads the next line, without its line ending (\"\\n\" or \"\\r\\n\").\nFails with IOError at the end of the file, so check file.eof() first or\nloop with `for line in file.lines()`. Throws StateError on a closed or\nwrite-only handle."
+              "doc": "readLine reads the next line, without its line ending (\"\\n\" or \"\\r\\n\").\nFails with IOError at the end of the file, so check file.eof() first or\nloop with `for line in file.lines()`. Fails with StateError on a closed\nor write-only handle."
             },
             {
               "name": "seek",
@@ -4897,7 +4943,7 @@
                 }
               ],
               "returns": "result<int, error>",
-              "doc": "seek moves the read and write cursor and returns its new position, where\n1 is the first byte of the file. From \"start\" (the default) offset is the\nposition to move to, so seek(1) rewinds; from \"current\" or \"end\" it is a\nsigned distance, so seek(-5, \"end\") is five bytes before the end and\nseek(0, \"end\") is just after the last byte. Buffered writes are flushed\nfirst. Throws StateError on a closed handle and ValueError for another\norigin. Fails with ValueError for a position before the first byte or\npast the largest one a file can have, or IOError."
+              "doc": "seek moves the read and write cursor and returns its new position, where\n1 is the first byte of the file. From \"start\" (the default) offset is\nthe position to move to, so seek(1) rewinds; from \"current\" or \"end\" it\nis a signed distance, so seek(-5, \"end\") is five bytes before the end\nand seek(0, \"end\") is just after the last byte. Buffered writes are\nflushed first. Fails with StateError on a closed handle; throws\nValueError for another origin. Fails with ValueError for a position\nbefore the first byte or past the largest one a file can have, or\nIOError."
             },
             {
               "name": "tail",
@@ -4910,7 +4956,7 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "tail reads the last count lines (default 10) of the whole file, without\nmoving the read position. Throws StateError on a closed or write-only\nhandle and ValueError for a negative count; fails with IOError."
+              "doc": "tail reads the last count lines (default 10) of the whole file, without\nmoving the read position. Fails with StateError on a closed or\nwrite-only handle, and IOError; throws ValueError for a negative count."
             },
             {
               "name": "write",
@@ -4922,7 +4968,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "write writes data at the current position: a string, a byte[] or an\narray of whole numbers from 0 to 255; other values are written as their\nstring form. Writes are buffered until file.flush() or file.close().\nThrows StateError on a closed or read-only handle; fails with IOError."
+              "doc": "write writes data at the current position: a string, a byte[] or an\narray of whole numbers from 0 to 255; other values are written as their\nstring form. Writes are buffered until file.flush() or file.close().\nFails with StateError on a closed or read-only handle, and IOError."
             }
           ]
         }
@@ -5550,7 +5596,7 @@
               "name": "close",
               "signature": "image.close()",
               "params": [],
-              "doc": "close releases the image's pixels. Closing twice does nothing; any other\nmethod of a closed image throws StateError."
+              "doc": "close releases the image's pixels. Closing twice does nothing; on a\nclosed image a method that returns a result fails with StateError and any\nother throws it."
             },
             {
               "name": "colorProfile",
@@ -5665,7 +5711,7 @@
                 }
               ],
               "returns": "result<byte[], error>",
-              "doc": "encode returns the image encoded as format: \"png\", \"jpeg\" (or \"jpg\"),\n\"gif\", \"bmp\" or \"tiff\" (or \"tif\"). PNG and JPEG embed the color profile.\nGIF keeps the exact colors of images with up to 256 of them, and otherwise\ndithers to a fixed palette; pixels under 50% opacity become transparent.\nOptions: quality (JPEG only, 1-100, default 90).\n\nFails with UnsupportedError for WebP, AVIF, HEIC, JPEG XL, ICO and QOI,\nwhich can't be encoded. Throws ValueError for an unknown format or a\nquality outside 1-100."
+              "doc": "encode returns the image encoded as format: \"png\", \"jpeg\" (or \"jpg\"),\n\"gif\", \"bmp\" or \"tiff\" (or \"tif\"). PNG and JPEG embed the color profile.\nGIF keeps the exact colors of images with up to 256 of them, and otherwise\ndithers to a fixed palette; pixels under 50% opacity become transparent.\nOptions: quality (JPEG only, 1-100, default 90).\n\nFails with UnsupportedError for WebP, AVIF, HEIC, JPEG XL, ICO and QOI,\nwhich can't be encoded. Fails with ValueError for an unknown format;\nthrows ValueError for a quality outside 1-100."
             },
             {
               "name": "fill",
@@ -5947,7 +5993,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "save encodes the image and writes it to path, choosing the format from the\nfile extension (.png, .jpg, .jpeg, .gif, .bmp, .tif or .tiff) unless the\nformat option names one. Options: format, and quality (JPEG only, 1-100,\ndefault 90).\n\nFails with NotFoundError, PermissionError or IOError when the file can't\nbe written, and UnsupportedError as encode does. Throws ValueError when\nthe format can't be told from path or is unknown."
+              "doc": "save encodes the image and writes it to path, choosing the format from the\nfile extension (.png, .jpg, .jpeg, .gif, .bmp, .tif or .tiff) unless the\nformat option names one. Options: format, and quality (JPEG only, 1-100,\ndefault 90).\n\nFails with NotFoundError, PermissionError or IOError when the file can't\nbe written, and UnsupportedError as encode does. Fails with ValueError\nwhen the format can't be told from path or is unknown."
             },
             {
               "name": "setColorProfile",
@@ -6540,7 +6586,7 @@
               "signature": "stream.close() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "close closes the file. Closing twice is a no-op, and every other method\nthrows StateError afterwards. Fails with IOError if the file can't be\nclosed cleanly."
+              "doc": "close closes the file. Closing twice is a no-op, and afterwards skip and\nreadObject fail with StateError and events throws it. Fails with IOError\nif the file can't be closed cleanly."
             },
             {
               "name": "events",
@@ -6560,14 +6606,14 @@
                 }
               ],
               "returns": "result<object, error>",
-              "doc": "readObject reads the next value, which must be an object whose values\nare all strings, numbers, booleans or null, and returns it. Options:\nmaxKeys (fail when the object has more keys; no limit by default) and\nstringsOnly (require every value to be a string; default false). Fails\nwith ParseError when the next value is not such an object or the JSON is\nmalformed, and ValueError when it has more than maxKeys keys. Throws\nStateError once the stream is closed."
+              "doc": "readObject reads the next value, which must be an object whose values\nare all strings, numbers, booleans or null, and returns it. Options:\nmaxKeys (fail when the object has more keys; no limit by default) and\nstringsOnly (require every value to be a string; default false). Fails\nwith ParseError when the next value is not such an object or the JSON is\nmalformed, and ValueError when it has more than maxKeys keys. Fails with\nStateError once the stream is closed."
             },
             {
               "name": "skip",
               "signature": "stream.skip() -> result<boolean, error>",
               "params": [],
               "returns": "result<boolean, error>",
-              "doc": "skip skips the next value, however deeply nested, without decoding it,\nand reports whether there was one: false at the end of the document or\nwhen the next token closes the enclosing object or array. After a \"key\"\nevent it skips that key's value. Fails with ParseError for malformed\nJSON and throws StateError once the stream is closed."
+              "doc": "skip skips the next value, however deeply nested, without decoding it,\nand reports whether there was one: false at the end of the document or\nwhen the next token closes the enclosing object or array. After a \"key\"\nevent it skips that key's value. Fails with ParseError for malformed\nJSON and StateError once the stream is closed."
             }
           ]
         }
@@ -6618,7 +6664,7 @@
             }
           ],
           "returns": "result<string, error>",
-          "doc": "create signs claims into a token with secret. It adds iat, the time it\nwas issued in unix seconds, unless claims has one, and leaves claims\nitself unchanged. Options: expiresIn, the token's lifetime in\nmilliseconds, which sets exp; and algorithm, \"HS256\" (the default),\n\"HS384\" or \"HS512\". secret is at least as long as the algorithm's hash:\n32 bytes for HS256, 48 for HS384 and 64 for HS512, such as\ncrypto.randomHex(32); a shorter one fails with ValueError. Throws\nValueError for a bad option or claims that can't be written as JSON."
+          "doc": "create signs claims into a token with secret. It adds iat, the time it\nwas issued in unix seconds, unless claims has one, and leaves claims\nitself unchanged. Options: expiresIn, the token's lifetime in\nmilliseconds, which sets exp; and algorithm, \"HS256\" (the default),\n\"HS384\" or \"HS512\". secret is at least as long as the algorithm's hash:\n32 bytes for HS256, 48 for HS384 and 64 for HS512, such as\ncrypto.randomHex(32); a shorter one fails with ValueError. Fails with\nValueError for claims that can't be written as JSON; throws ValueError\nfor a bad option."
         },
         {
           "name": "decode",
@@ -7502,13 +7548,13 @@
                 }
               ],
               "returns": "result<any, error>",
-              "doc": "call calls the global Lua function name with args and returns its first\nresult, or null. Uses the state's timeout. Fails with NotFoundError when\nname isn't a function, and otherwise like state.run. Throws StateError\nafter close."
+              "doc": "call calls the global Lua function name with args and returns its first\nresult, or null. Uses the state's timeout. Fails with NotFoundError when\nname isn't a function, and otherwise like state.run. Fails with\nStateError after close."
             },
             {
               "name": "close",
               "signature": "state.close()",
               "params": [],
-              "doc": "close shuts the interpreter down. Closing twice does nothing; any other\nmethod throws StateError afterwards."
+              "doc": "close shuts the interpreter down. Closing twice does nothing; afterwards a\nmethod that returns a result fails with StateError and any other throws it."
             },
             {
               "name": "eval",
@@ -7525,7 +7571,7 @@
                 }
               ],
               "returns": "result<any, error>",
-              "doc": "eval runs Lua code in this state and returns its value, like lua.eval.\nThrows StateError after close."
+              "doc": "eval runs Lua code in this state and returns its value, like lua.eval.\nFails with StateError after close."
             },
             {
               "name": "evalFile",
@@ -7542,7 +7588,7 @@
                 }
               ],
               "returns": "result<any, error>",
-              "doc": "evalFile runs a Lua file in this state and returns what it returns, or\nnull. Fails like state.runFile. Throws StateError after close."
+              "doc": "evalFile runs a Lua file in this state and returns what it returns, or\nnull. Fails like state.runFile. Fails with StateError after close."
             },
             {
               "name": "get",
@@ -7586,7 +7632,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "run runs Lua code in this state, so the globals it sets stay for later\ncalls. Option: timeout in milliseconds, by default the state's. Fails\nwith ParseError, TimeoutError, ValueError or RuntimeError like\nlua.run; an error thrown by a registered OSL function keeps its kind.\nThrows StateError after close."
+              "doc": "run runs Lua code in this state, so the globals it sets stay for later\ncalls. Option: timeout in milliseconds, by default the state's. Fails\nwith ParseError, TimeoutError, ValueError or RuntimeError like lua.run;\nan error thrown by a registered OSL function keeps its kind. Fails with\nStateError after close."
             },
             {
               "name": "runFile",
@@ -7603,7 +7649,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "runFile runs a Lua file in this state. Option: timeout in milliseconds,\nby default the state's. Fails with NotFoundError or IOError when the\nfile can't be read, and otherwise like state.run. Throws StateError\nafter close."
+              "doc": "runFile runs a Lua file in this state. Option: timeout in milliseconds,\nby default the state's. Fails with NotFoundError or IOError when the\nfile can't be read, and otherwise like state.run. Fails with StateError\nafter close."
             },
             {
               "name": "set",
@@ -9031,7 +9077,7 @@
                 }
               ],
               "returns": "result<string, error>",
-              "doc": "read waits for data and returns up to maxBytes bytes of it as a string.\nOnce the peer has closed the connection and everything it sent has been\nread, it fails with StateError, so a read loop ends with\n`string chunk = conn.read(4096) catch (err) ( break )`. Options: timeout\n(milliseconds to wait for data; by default it waits indefinitely). Fails\nwith TimeoutError when the timeout passes and NetworkError when the\nconnection breaks. Throws ValueError when maxBytes is less than 1 and\nStateError on a connection closed with close(). Reads are capped at 16 MiB."
+              "doc": "read waits for data and returns up to maxBytes bytes of it as a string.\nOnce the peer has closed the connection and everything it sent has been\nread, it fails with StateError, so a read loop ends with `string chunk =\nconn.read(4096) catch (err) ( break )`. Options: timeout (milliseconds\nto wait for data; by default it waits indefinitely). Fails with\nTimeoutError when the timeout passes and NetworkError when the\nconnection breaks. Fails with StateError on a connection closed with\nclose(); throws ValueError when maxBytes is less than 1. Reads are\ncapped at 16 MiB."
             },
             {
               "name": "readBytes",
@@ -9072,7 +9118,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "write sends data, a string or byte[], in full. Options: timeout\n(milliseconds; by default it waits indefinitely). Fails with TimeoutError\nwhen the timeout passes and NetworkError when the connection breaks.\nThrows TypeError for other data types and StateError on a closed\nconnection."
+              "doc": "write sends data, a string or byte[], in full. Options: timeout\n(milliseconds; by default it waits indefinitely). Fails with\nTimeoutError when the timeout passes and NetworkError when the\nconnection breaks. Fails with StateError on a closed connection; throws\nTypeError for other data types."
             }
           ]
         },
@@ -9084,7 +9130,7 @@
               "signature": "listener.accept() -> result<*net.TCPConn, error>",
               "params": [],
               "returns": "result<*net.TCPConn, error>",
-              "doc": "accept waits for the next incoming connection and returns it. Fails with\nStateError when the listener is closed while waiting, which is how another\nthread stops an accept loop. Throws StateError when the listener was\nalready closed."
+              "doc": "accept waits for the next incoming connection and returns it. Fails with\nStateError when the listener is closed while waiting, which is how\nanother thread stops an accept loop. Fails with StateError when the\nlistener was already closed."
             },
             {
               "name": "close",
@@ -9167,7 +9213,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "write sends data, a string or byte[], as one datagram to address, such as\n\"127.0.0.1:9000\". Fails with NotFoundError when the host doesn't resolve,\nValueError for a malformed address and NetworkError when sending fails.\nThrows TypeError for other data types and StateError on a closed socket."
+              "doc": "write sends data, a string or byte[], as one datagram to address, such\nas \"127.0.0.1:9000\". Fails with NotFoundError when the host doesn't\nresolve, ValueError for a malformed address and NetworkError when\nsending fails. Fails with StateError on a closed socket; throws\nTypeError for other data types."
             }
           ]
         }
@@ -10259,7 +10305,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "archive archives (true) or unarchives (false) the thread. Throws\nStateError on a channel handle."
+              "doc": "archive archives (true) or unarchives (false) the thread. Fails with\nStateError on a channel handle."
             },
             {
               "name": "client",
@@ -10328,14 +10374,14 @@
               "signature": "channel.join() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "join joins the thread. Throws StateError on a channel handle."
+              "doc": "join joins the thread. Fails with StateError on a channel handle."
             },
             {
               "name": "leave",
               "signature": "channel.leave() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "leave leaves the thread. Throws StateError on a channel handle."
+              "doc": "leave leaves the thread. Fails with StateError on a channel handle."
             },
             {
               "name": "listThreads",
@@ -10360,7 +10406,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "lock locks (true) or unlocks (false) the thread. Throws StateError on a\nchannel handle."
+              "doc": "lock locks (true) or unlocks (false) the thread. Fails with StateError\non a channel handle."
             },
             {
               "name": "markRead",
@@ -10459,7 +10505,7 @@
               "signature": "channel.pinThread() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "pinThread pins the thread in its channel. Throws StateError on a channel handle."
+              "doc": "pinThread pins the thread in its channel. Fails with StateError on a\nchannel handle."
             },
             {
               "name": "pinned",
@@ -10473,7 +10519,7 @@
               "signature": "channel.remove() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "remove deletes the thread. Throws StateError on a channel handle."
+              "doc": "remove deletes the thread. Fails with StateError on a channel handle."
             },
             {
               "name": "rename",
@@ -10485,7 +10531,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "rename renames the thread. Throws StateError on a channel handle."
+              "doc": "rename renames the thread. Fails with StateError on a channel handle."
             },
             {
               "name": "search",
@@ -10531,7 +10577,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "setTags replaces the thread's tags (names or ids). Throws StateError on a\nchannel handle."
+              "doc": "setTags replaces the thread's tags (names or ids). Fails with StateError\non a channel handle."
             },
             {
               "name": "threadID",
@@ -10571,7 +10617,7 @@
               "signature": "channel.unpinThread() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "unpinThread unpins the thread. Throws StateError on a channel handle."
+              "doc": "unpinThread unpins the thread. Fails with StateError on a channel\nhandle."
             },
             {
               "name": "useSlash",
@@ -12136,7 +12182,7 @@
             }
           ],
           "returns": "result<*pdf.Document, error>",
-          "doc": "mergeFiles returns a new document with the pages of each PDF at paths in\norder, keeping each page's size. The files must have been written by this\npackage. Fails, naming the file, with the errors of pdf.decodeFile. Throws\nValueError when paths is empty."
+          "doc": "mergeFiles returns a new document with the pages of each PDF at paths in\norder, keeping each page's size. The files must have been written by\nthis package. Fails, naming the file, with the errors of pdf.decodeFile.\nFails with ValueError when paths is empty."
         },
         {
           "name": "new",
@@ -14947,7 +14993,7 @@
             }
           ],
           "returns": "result<*raylib.Texture, error>",
-          "doc": "textureFromImage uploads an img.Image from std:img to the GPU as a\ntexture, so anything drawn with img can be shown in the window. Later\nchanges to the image don't reach the texture. Options: premultiplied, as\nfor Image.toTexture. Fails with StateError when no window is open; throws\nStateError when the image is closed and TypeError for null."
+          "doc": "textureFromImage uploads an img.Image from std:img to the GPU as a\ntexture, so anything drawn with img can be shown in the window. Later\nchanges to the image don't reach the texture. Options: premultiplied, as\nfor Image.toTexture. Fails with StateError when no window is open or the\nimage is closed; throws TypeError for null."
         },
         {
           "name": "useFont",
@@ -15110,7 +15156,7 @@
               "name": "close",
               "signature": "image.close()",
               "params": [],
-              "doc": "close frees the image's memory. Closing twice does nothing; any other use\nafterwards throws StateError."
+              "doc": "close frees the image's memory. Closing twice does nothing; afterwards\na method that returns a result fails with StateError and any other throws it."
             },
             {
               "name": "height",
@@ -15143,7 +15189,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "save writes the image to a file (PNG by extension), alpha included.\nFails with IOError when the file can't be written; throws StateError when\nthe image is closed."
+              "doc": "save writes the image to a file (PNG by extension), alpha included.\nFails with IOError when the file can't be written and StateError when\nthe image is closed."
             },
             {
               "name": "toImage",
@@ -15163,7 +15209,7 @@
                 }
               ],
               "returns": "result<*raylib.Texture, error>",
-              "doc": "toTexture uploads the image to the GPU as a texture. Options:\npremultiplied (multiply color by alpha first, for drawing inside\nraylib.blend(\"premultiplied\", ...); linear filtering of such a texture\ndoesn't darken the edges of transparent areas). Fails with StateError\nwhen no window is open; throws StateError when the image is closed."
+              "doc": "toTexture uploads the image to the GPU as a texture. Options:\npremultiplied (multiply color by alpha first, for drawing inside\nraylib.blend(\"premultiplied\", ...); linear filtering of such a texture\ndoesn't darken the edges of transparent areas). Fails with StateError\nwhen no window is open or the image is closed."
             },
             {
               "name": "width",
@@ -15398,7 +15444,7 @@
               "name": "close",
               "signature": "shader.close()",
               "params": [],
-              "doc": "close frees the shader. Closing twice does nothing; any other use\nafterwards throws StateError."
+              "doc": "close frees the shader. Closing twice does nothing; afterwards\na method that returns a result fails with StateError and any other throws it."
             },
             {
               "name": "drawFullscreen",
@@ -15473,7 +15519,7 @@
               "name": "close",
               "signature": "renderTexture.close()",
               "params": [],
-              "doc": "close frees the render texture, and the textures texture() returned with\nit. Closing twice does nothing; any other use afterwards throws\nStateError."
+              "doc": "close frees the render texture, and the textures texture() returned with\nit. Closing twice does nothing; afterwards save fails with StateError and\nany other method throws it."
             },
             {
               "name": "drawAt",
@@ -15515,7 +15561,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "save writes the render texture's contents to an image file (PNG by\nextension), the right way up and fully opaque. Fails with IOError when\nthe file can't be written; throws StateError when the render texture is\nclosed."
+              "doc": "save writes the render texture's contents to an image file (PNG by\nextension), the right way up and fully opaque. Fails with IOError when\nthe file can't be written and StateError when the render texture is\nclosed."
             },
             {
               "name": "texture",
@@ -20989,7 +21035,7 @@
                 }
               ],
               "returns": "result<byte[], error>",
-              "doc": "download returns the contents of the object key. Fails with NotFoundError\nwhen there is no such object, PermissionError when access is denied,\nNetworkError or TimeoutError when the service can't be reached, and\nRuntimeError for any other error response. Throws ValueError for an empty\nkey."
+              "doc": "download returns the contents of the object key. Fails with\nNotFoundError when there is no such object, PermissionError when access\nis denied, NetworkError or TimeoutError when the service can't be\nreached, and RuntimeError for any other error response. Fails with\nValueError for an empty key."
             },
             {
               "name": "downloadFile",
@@ -21069,7 +21115,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "upload stores data, a string or byte[], as the object key, replacing any\nobject already there. Options: contentType (default\n\"application/octet-stream\"), contentEncoding (such as \"gzip\") and\ncacheControl. Fails with PermissionError when the credentials are refused,\nNetworkError or TimeoutError when the service can't be reached, and\nRuntimeError for any other error response. Throws ValueError for an empty\nkey and TypeError for other data types."
+              "doc": "upload stores data, a string or byte[], as the object key, replacing any\nobject already there. Options: contentType (default\n\"application/octet-stream\"), contentEncoding (such as \"gzip\") and\ncacheControl. Fails with PermissionError when the credentials are\nrefused, NetworkError or TimeoutError when the service can't be reached,\nand RuntimeError for any other error response. Fails with ValueError for\nan empty key; throws TypeError for other data types."
             },
             {
               "name": "uploadFile",
@@ -21111,7 +21157,7 @@
             }
           ],
           "returns": "result<*save.Store, error>",
-          "doc": "open returns the store for an app, creating its directory\n~/.osl/apps/<appName> if needed. Throws ValueError when appName isn't a\nplain file name; fails with NotFoundError when the home directory isn't\nknown, PermissionError or IOError."
+          "doc": "open returns the store for an app, creating its directory\n~/.osl/apps/<appName> if needed. Fails with ValueError when appName\nisn't a plain file name, NotFoundError when the home directory isn't\nknown, PermissionError or IOError."
         }
       ],
       "constants": [],
@@ -21136,7 +21182,7 @@
                 }
               ],
               "returns": "result<string, error>",
-              "doc": "get returns the text stored under name. Fails with NotFoundError when\nthere is no such item. Throws ValueError for an invalid name."
+              "doc": "get returns the text stored under name. Fails with NotFoundError when\nthere is no such item. Fails with ValueError for an invalid name."
             },
             {
               "name": "has",
@@ -21179,7 +21225,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "remove deletes an item. Fails with NotFoundError when there is no such\nitem. Throws ValueError for an invalid name."
+              "doc": "remove deletes an item. Fails with NotFoundError when there is no such\nitem. Fails with ValueError for an invalid name."
             },
             {
               "name": "set",
@@ -21195,7 +21241,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "set stores text under name, replacing any earlier value atomically.\nThrows ValueError for an invalid name; fails with PermissionError or\nIOError."
+              "doc": "set stores text under name, replacing any earlier value atomically.\nFails with ValueError for an invalid name, PermissionError or IOError."
             }
           ]
         }
@@ -21621,7 +21667,7 @@
             }
           ],
           "returns": "result<string, error>",
-          "doc": "inc returns version with part (\"major\", \"minor\" or \"patch\") increased\nand the lower parts, prerelease and build cleared. Fails with ParseError\nwhen version is not a semantic version; throws ValueError for any other\npart."
+          "doc": "inc returns version with part (\"major\", \"minor\" or \"patch\") increased\nand the lower parts, prerelease and build cleared. Fails with ParseError\nwhen version is not a semantic version and OverflowError when the new\ncomponent would not fit an int. Throws ValueError for any other part."
         },
         {
           "name": "isValid",
@@ -21952,7 +21998,7 @@
                 }
               ],
               "returns": "boolean",
-              "doc": "accepts reports whether the Accept header allows mediaType; true when\nthe header is missing or accepts */*."
+              "doc": "accepts reports whether the most specific matching Accept range allows\nmediaType. A missing or empty header allows any type."
             },
             {
               "name": "addHeader",
@@ -22603,7 +22649,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "upgrade hands the request to a std:ws server, which takes over the\nconnection. Fails with ValueError, after answering 400, when the request\nisn't a WebSocket upgrade. Throws StateError when a response was already\nwritten."
+              "doc": "upgrade hands the request to a std:ws server, which takes over the\nconnection. Fails with ValueError, after answering 400, when the request\nisn't a WebSocket upgrade. Fails with StateError when a response was\nalready written."
             },
             {
               "name": "userAgent",
@@ -22808,7 +22854,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "run serves the router on address, such as \":8080\" or \"127.0.0.1:3000\",\nand blocks until stop() is called; run it in a thread to keep going.\nFails with NetworkError when the address can't be bound, and with\nStateError when starting here would deadlock. Throws StateError when the\nrouter is already running."
+              "doc": "run serves the router on address, such as \":8080\" or \"127.0.0.1:3000\",\nand blocks until stop() is called; run it in a thread to keep going.\nFails with NetworkError when the address can't be bound, and with\nStateError when starting here would deadlock. Fails with StateError when\nthe router is already running."
             },
             {
               "name": "runTLS",
@@ -22828,7 +22874,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "runTLS is run over HTTPS with the certificate and key in the given PEM\nfiles. Fails with NotFoundError or IOError when they can't be read, and\nwith StateError when starting here would deadlock. Throws StateError when\nthe router is already running."
+              "doc": "runTLS is run over HTTPS with the certificate and key in the given PEM\nfiles. Fails with NotFoundError or IOError when they can't be read, and\nwith StateError when starting here would deadlock. Fails with StateError\nwhen the router is already running."
             },
             {
               "name": "start",
@@ -22840,7 +22886,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "start serves the router on address like run, but returns as soon as it\nis listening, so the program goes on, for example to open a window. The\nserver stops with stop(), or when the program ends. Fails with\nNetworkError when the address can't be bound, and with StateError when\nstarting here would deadlock. Throws StateError when the router is\nalready running."
+              "doc": "start serves the router on address like run, but returns as soon as it\nis listening, so the program goes on, for example to open a window. The\nserver stops with stop(), or when the program ends. Fails with\nNetworkError when the address can't be bound, and with StateError when\nstarting here would deadlock. Fails with StateError when the router is\nalready running."
             },
             {
               "name": "static",
@@ -23082,7 +23128,7 @@
               "name": "close",
               "signature": "sound.close()",
               "params": [],
-              "doc": "close stops the sound and frees it. Closing it again does nothing; any\nother use afterwards throws StateError."
+              "doc": "close stops the sound and frees it. Closing it again does nothing;\nafterwards a method that returns a result fails with StateError and any other\nthrows it."
             },
             {
               "name": "duration",
@@ -23137,7 +23183,7 @@
               "signature": "sound.play() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "play starts the sound from its position, or resumes it when paused.\nPlaying a sound that is already playing does nothing. Fails with IOError\nwhen no audio output device can be opened; throws StateError when the\nsound is closed."
+              "doc": "play starts the sound from its position, or resumes it when paused.\nPlaying a sound that is already playing does nothing. Fails with IOError\nwhen no audio output device can be opened and StateError when the sound\nis closed."
             },
             {
               "name": "position",
@@ -23169,7 +23215,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "seek moves playback to ms milliseconds from the start, whether or not the\nsound is playing. Throws ValueError outside 0 to duration() and\nStateError when the sound is closed."
+              "doc": "seek moves playback to ms milliseconds from the start, whether or not\nthe sound is playing. Fails with ValueError outside 0 to duration() and\nStateError when the sound is closed."
             },
             {
               "name": "setPan",
@@ -23358,7 +23404,7 @@
                 }
               ],
               "returns": "result<*ssh.Tunnel, error>",
-              "doc": "forward listens on localAddress (such as \"127.0.0.1:8080\", or port 0\nfor any free port) and forwards every connection to it through the SSH\nserver to remoteAddress (such as \"db.internal:5432\"). It returns a Tunnel;\ntunnel.localAddr() tells the address it listens on. Connections the\nserver can't make are closed. The tunnel closes with the client. Fails\nwith NetworkError or PermissionError when localAddress can't be used.\nThrows StateError on a closed client."
+              "doc": "forward listens on localAddress (such as \"127.0.0.1:8080\", or port 0 for\nany free port) and forwards every connection to it through the SSH\nserver to remoteAddress (such as \"db.internal:5432\"). It returns a\nTunnel; tunnel.localAddr() tells the address it listens on. Connections\nthe server can't make are closed. The tunnel closes with the client.\nFails with NetworkError or PermissionError when localAddress can't be\nused. Fails with StateError on a closed client."
             },
             {
               "name": "isConnected",
@@ -23382,14 +23428,14 @@
                 }
               ],
               "returns": "result<{code: int, ok: boolean, stderr: string, stdout: string, truncated: boolean}, error>",
-              "doc": "run runs command through the remote user's shell and returns\n{ok, code, stdout, stderr, truncated}. Options: timeout (milliseconds),\nmaxOutput (bytes per stream, default 16 MiB), input and check. Fails with\nTimeoutError or NetworkError; throws StateError on a closed client."
+              "doc": "run runs command through the remote user's shell and returns {ok, code,\nstdout, stderr, truncated}. Options: timeout (milliseconds), maxOutput\n(bytes per stream, default 16 MiB), input and check. Fails with\nTimeoutError or NetworkError, and with StateError on a closed client."
             },
             {
               "name": "sftp",
               "signature": "client.sftp() -> result<*ssh.SFTP, error>",
               "params": [],
               "returns": "result<*ssh.SFTP, error>",
-              "doc": "sftp opens an SFTP session on the connection and returns an SFTP handle\nto read, write, list and manage remote files, named like the std:fs\nfunctions. Close it when done; it also closes with the client. Fails\nwith UnsupportedError when the server has no SFTP and NetworkError when\nthe connection breaks. Throws StateError on a closed client."
+              "doc": "sftp opens an SFTP session on the connection and returns an SFTP handle\nto read, write, list and manage remote files, named like the std:fs\nfunctions. Close it when done; it also closes with the client. Fails\nwith UnsupportedError when the server has no SFTP and NetworkError when\nthe connection breaks. Fails with StateError on a closed client."
             },
             {
               "name": "start",
@@ -23401,7 +23447,7 @@
                 }
               ],
               "returns": "result<*ssh.Session, error>",
-              "doc": "start starts command on the server and returns a Session to talk to it:\nwrite sends input, read returns output as it arrives (stdout and stderr\ntogether), wait waits for the exit code. Fails with NetworkError when the\nconnection breaks. Throws StateError on a closed client."
+              "doc": "start starts command on the server and returns a Session to talk to it:\nwrite sends input, read returns output as it arrives (stdout and stderr\ntogether), wait waits for the exit code. Fails with NetworkError when\nthe connection breaks. Fails with StateError on a closed client."
             },
             {
               "name": "upload",
@@ -23417,7 +23463,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "upload copies the local file at localPath to remotePath over SFTP,\nreplacing it. Fails with NotFoundError or PermissionError for either\nside, IOError when localPath isn't a regular file, and UnsupportedError\nwhen the server has no SFTP. Throws StateError on a closed client."
+              "doc": "upload copies the local file at localPath to remotePath over SFTP,\nreplacing it. Fails with NotFoundError or PermissionError for either\nside, IOError when localPath isn't a regular file, and UnsupportedError\nwhen the server has no SFTP. Fails with StateError on a closed client."
             }
           ]
         },
@@ -23447,7 +23493,7 @@
                 }
               ],
               "returns": "result<string, error>",
-              "doc": "read waits for output and returns the next chunk (stdout and stderr\ntogether, as they arrive). Once the command has exited and all of its\noutput has been read, it fails with StateError, so a read loop ends with\n`string chunk = session.read() catch (err) ( break )`. Options: timeout\n(milliseconds to wait; by default it waits indefinitely). Fails with\nTimeoutError when the timeout passes. Throws StateError on a closed\nsession."
+              "doc": "read waits for output and returns the next chunk (stdout and stderr\ntogether, as they arrive). Once the command has exited and all of its\noutput has been read, it fails with StateError, so a read loop ends with\n`string chunk = session.read() catch (err) ( break )`. Options: timeout\n(milliseconds to wait; by default it waits indefinitely). Fails with\nTimeoutError when the timeout passes. Fails with StateError on a closed\nsession."
             },
             {
               "name": "wait",
@@ -23466,7 +23512,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "write sends data to the command's stdin: a string (its UTF-8 bytes), a\nbyte[] or an array of whole numbers from 0 to 255. Fails with\nNetworkError when the connection breaks or StateError once input is\nclosed. Throws StateError on a closed session."
+              "doc": "write sends data to the command's stdin: a string (its UTF-8 bytes), a\nbyte[] or an array of whole numbers from 0 to 255. Fails with\nNetworkError when the connection breaks or StateError once input is\nclosed. Fails with StateError on a closed session."
             }
           ]
         },
@@ -23536,7 +23582,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "mkdir creates a remote directory. Options: recursive (boolean, default\nfalse) also creates missing parents and succeeds when the directory\nalready exists. Fails with NotFoundError when a parent is missing\n(without recursive), IOError when path already exists, or\nPermissionError. Throws StateError once the SFTP session is closed."
+              "doc": "mkdir creates a remote directory. Options: recursive (boolean, default\nfalse) also creates missing parents and succeeds when the directory\nalready exists. Fails with NotFoundError when a parent is missing\n(without recursive), IOError when path already exists, or\nPermissionError. Fails with StateError once the SFTP session is closed."
             },
             {
               "name": "readDir",
@@ -23548,7 +23594,7 @@
                 }
               ],
               "returns": "result<string[], error>",
-              "doc": "readDir lists the names of the entries in a remote directory, sorted by\nname. Fails with NotFoundError when the directory doesn't exist,\nPermissionError, or IOError when path isn't a directory. Throws\nStateError once the SFTP session is closed."
+              "doc": "readDir lists the names of the entries in a remote directory, sorted by\nname. Fails with NotFoundError when the directory doesn't exist,\nPermissionError, or IOError when path isn't a directory. Fails with\nStateError once the SFTP session is closed."
             },
             {
               "name": "readFile",
@@ -23560,7 +23606,7 @@
                 }
               ],
               "returns": "result<string, error>",
-              "doc": "readFile reads a whole remote file as text. Fails with NotFoundError when\nthe file doesn't exist, PermissionError when it can't be read, and\nIOError or NetworkError for anything else. Throws StateError once the\nSFTP session is closed."
+              "doc": "readFile reads a whole remote file as text. Fails with NotFoundError\nwhen the file doesn't exist, PermissionError when it can't be read, and\nIOError or NetworkError for anything else. Fails with StateError once\nthe SFTP session is closed."
             },
             {
               "name": "readFileBytes",
@@ -23584,7 +23630,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "remove deletes a remote file, or a directory and everything in it, like\nfs.remove. A symlink is removed, not its target. Removing a path that\ndoesn't exist does nothing. Fails with PermissionError or IOError when\nsomething can't be deleted. Throws StateError once the SFTP session is\nclosed."
+              "doc": "remove deletes a remote file, or a directory and everything in it, like\nfs.remove. A symlink is removed, not its target. Removing a path that\ndoesn't exist does nothing. Fails with PermissionError or IOError when\nsomething can't be deleted. Fails with StateError once the SFTP session\nis closed."
             },
             {
               "name": "rename",
@@ -23600,7 +23646,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "rename moves or renames a remote file or directory, replacing an\nexisting file at to when the server supports it (OpenSSH does). Fails\nwith NotFoundError when from doesn't exist, PermissionError, or IOError.\nThrows StateError once the SFTP session is closed."
+              "doc": "rename moves or renames a remote file or directory, replacing an\nexisting file at to when the server supports it (OpenSSH does). Fails\nwith NotFoundError when from doesn't exist, PermissionError, or IOError.\nFails with StateError once the SFTP session is closed."
             },
             {
               "name": "stat",
@@ -23612,7 +23658,7 @@
                 }
               ],
               "returns": "result<{ext: string, isDir: boolean, isSymlink: boolean, modTime: int, mode: string, name: string, path: string, size: int}, error>",
-              "doc": "stat describes the remote file, directory or symlink at path, with the\nsame keys as an entries entry. A symlink describes its target, with\nisSymlink true. Fails with NotFoundError when nothing exists at path.\nThrows StateError once the SFTP session is closed."
+              "doc": "stat describes the remote file, directory or symlink at path, with the\nsame keys as an entries entry. A symlink describes its target, with\nisSymlink true. Fails with NotFoundError when nothing exists at path.\nFails with StateError once the SFTP session is closed."
             },
             {
               "name": "writeFile",
@@ -23628,7 +23674,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "writeFile replaces a remote file's contents with text, creating it if\nneeded. Fails with NotFoundError when the parent directory doesn't\nexist, PermissionError, or IOError. Throws StateError once the SFTP\nsession is closed."
+              "doc": "writeFile replaces a remote file's contents with text, creating it if\nneeded. Fails with NotFoundError when the parent directory doesn't\nexist, PermissionError, or IOError. Fails with StateError once the SFTP\nsession is closed."
             },
             {
               "name": "writeFileBytes",
@@ -24413,7 +24459,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "send delivers value, waiting for a receiver or a free buffer slot. Fails\nwith StateError when the channel is closed, or is closed while send\nwaits; in a condition the result reads as \"was it delivered\"."
+              "doc": "send delivers value, waiting for a receiver or a free buffer slot. Fails\nwith StateError when the channel is closed, or is closed while send\nwaits. Use ch.send(value).isOk() in a condition to check delivery."
             },
             {
               "name": "tryRecv",
@@ -24693,7 +24739,7 @@
                 }
               ],
               "returns": "result<*torrent.Download, error>",
-              "doc": "addMagnet starts downloading the torrent a magnet URI names: it fetches\nthe torrent's metadata from peers (see Download.waitForInfo), then its\ndata, into the client's dir (or the dir option), and returns the\ndownload, which runs in the background. Peers come from the URI's\ntrackers and x.pe addresses, the DHT, and the peers option (an array of\n\"host:port\" addresses). Adding a torrent the client already has returns\nits existing download. Fails with ParseError for an invalid magnet URI or\npeer address and NetworkError when a peer's host can't be resolved.\nThrows StateError on a closed client."
+              "doc": "addMagnet starts downloading the torrent a magnet URI names: it fetches\nthe torrent's metadata from peers (see Download.waitForInfo), then its\ndata, into the client's dir (or the dir option), and returns the\ndownload, which runs in the background. Peers come from the URI's\ntrackers and x.pe addresses, the DHT, and the peers option (an array of\n\"host:port\" addresses). Adding a torrent the client already has returns\nits existing download. Fails with ParseError for an invalid magnet URI\nor peer address and NetworkError when a peer's host can't be resolved.\nFails with StateError on a closed client."
             },
             {
               "name": "addTorrent",
@@ -24710,13 +24756,13 @@
                 }
               ],
               "returns": "result<*torrent.Download, error>",
-              "doc": "addTorrent starts downloading t into the client's dir (or the dir\noption), first verifying any of its data already there, and returns the\ndownload, which runs in the background. Options: dir (a directory for\nthis download instead of the client's) and peers (an array of\n\"host:port\" addresses to connect to, besides those found through\ntrackers and the DHT). Adding a torrent the client already has returns\nits existing download. Fails with ParseError for a malformed peer\naddress and NetworkError when a peer's host can't be resolved. Throws\nStateError on a closed client."
+              "doc": "addTorrent starts downloading t into the client's dir (or the dir\noption), first verifying any of its data already there, and returns the\ndownload, which runs in the background. Options: dir (a directory for\nthis download instead of the client's) and peers (an array of\n\"host:port\" addresses to connect to, besides those found through\ntrackers and the DHT). Adding a torrent the client already has returns\nits existing download. Fails with ParseError for a malformed peer\naddress and NetworkError when a peer's host can't be resolved. Fails\nwith StateError on a closed client."
             },
             {
               "name": "close",
               "signature": "client.close()",
               "params": [],
-              "doc": "close stops every download, disconnects from all peers and stops\nlistening. Downloaded files stay on disk. Closing twice is a no-op;\nusing the client or its downloads afterwards throws StateError."
+              "doc": "close stops every download, disconnects from all peers and stops\nlistening. Downloaded files stay on disk. Closing twice is a no-op;\nafterwards a method of the client or its downloads that returns a result\nfails with StateError and any other throws it."
             },
             {
               "name": "dir",
@@ -24754,7 +24800,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "addPeers connects to more peers, given as an array of \"host:port\"\nstrings. Fails with ParseError for a malformed address and NetworkError\nwhen a host can't be resolved, adding none of them. Throws TypeError for\nan element that isn't a string, and StateError on a closed download."
+              "doc": "addPeers connects to more peers, given as an array of \"host:port\"\nstrings. Fails with ParseError for a malformed address and NetworkError\nwhen a host can't be resolved, adding none of them. Fails with\nStateError on a closed download; throws TypeError for an element that\nisn't a string."
             },
             {
               "name": "client",
@@ -24767,7 +24813,7 @@
               "name": "close",
               "signature": "download.close()",
               "params": [],
-              "doc": "close stops the download and removes it from its client; files already\nwritten stay on disk. For a download from Torrent.seedFrom this stops\nseeding. Closing twice is a no-op; using the download afterwards throws\nStateError."
+              "doc": "close stops the download and removes it from its client; files already\nwritten stay on disk. For a download from Torrent.seedFrom this stops\nseeding. Closing twice is a no-op; afterwards a method that returns a\nresult fails with StateError and any other throws it."
             },
             {
               "name": "files",
@@ -24841,7 +24887,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "wait blocks until the whole torrent is downloaded and verified (at once\nfor a complete one). Options: timeout (milliseconds, default 0 for no\nlimit). Fails with TimeoutError when the timeout passes; IOError (or\nPermissionError) when the data can't be written to disk, which also stops\nthe download; and StateError when the download is closed meanwhile.\nThrows StateError on a closed download."
+              "doc": "wait blocks until the whole torrent is downloaded and verified (at once\nfor a complete one). Options: timeout (milliseconds, default 0 for no\nlimit). Fails with TimeoutError when the timeout passes; IOError (or\nPermissionError) when the data can't be written to disk, which also\nstops the download; and StateError when the download is closed\nmeanwhile. Fails with StateError on a closed download."
             },
             {
               "name": "waitForInfo",
@@ -24854,7 +24900,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "waitForInfo blocks until a magnet download has the torrent's metadata\nfrom a peer; a download added from a torrent has it from the start.\nOptions: timeout (milliseconds, default 0 for no limit). Fails with\nTimeoutError when the timeout passes and StateError when the download is\nclosed meanwhile. Throws StateError on a closed download."
+              "doc": "waitForInfo blocks until a magnet download has the torrent's metadata\nfrom a peer; a download added from a torrent has it from the start.\nOptions: timeout (milliseconds, default 0 for no limit). Fails with\nTimeoutError when the timeout passes and StateError when the download is\nclosed meanwhile. Fails with StateError on a closed download."
             }
           ]
         }
@@ -24948,7 +24994,7 @@
             }
           ],
           "returns": "result<string?, error>",
-          "doc": "choose asks the user to pick one of choices and returns the one picked,\nor null when they cancel. In a terminal it shows a menu moved with the\narrow keys (or number keys), picked with Enter and cancelled with Esc or\nCtrl+C; otherwise, such as when input is piped, it lists the choices with\nnumbers and reads the number of the one picked, where 0 cancels. Fails\nwith IOError when standard input is closed first. Throws ValueError when\nchoices is empty."
+          "doc": "choose asks the user to pick one of choices and returns the one picked,\nor null when they cancel. In a terminal it shows a menu moved with the\narrow keys (or number keys), picked with Enter and cancelled with Esc or\nCtrl+C; otherwise, such as when input is piped, it lists the choices\nwith numbers and reads the number of the one picked, where 0 cancels.\nFails with IOError when standard input is closed first. Fails with\nValueError when choices is empty."
         },
         {
           "name": "clear",
@@ -25728,7 +25774,7 @@
             }
           ],
           "returns": "result<{fragment: string, host: string, hostname: string, password: string, path: string, port: string, query: object, queryString: string, rawPath: string, scheme: string, user: string}, error>",
-          "doc": "parse splits a URL into its components. It returns {scheme, host,\nhostname, port, path, rawPath, query, queryString, fragment, user,\npassword}: every key is a string (\"\" when the URL has no such part) except\nquery, an object mapping each query key to its value, or to an array of\nvalues when the key repeats. path is decoded and rawPath keeps its escapes.\nRelative references such as \"../a\" parse too. Fails with ParseError for\nmalformed input such as a bad percent-escape or port."
+          "doc": "parse splits a URL into its components. It returns {scheme, host,\nhostname, port, path, rawPath, query, queryString, fragment, user,\npassword}: every key is a string (\"\" when the URL has no such part) except\nquery, an object mapping each query key to its value, or to an array of\nvalues when the key repeats. path is decoded and rawPath keeps its escapes.\nFor mailto: and other opaque URLs these fields hold the address after\nthe scheme. Relative references such as \"../a\" parse too. Fails with\nParseError for malformed input such as a bad percent-escape or port."
         },
         {
           "name": "parseQuery",
@@ -25933,7 +25979,7 @@
             }
           ],
           "returns": "result<*window.Window, error>",
-          "doc": "create opens a window. Options: title (\"OSL\"), width and height (800 by\n600), x and y (centred when left out), resizable (true), borderless,\nfullscreen, hidden, alwaysOnTop (all false), minWidth and minHeight,\nparent (a *window.Window the new one is centred over and closes with)\nand closesWith (a *window.Window whose closing closes this one). Fails\nwith RuntimeError when no window can be opened, such as on a machine\nwithout a display. Throws StateError off the main thread."
+          "doc": "create opens a window. Options: title (\"OSL\"), width and height (800 by\n600), x and y (centred when left out), resizable (true), borderless,\nfullscreen, hidden, alwaysOnTop (all false), minWidth and minHeight,\nparent (a *window.Window the new one is centred over and closes with)\nand closesWith (a *window.Window whose closing closes this one). Fails\nwith RuntimeError when no window can be opened, such as on a machine\nwithout a display. Fails with StateError off the main thread."
         },
         {
           "name": "displays",
@@ -26560,7 +26606,7 @@
               "signature": "server.run() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "run serves WebSocket upgrades on the server's address and path and\nblocks until stop() is called; run it in a thread to keep going. Fails\nwith NetworkError when the address can't be bound, and with StateError\nwhen starting here would deadlock. Throws StateError when the server is\nalready running."
+              "doc": "run serves WebSocket upgrades on the server's address and path and\nblocks until stop() is called; run it in a thread to keep going. Fails\nwith NetworkError when the address can't be bound, and with StateError\nwhen starting here would deadlock. Fails with StateError when the server\nis already running."
             },
             {
               "name": "runTLS",
@@ -26576,7 +26622,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "runTLS is run over TLS (wss://) with the certificate and key in the given\nPEM files. Fails with NotFoundError or IOError when they can't be read,\nand with StateError when starting here would deadlock. Throws StateError\nwhen the server is already running."
+              "doc": "runTLS is run over TLS (wss://) with the certificate and key in the\ngiven PEM files. Fails with NotFoundError or IOError when they can't be\nread, and with StateError when starting here would deadlock. Fails with\nStateError when the server is already running."
             },
             {
               "name": "stop",
@@ -26915,7 +26961,7 @@
             }
           ],
           "returns": "result<byte[], error>",
-          "doc": "compressBytes builds a ZIP archive in memory from files, an object mapping\nentry names to contents. A name ending in \"/\" is an empty directory entry\nand every other name is a file. Each value is a byte[]; a string\ncontributes its UTF-8 bytes and an array of whole numbers from 0 to 255\nthose bytes, like fs.writeFileBytes. Names are stored with forward\nslashes, and the archive is deterministic for the same files. Throws\nValueError for a name that is absolute, escapes the archive or is used\ntwice, and TypeError for null content."
+          "doc": "compressBytes builds a ZIP archive in memory from files, an object\nmapping entry names to contents. A name ending in \"/\" is an empty\ndirectory entry and every other name is a file. Each value is a byte[];\na string contributes its UTF-8 bytes and an array of whole numbers from\n0 to 255 those bytes, like fs.writeFileBytes. Names are stored with\nforward slashes, and the archive is deterministic for the same files.\nFails with ValueError for a name that is absolute, escapes the archive\nor is used twice; throws TypeError for null content."
         },
         {
           "name": "compressString",
@@ -27152,7 +27198,7 @@
             }
           ],
           "returns": "result<*zip.Archive, error>",
-          "doc": "open opens the ZIP archive at path and returns a handle. The archive is\nparsed once, so entries, has, read and extractAll don't reopen or reparse\nit. Close the handle when done; using it after close throws StateError.\nFails with NotFoundError when path doesn't exist, PermissionError or\nIOError when it can't be read, and ParseError when it isn't a ZIP archive."
+          "doc": "open opens the ZIP archive at path and returns a handle. The archive is\nparsed once, so entries, has, read and extractAll don't reopen or\nreparse it. Close the handle when done; reading it after close fails\nwith StateError. Fails with NotFoundError when path doesn't exist,\nPermissionError or IOError when it can't be read, and ParseError when it\nisn't a ZIP archive."
         },
         {
           "name": "openBytes",
@@ -27208,7 +27254,7 @@
             }
           ],
           "returns": "result<byte[], error>",
-          "doc": "tarBytes builds a tar archive in memory from files, an object mapping\nentry names to contents, like zip.compressBytes. A name ending in \"/\" is\nan empty directory entry and every other name is a regular file. Throws\nValueError for a name that is absolute, escapes the archive or is used\ntwice, and TypeError for null content."
+          "doc": "tarBytes builds a tar archive in memory from files, an object mapping\nentry names to contents, like zip.compressBytes. A name ending in \"/\" is\nan empty directory entry and every other name is a regular file. Fails\nwith ValueError for a name that is absolute, escapes the archive or is\nused twice; throws TypeError for null content."
         },
         {
           "name": "untar",
@@ -27259,7 +27305,7 @@
               "signature": "archive.close() -> result<unit, error>",
               "params": [],
               "returns": "result<unit, error>",
-              "doc": "close closes a file-backed archive and releases the members of an\nin-memory one. Closing again does nothing; using the archive after close\nthrows StateError. Fails with IOError when the underlying file can't be\nclosed."
+              "doc": "close closes a file-backed archive and releases the members of an\nin-memory one. Closing again does nothing; reading the archive after\nclose fails with StateError. Fails with IOError when the underlying file\ncan't be closed."
             },
             {
               "name": "entries",
@@ -27287,7 +27333,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "extract writes the entry named name to the file output, replacing any file\nthere. Option: maxBytes, the most bytes to write. Fails like\nzip.extractFile, and throws StateError when the archive is closed."
+              "doc": "extract writes the entry named name to the file output, replacing any\nfile there. Option: maxBytes, the most bytes to write. Fails like\nzip.extractFile, and with StateError when the archive is closed."
             },
             {
               "name": "extractAll",
@@ -27304,7 +27350,7 @@
                 }
               ],
               "returns": "result<unit, error>",
-              "doc": "extractAll extracts every member into the directory output, creating it if\nneeded, like zip.decompress and with the same options and failures.\nThrows StateError when the archive is closed."
+              "doc": "extractAll extracts every member into the directory output, creating it\nif needed, like zip.decompress and with the same options and failures.\nFails with StateError when the archive is closed."
             },
             {
               "name": "has",
@@ -27333,7 +27379,7 @@
                 }
               ],
               "returns": "result<byte[], error>",
-              "doc": "read reads the entry named name into memory. Option: maxBytes, the most\nbytes to read. Fails with NotFoundError when the entry doesn't exist,\nValueError when it is a directory or larger than maxBytes and ParseError\nfor corrupt data. Throws ValueError for a maxBytes below 1 and StateError\nwhen the archive is closed."
+              "doc": "read reads the entry named name into memory. Option: maxBytes, the most\nbytes to read. Fails with NotFoundError when the entry doesn't exist,\nValueError when it is a directory or larger than maxBytes and ParseError\nfor corrupt data. Fails with StateError when the archive is closed;\nthrows ValueError for a maxBytes below 1."
             },
             {
               "name": "readAll",
@@ -27346,12 +27392,12 @@
                 }
               ],
               "returns": "result<{data: byte[], isDir: boolean, name: string}[], error>",
-              "doc": "readAll reads every member into memory, returning records with the keys\nname, isDir and data (a byte[], empty for directories). Options: maxBytes\n(most bytes to read in total) and maxFiles (most entries), both unlimited\nby default. Fails with ParseError for an entry that would escape the\narchive or a duplicate entry, UnsupportedError for symbolic link entries\nor an unknown compression method, and ValueError when the archive passes a\nlimit. Throws ValueError for a limit below 1 and StateError when the\narchive is closed."
+              "doc": "readAll reads every member into memory, returning records with the keys\nname, isDir and data (a byte[], empty for directories). Options:\nmaxBytes (most bytes to read in total) and maxFiles (most entries), both\nunlimited by default. Fails with ParseError for an entry that would\nescape the archive or a duplicate entry, UnsupportedError for symbolic\nlink entries or an unknown compression method, and ValueError when the\narchive passes a limit. Fails with StateError when the archive is\nclosed; throws ValueError for a limit below 1."
             }
           ]
         }
       ]
     }
   ],
-  "version": "31.0.5"
+  "version": "31.3.0"
 }

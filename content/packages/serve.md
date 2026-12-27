@@ -433,7 +433,7 @@ auto app = serve.new()
 app.views("site/views").layout("layout")
 
 app.get("/hello/:name", def(*serve.Context c) (
-  c.render("hello", {name: c.param("name")})
+  c.render("hello", {name: c.param("name")}).unwrap()
 ))
 app.start("127.0.0.1:8769").unwrap()
 

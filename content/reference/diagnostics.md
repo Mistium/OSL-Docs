@@ -282,6 +282,20 @@ log load()
 
 Explicit `unwrap`, `unwrapErr`, `expect`, `throw` and postfix `!` do not warn, because they are decisions.
 
+Some package functions give a plain value and throw when they fail, such as `archive.has(name)` on a closed zip archive. The ones that can fail for reasons outside the call warn in the same way, and take the same fixes: `archive.has(name).unwrapOr(false)`, or `.unwrap()` to stop on purpose.
+
+`ResultWarning` (`OSL-NEEDLESS-TRY`) is reported for a `try(...)` that changes nothing: around a call that already returns a result, or around a call that throws when the result is used straight away. `osl fix` removes the second kind:
+
+```osl norun
+import "std:zip"
+
+auto archive = zip.open("files.zip").unwrap()
+bool broken = try(archive.has("a.txt")).isErr()
+log broken
+```
+
+Write `archive.has("a.txt").isErr()` instead.
+
 ### Types and assertions
 
 `TypeWarning` (`OSL-TYPEOF-KNOWN`, `OSL-TYPEOF-NULLABLE`) is reported when `typeof` is asked about a value whose type the compiler already knows. `typeof` is for values that can be more than one type. Use the type directly, or compare with `null` for an optional value.
@@ -559,6 +573,7 @@ Each package page marks its deprecated members, and the [API reference](../packa
 | `OSL-MIXED-LOGICAL-OPERATORS` | `PrecedenceWarning` | Conditions |
 | `OSL-MIXED-OPERATORS` | `PrecedenceWarning` | Conditions |
 | `OSL-NARROWING-ASSERT` | `AssertionWarning` | Types |
+| `OSL-NEEDLESS-TRY` | `ResultWarning` | Failure |
 | `OSL-NEEDLESS-TRYAS` | `ConversionWarning` | Types |
 | `OSL-NEGATED-EQUALITY` | `ReadabilityWarning` | Readability |
 | `OSL-NESTED-TERNARY` | `ReadabilityWarning` | Readability |

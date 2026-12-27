@@ -84,7 +84,7 @@ state.run("count = 0 function add(a, b) count = count + 1 return a + b end").unw
 
 log state.call("add", 2, 3).unwrap()
 log state.call("add", 10, 5).unwrap()
-log state.get("count")
+log state.get("count").unwrap()
 
 log state.call("missing").unwrapErr().kind
 state.close()
@@ -107,14 +107,14 @@ Close a state when you're done. Using a closed state is a `StateError`: from OSL
 import "std:lua"
 
 *lua.State state = lua.new()
-state.set("items", [10, 20, 30])
-state.set("config", {mode: "fast", limit: 5})
+state.set("items", [10, 20, 30]).unwrap()
+state.set("config", {mode: "fast", limit: 5}).unwrap()
 
 log state.eval("#items").unwrap()
 log state.eval("config.mode").unwrap()
 
 state.run("total = 0 for _, n in ipairs(items) do total = total + n end").unwrap()
-log state.get("total")
+log state.get("total").unwrap()
 state.close()
 ```
 
@@ -136,7 +136,7 @@ import "std:lua"
 def discount(number price, number percent) number -> (price * (100 - percent)) / 100
 
 *lua.State state = lua.new()
-state.register("discount", discount)
+state.register("discount", discount).unwrap()
 
 log state.eval("discount(80, 25)").unwrap()
 state.run("function price(base) return discount(base, 10) end").unwrap()
@@ -155,7 +155,7 @@ An error that a registered function throws becomes a Lua error. Lua's `pcall` ca
 import "std:lua"
 
 *lua.State state = lua.new()
-state.register("fail", def() ( throw "nope" ))
+state.register("fail", def() ( throw "nope" )).unwrap()
 
 auto outcome = state.run("fail()")
 log outcome.isErr()

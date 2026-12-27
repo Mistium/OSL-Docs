@@ -47,7 +47,7 @@ import "std:schema"
 
 auto user = schema.object({name: schema.string(), age: schema.integer()})
 
-switch try(user.parse({name: "Ada", age: "old"})) (
+switch user.parse({name: "Ada", age: "old"}) (
   case ok(v)
     log "fine"
   case err(e)
