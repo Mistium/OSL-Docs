@@ -124,6 +124,8 @@ log "computed" runs "time"
 computed 1 time
 ```
 
+Keep each key to one type. From OSL 31.1.14, `fetch` throws a `TypeError` when the cached value isn't of the type the loader returns.
+
 ## Caching a server's answers
 
 Here a handler counts how often it does real work, and a cache with a short life sits in front of it. The first request is a miss, the next is served from the cache, and an expired entry is computed again:
@@ -160,7 +162,7 @@ app.stop().unwrap()
 It prints `report #1` twice and then `report #2`. The cache is safe to use from several threads at once, so handlers can share one.
 
 > [!note]
-> `fetch` doesn't stop two simultaneous misses from both running the loader. If the work must happen once even then, guard it with a lock from [sync](sync.md).
+> When several threads miss the same key at once, one of them runs the loader and the others wait for its answer.
 
 ## Looking inside
 
