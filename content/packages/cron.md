@@ -18,7 +18,7 @@ A schedule has five fields separated by spaces: minute, hour, day of month, mont
 - A step, such as `*/15` (every 15th) or `10-50/10`.
 - A comma-separated list of those, such as `0,30`.
 
-When both day fields are restricted, a day matches if either one does. Times are local time.
+If either day field starts with `*`, even in a step like `*/2`, both day fields must match. Otherwise either can match. So `0 0 */2 * 1` runs at midnight on Mondays that fall on odd dates. Write `0 0 1-31/2 * 1` for every odd date and every Monday. Times are local.
 
 `cron.isValid(schedule)` says whether a schedule parses and fires at least once:
 

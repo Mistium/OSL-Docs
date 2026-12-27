@@ -10,7 +10,7 @@ glance: url.param(link, "q").unwrap()
 
 ## Parse a URL
 
-`url.parse(text)` returns a result holding the parts. A URL that can't be parsed is an error, not a half-filled record:
+`url.parse(text)` returns a result holding the parts. A malformed host, like the one on the last line, gives a `ParseError`.
 
 ```osl
 import "std:url"
@@ -63,7 +63,9 @@ hello
 null
 ```
 
-`url.parseQuery("a=1&b=2")` does the same for a bare query string, with or without the leading `?`. `url.stringifyQuery` goes the other way, with keys sorted so the result is stable, and an array becomes a repeated key:
+`url.parse` leaves pairs with broken percent-escapes out of `u.query`. For `?x=1&bad=%zz`, you still get `x`. To catch the error, pass the original query to `url.parseQuery(u.queryString)`, which returns a `ParseError` for the bad escape.
+
+`url.parseQuery` accepts a query string with or without the leading `?`. `url.stringifyQuery` goes the other way, with keys sorted so the result is stable, and an array becomes a repeated key:
 
 ```osl
 import "std:url"
