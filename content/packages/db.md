@@ -43,7 +43,7 @@ true
 []
 ```
 
-Close a connection when you are done with it. A closed connection throws a `StateError` if you use it.
+Close a connection when you are done with it. From OSL 31.2.0, using a closed connection returns a `StateError`. Earlier versions throw it.
 
 ## Create a table and insert rows
 
@@ -389,7 +389,7 @@ conn.close().unwrap()
 1
 ```
 
-A filter with an operator the collection doesn't know, such as `$bogus`, is a programming error and throws a `ValueError`, instead of coming back as a failed result.
+A filter with an operator the collection doesn't know, such as `$bogus`, is a `ValueError`. From OSL 31.2.0 it comes back as a failed result, so a filter built from user input can be handled like any other failure. Earlier versions throw it.
 
 ## Tables or collections
 

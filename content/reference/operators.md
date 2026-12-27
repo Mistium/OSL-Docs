@@ -327,10 +327,10 @@ From loosest to tightest. Operators in one row share a level.
 | 1 | `=` `+=` and the other assignments | right |
 | 2 | `->` | right |
 | 3 | `if ... then ... else` | right |
-| 4 | `or` `nor` `xor` | left |
+| 4 | `or` `nor` `xor` `xnor` | left |
 | 5 | `and` `nand` | left |
 | 6 | `\|` | left |
-| 7 | `^^` `xnor` | left |
+| 7 | `^^` | left |
 | 8 | `&` | left |
 | 9 | `==` `!=` `===` `!==` | left |
 | 10 | `<` `>` `<=` `>=` `!<` `!>` `in` `!in` `is` | left |

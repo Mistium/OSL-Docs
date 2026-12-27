@@ -173,7 +173,7 @@ false
 true
 ```
 
-Ranges compare by version order, so a pre-release counts as lower than its release: `semver.satisfies("1.0.0-beta", "^1.0.0")` is `false`. Unlike npm, `satisfies` doesn't exclude pre-releases of later versions, so `1.9.0-beta` does satisfy `^1.0.0`. Filter pre-releases out yourself (`v.prerelease == null` after `semver.parse`) if stable-only matters.
+Ranges skip pre-releases unless a comparison names a pre-release with the same major, minor and patch numbers. So `1.9.0-beta` doesn't satisfy `^1.0.0`, but it does satisfy `^1.9.0-alpha`. With `||`, this rule applies to each side separately.
 
 Combined, these make a compatibility check:
 

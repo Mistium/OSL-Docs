@@ -24,7 +24,7 @@ Dune
 {"author":"Frank Herbert","title":"Dune","year":1965}
 ```
 
-Read a value with a dot, or with the key in square brackets when the key is in a variable or isn't a plain name. Objects print as JSON, with their keys in alphabetical order.
+Read a value with a dot, or with the key in square brackets when the key is in a variable or isn't a plain name. `log` shows the keys in alphabetical order. Use [`json.stringify`](../packages/json.md#write-json) when you need JSON.
 
 ## Changing objects
 
@@ -85,7 +85,7 @@ mouse
 
 ## Looping over objects
 
-`for key, value in` walks every entry. `getKeys` and `getValues` give you the keys or values as arrays. An object doesn't keep its keys in any particular order, so sort the keys when the order matters:
+`for value in stock` gives you the values, `for key of stock` gives you the keys, and `for key, value in stock` gives you both. `getKeys` and `getValues` give you arrays. An object doesn't keep its keys in any particular order, so sort the keys when the order matters:
 
 ```osl
 object stock = {apples: 12, pears: 0, plums: 7}

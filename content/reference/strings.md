@@ -42,7 +42,7 @@ h d é
 héllo hél world
 ```
 
-Position 0 is an error, and a slice that starts past the end is empty.
+The compiler rejects an index it knows is zero. If the index turns out to be zero at run time, reading it gives `""`, just like reading past the end. A slice that starts past the end is empty.
 
 ```osl error
 log "abc"[0]
@@ -154,8 +154,10 @@ true false
 | `replace(old, new)` | every `old` replaced by `new` (case matters) |
 | `replaceFirst(old, new)` | the first `old` replaced by `new` |
 | `reverse()` | the characters in reverse order |
-| `trimText(max)` | shortened to `max` characters, ending in `..` if it was cut |
+| `trimText(max)` | shortens text longer than `max`, allowing room for `..` at the end |
 | `trimText(max, ending)` | the same, with your own ending |
+
+When it cuts the text, `trimText` keeps the whole ending even if that alone exceeds `max`. So `"abc".trimText(1)` gives `".."`. Use `left(max)` for a strict limit.
 
 ```osl
 string s = "hello world"

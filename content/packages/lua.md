@@ -97,7 +97,7 @@ state.close()
 NotFoundError
 ```
 
-Close a state when you're done. Using a closed state throws a `StateError`.
+Close a state when you're done. Using a closed state is a `StateError`: from OSL 31.2.0, methods that return a result, such as `run`, return it, and the others throw it.
 
 ## Sending data in
 

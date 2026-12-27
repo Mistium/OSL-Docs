@@ -142,7 +142,7 @@ true
 
 ## Write JSON
 
-`json.stringify` turns any value into JSON text. Object keys come out in sorted order, so the same data always gives the same text. That makes the output safe to compare, diff and commit.
+`json.stringify` turns a value into JSON text. Object keys come out in sorted order, so the same data always gives the same text. That makes the output safe to compare, diff and commit.
 
 ```osl
 import "std:json"
@@ -187,7 +187,7 @@ log json.stringify(data, {indent: 2})
 }
 ```
 
-Structs keep their fields in declaration order; plain objects are sorted. Values JSON can't hold, such as `NaN`, infinity or a function, throw instead of writing something wrong.
+Structs keep their fields in declaration order. Plain objects have their keys sorted. `json.stringify` writes `NaN` and both infinities as `null`. A function still throws a `TypeError`.
 
 Try it: add a nested object to the first value and watch the keys stay sorted.
 

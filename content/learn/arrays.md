@@ -44,12 +44,14 @@ A colon takes several at once, both ends included: `planets[2:3]` is the second 
 
 ::positions name=planets items="Mercury, Venus, Earth, Mars, Jupiter"
 
-There's no position 0, and the compiler says so when it sees one:
+The compiler rejects a position it knows is 0:
 
 ```osl error
 string[] planets = ["Mercury", "Venus"]
 log planets[0]
 ```
+
+If the position turns out to be 0 at run time, reading it is like reading past the end. For a `string[]` like `planets`, you get `""`.
 
 > [!tip] Why start at one?
 > A list of four planets ends at position 4, a loop over five things counts to five, and "the second item" is `[2]`. Counting from one removes a whole class of off-by-one mistakes.

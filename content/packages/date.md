@@ -31,7 +31,7 @@ log d.unix()
 1710513000
 ```
 
-`iso()` writes the instant back as text in UTC. `unix()` is whole seconds since 1 January 1970 (the Unix epoch), the form most APIs and files use.
+`iso()` writes UTC text to whole seconds, dropping any fraction. `unix()` gives whole seconds since 1 January 1970 (the Unix epoch). To keep microseconds, use `unixMicros()` or write them as text with `d.format("YYYY-MM-DD[T]HH:mm:ss.SSSSSSZ")`.
 
 Without a format, `parse` accepts these shapes:
 
@@ -340,7 +340,7 @@ Asia/Tokyo 21:00 JST
 2024-07-01T05:00:00-07:00
 ```
 
-A zoned value can format and write `iso()` with its offset, tell you its `timezone()`, and give back the plain instant with `toDateTime()`. To do arithmetic, go back to a `DateTime`, do it, and convert again. An unknown zone name returns an error result, so a user-supplied zone should be checked:
+On a zoned value, `iso()` includes the offset and still writes whole seconds. Use `format()` for other layouts, `timezone()` for the zone name and `toDateTime()` for the plain instant. To do arithmetic, go back to a `DateTime`, do it, and convert again. An unknown zone name returns an error result, so a user-supplied zone should be checked:
 
 ```osl
 import "std:date"

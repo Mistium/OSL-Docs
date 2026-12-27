@@ -38,7 +38,9 @@ Ada 36 null
 | `o.len` | the number of keys |
 | `a ++ b` | a new object with the keys of both; `b` wins |
 | `{a, b} = o` | destructuring: reads `a` and `b` out of `o` |
-| `for k in o`, `for k, v in o` | loops over the keys, or the keys and values |
+| `for v in o` | loops over the values |
+| `for k of o` | loops over the keys |
+| `for k, v in o` | loops over the keys and values together |
 
 ```osl
 string field = "level"
@@ -82,7 +84,7 @@ two words=true
 | `getEntries()` | an array of `[key, value]` pairs | |
 | `contains(key)` | `true` if the key exists | |
 | `get(key)` | the value, or `null` | |
-| `get(key, fallback)` | the value, or `fallback` if the key is missing | |
+| `get(key, fallback)` | the value converted to the fallback's type, or `fallback` if the key is missing | |
 | `insert(key, value)` | sets the key | in place |
 | `delete(key, ...)` | removes each key; keys that aren't there are ignored | in place |
 | `merge(other)` | a new object of both, `other` winning | copy |
@@ -98,8 +100,10 @@ two words=true
 | `sum()`, `product()`, `min()`, `max()`, `average()` | worked out over the values, which must be numbers | |
 | `fill(value)` | sets every key to `value` | in place |
 | `isEmpty()` | `true` if there are no keys | |
-| `toStr()` | the object as JSON text | |
+| `toStr()` | text for display, which can include values like `NaN`. Use [`json.stringify`](../packages/json.md#write-json) for valid JSON | |
 | `toMap()` | the object as a `map` | |
+
+If `o.v` is `1.5`, `o.get("v", 0)` gives `1` because `0` is an `int`. Use `o.get("v")` to keep the original value.
 
 ```osl
 object o = {b: 2, a: 1, c: 3}

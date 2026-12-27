@@ -121,7 +121,7 @@ hooray
 
 ## Looping over things
 
-`for ... in` goes through the items of an array, the characters of a string or the entries of an object. Give it two names to get the position as well:
+`for ... in` goes through the items of an array, the characters of a string or the values of an object. Give it two names to get the position or key as well:
 
 ```osl step
 string[] tasks = ["write", "test", "ship"]

@@ -152,7 +152,7 @@ ff
 | Legacy | Today |
 | --- | --- |
 | `array.getProto()`, `object.getProto()` | None. |
-| `value.isType("number")` | `typeof(value) == "number"`. The type names are `string`, `number`, `boolean`, `array`, `object` and `null` for values of unknown type. |
+| `value.isType("number")` | `typeof(value) == "number"`. For a function, [`typeof`](../types.md#typeof) gives its signature, such as `def(int) int`. |
 
 ```legacy
 val = 16

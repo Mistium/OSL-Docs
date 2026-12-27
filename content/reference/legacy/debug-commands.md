@@ -15,7 +15,7 @@ log "hello world"
 say "same as log"
 ```
 
-The output format has not changed. Strings print as they are. Numbers and booleans print as written. Arrays and objects print as JSON, with objects' keys in sorted order:
+Strings print as they are. Numbers and booleans print as written. Arrays and objects look like JSON, with objects' keys in sorted order. Use [`json.stringify`](../../packages/json.md#write-json) when you need valid JSON.
 
 ```osl
 log "hello world"

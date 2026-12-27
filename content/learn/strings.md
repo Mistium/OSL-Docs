@@ -161,7 +161,7 @@ red / green / blue
 ["one","two","","three"]
 ```
 
-Arrays print as JSON, which is why `colours` shows with brackets and quotes. Notice the empty string where two spaces were next to each other.
+`log` shows the array in square brackets and puts quotes around each string. Notice the empty string where two spaces were next to each other.
 
 ## Going through each character
 

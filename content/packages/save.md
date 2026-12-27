@@ -103,7 +103,7 @@ true
 ```
 
 > [!warning]
-> A name with a slash, or a trailing dot, is a programming error: `store.set("a/b", ...)` and `save.open("../x")` throw a `ValueError` and don't return a result. Names come from your code, so keep them plain.
+> A name with a slash, or a trailing dot, is refused: `store.set("a/b", ...)` and `save.open("../x")` give a `ValueError`. From OSL 31.2.0 it comes back as a failed result; earlier versions throw it.
 
 ## Saving structured data
 

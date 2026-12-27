@@ -95,7 +95,7 @@ empty 0
 hello.txt 5
 ```
 
-`compressBytes` and `tarBytes` sort names, so the same files always produce the same archive. Names are cleaned, and a name that is absolute, escapes the archive or is used twice throws `ValueError`.
+`compressBytes` and `tarBytes` sort names, so the same files always produce the same archive. Names are cleaned, and a name that is absolute, escapes the archive or is used twice is a `ValueError`. From OSL 31.2.0 it comes back as a failed result; earlier versions throw it.
 
 ## Open once, read many times
 
@@ -131,7 +131,7 @@ b.txt bye
 StateError
 ```
 
-Use `zip.open("bundle.zip")` for an archive on disk. A file-backed handle must be closed; `close` twice is fine, and using a closed handle throws `StateError`.
+Use `zip.open("bundle.zip")` for an archive on disk. A file-backed handle must be closed; `close` twice is fine, and using a closed handle is a `StateError`. From OSL 31.2.0, methods that return a result return it, and `entries` and `has` throw it.
 
 ## Embed a folder in a binary
 

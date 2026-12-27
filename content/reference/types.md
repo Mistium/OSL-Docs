@@ -36,7 +36,7 @@ log count * price name ready scores stock nickname id
 | `T[]` | array of `T` | `int[] a = [1, 2]` |
 | `T[n]` | fixed-size array | `int[2] p = [1, 2]` |
 | `array` | array of anything | `[1, "a"]` |
-| `V[K]` or `map<K, V>` | typed map | `string[int] m = {a: 1}` |
+| `K[V]` or `map<K, V>` | map with keys of type `K` and values of type `V` | `string[int] m = {a: 1}` |
 | `object` | keys to anything | `{a: 1}` |
 | `any` | any value | `any v = 1` |
 | `[A, B]` | tuple: fixed positions of different types | `[int, string] t = [1, "a"]` |
@@ -140,7 +140,7 @@ int 5 string AB
 
 ## Typeof
 
-`typeof(x)` gives the type name as text: `int`, `number`, `string`, `boolean`, `array`, `object`, `null`, `function`, `byte`, `option`, `result`, `set`, `map`, or the name of a struct, class or enum. `.getType()` is the method form.
+`typeof(x)` gives the type name as text, such as `int`, `number`, `string`, `boolean`, `array`, `object`, `null`, `byte`, `option`, `result`, `set`, `map`, or the name of a struct, class or enum. For a function like `def inc(int n) int -> n + 1`, `typeof(inc)` gives its signature, `def(int) int`. `.getType()` is the method form.
 
 ```osl
 class Box (
@@ -221,7 +221,7 @@ def double<T>(T value) T -> value + value
 | --- | --- |
 | `x.as<T>` | converts; text that isn't a number becomes `0` |
 | `x.tryAs<T>` | converts into a `result`: an error if it doesn't fit |
-| `x.toStr()` | text; arrays and objects become JSON |
+| `x.toStr()` | text for display. For arrays and objects, use [`json.stringify`](../packages/json.md#write-json) when you need valid JSON |
 | `x.toInt()` | whole number; fractions are cut, bad text is `0` |
 | `x.toNum()` | decimal; bad text is `0` |
 | `x.toBool()` | `true` only for the text `"true"` |

@@ -94,7 +94,7 @@ def format(int n) int -> n * 10
 
 ## Importing parts, or a namespace
 
-Pick names from a file, or put everything under a prefix to avoid clashes:
+Name the exports you want to use, or give the file a prefix to avoid clashes:
 
 ```osl file=main.osl
 import {celsius} from "./convert.osl"
@@ -113,6 +113,8 @@ def fahrenheit(number c) number -> ((c * 9) / 5) + 32
 100
 212
 ```
+
+Neither form hides the file's other public names. Here you can also call `fahrenheit(100)` without the prefix, since only one module exports `fahrenheit`.
 
 ## The standard library
 

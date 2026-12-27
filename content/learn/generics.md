@@ -63,7 +63,7 @@ log mapValues<string, int>(["a", "bb"], s -> s.len)
 [1,2]
 ```
 
-The compiler works type parameters out from ordinary arguments, but a short lambda like `s -> s.len` doesn't say what it returns, so it can't decide `U` from it. Either write the lambda's types out with `def`, or give the type arguments explicitly.
+You can also write the last call as `mapValues(["a", "bb"], s -> s.len)`. The array tells the compiler that `T` is `string`, so it knows `s` is a string. Then `s.len` tells it that `U` is `int`.
 
 ## Constraints
 
