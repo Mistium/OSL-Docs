@@ -46,8 +46,8 @@ for download in client.downloads() (
 string link = "magnet:?xt=urn:btih:c9e15763f722f23e98a29decdfae341b98d53056"
 auto download = client.addMagnet(link).unwrap()
 download.addPeers(["203.0.113.7:6881"]).unwrap()
-download.pause()
-download.resume()
+download.pause().unwrap()
+download.resume().unwrap()
 log download.metainfo().name() "goes to" download.path()
 ```
 ## Download.infoHash, Download.files, Download.close

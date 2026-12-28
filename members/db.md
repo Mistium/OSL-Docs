@@ -110,3 +110,38 @@ conn.transaction(def(*db.DB tx) (
 )).unwrap()
 log conn.count("users", "1 = 1").unwrap() conn.lastInsertID().unwrap()
 ```
+## DB.backup
+```osl
+import "std:fs"
+
+conn.insert("users", {name: "Ada"}).unwrap()
+conn.backup("copy.db").unwrap()
+
+auto copy = db.open("copy.db").unwrap()
+log copy.count("users", "name = ?", "Ada").unwrap()
+void copy.close()
+void fs.remove("copy.db")
+```
+```osl setup
+import "std:db"
+
+auto conn = db.open(":memory:").unwrap()
+```
+## DB.migrate
+```osl
+string[] steps = [
+  "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT)",
+  "ALTER TABLE users ADD COLUMN age INTEGER"
+]
+log conn.migrate(steps).unwrap() "steps run"
+// Nothing is left to do the second time.
+log conn.migrate(steps).unwrap() "steps run"
+log conn.columns("users").unwrap()
+```
+## Collection.index
+```osl
+auto people = conn.collection("people").unwrap()
+people.index("email", {unique: true}).unwrap()
+people.insertOne({email: "ada@example.com"}).unwrap()
+log people.insertOne({email: "ada@example.com"}).isErr()
+```

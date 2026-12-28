@@ -639,6 +639,33 @@ bad: seven
 true RangeError
 ```
 
+From OSL 31.3.0, these forms and the methods `isOk`, `isErr`, `unwrap`, `unwrapAs`, `unwrapErr` and `unwrapOr` also work directly on a call that throws, as if it were wrapped in `try`. An error thrown by one of the call's arguments is caught too:
+
+```osl
+def check(int n) int (
+  if n < 0 throw error("RangeError", "negative")
+  return n
+)
+log check(-1).isErr() check(-1).unwrapOr(0)
+switch check(-1) (
+  case ok(n)
+    log n
+  case err(e)
+    log e.kind
+)
+```
+
+```output
+true 0
+RangeError
+```
+
+You still need `try(...)` to:
+
+- keep the result in a variable: `auto r = check(-1)` is the plain value, and throws.
+- use a result method on a call that gives an object, where `.isErr()` could be the object's own member. `catch`, `!` and `switch` work without it.
+- use a result method on a package function whose documentation doesn't say it throws, such as `lock.unlock()`.
+
 A `catch` block that ends with a value gives that value, so it can stand in for the failed result:
 
 ```osl

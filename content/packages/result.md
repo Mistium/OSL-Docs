@@ -243,7 +243,7 @@ log outcomes.map(r -> r.unwrapOr(0)).sum()
 
 ## Turning a throw into a result
 
-`try(expression)` runs code that might throw and gives back a result. It is how you fit a function that throws into a pipeline:
+`try(expression)` runs code that might throw and gives back a result you can keep in a variable or pass on:
 
 ```osl
 import "std:result"
@@ -263,6 +263,8 @@ log bad.unwrapErr().kind
 8
 RangeError
 ```
+
+You don't need `try` to use the result straight away. From OSL 31.3.0, `risky(-1).isErr()`, `risky(-1).unwrapOr(0)`, `risky(-1)!` and a `switch` with `ok` and `err` cases work directly on a call that throws, as `catch` does.
 
 ## Results from Go
 

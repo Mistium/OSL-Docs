@@ -160,10 +160,10 @@ import "std:qr"
 
 auto doc = pdf.new()
 *img.Image swatch = img.new(20, 20, {fill: "orange"})
-doc.drawImage(swatch, {x: 72, y: 100, width: 40, height: 40})
+doc.drawImage(swatch, {x: 72, y: 100, width: 40, height: 40}).unwrap()
 
 *img.Image code = qr.code("https://rotur.dev").unwrap()
-doc.drawImage(code, {x: 72, y: 160, width: 100, height: 100})
+doc.drawImage(code, {x: 72, y: 160, width: 100, height: 100}).unwrap()
 log doc.encode().len > 1000
 ```
 

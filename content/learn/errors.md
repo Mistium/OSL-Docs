@@ -184,7 +184,32 @@ at: main.osl:7
 
 An uncaught throw prints the error, the line that threw it, and the line that called it, then exits with a failure status.
 
-`try(expression)` turns anything that throws into a result, so you can handle it with the same tools: `try(checkedAge(-1)).isErr()` is `true`.
+You can handle a call that throws as if it returned a result, with the same tools:
+
+```osl
+def checkedAge(int age) int (
+  if age < 0 throw "age can't be negative"
+  return age
+)
+
+log checkedAge(-1).isErr()
+log checkedAge(-1).unwrapOr(18)
+
+int age = checkedAge(-1) catch (e) (
+  log e.message
+  18
+)
+log age
+```
+
+```output
+true
+18
+age can't be negative
+18
+```
+
+Used as a plain value, as in `int age = checkedAge(30)`, the call still gives the value and throws on failure. To keep the outcome in a variable, wrap the call in `try`: `auto outcome = try(checkedAge(-1))` holds a result.
 
 ## Ending the program
 

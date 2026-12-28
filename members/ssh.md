@@ -24,7 +24,7 @@ auto files = server.sftp().unwrap()
 ```
 ## SFTP.exists, SFTP.readDir
 ```osl norun
-if files.exists("/srv/app") (
+if files.exists("/srv/app").unwrap() (
   log files.readDir("/srv/app").unwrap()
 )
 ```

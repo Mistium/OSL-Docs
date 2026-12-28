@@ -107,8 +107,8 @@ import "std:zip"
 byte[] data = zip.compressBytes({"a.txt": "hello", "b.txt": "bye"}).unwrap()
 auto archive = zip.openBytes(data).unwrap()
 
-log archive.has("a.txt")
-for e in archive.entries() (
+log archive.has("a.txt").unwrap()
+for e in archive.entries().unwrap() (
   log e.name
 )
 log archive.read("a.txt").unwrap().toStr()
@@ -118,7 +118,7 @@ for f in archive.readAll().unwrap() (
 )
 
 void archive.close()
-log try(archive.entries()).unwrapErr().kind
+log archive.entries().unwrapErr().kind
 ```
 
 ```output
@@ -144,7 +144,7 @@ import "std:zip"
 string ASSETS = "UEsDBBQAAAAIAGxoil2GphA2BwAAAAUAAAAJAAAAaGVsbG8udHh0y0jNyckHAFBLAQIUAxQAAAAIAGxoil2GphA2BwAAAAUAAAAJAAAAAAAAAAAAAACAAQAAAABoZWxsby50eHRQSwUGAAAAAAEAAQA3AAAALgAAAAAA"
 
 auto assets = zip.openBytes(atob(ASSETS).as<byte[]>).unwrap()
-for e in assets.entries() (
+for e in assets.entries().unwrap() (
   log e.name
 )
 log assets.read("hello.txt").unwrap().toStr()

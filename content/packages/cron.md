@@ -139,7 +139,7 @@ scheduler.add("a-first", "*/5 * * * *", def() -> (
 ))
 
 scheduler.runAll()
-scheduler.run("a-first")
+scheduler.run("a-first").unwrap()
 
 auto info = scheduler.job("a-first")
 log info.runCount
@@ -173,11 +173,11 @@ scheduler.add("sync", "*/10 * * * *", def() -> (
 log scheduler.isEnabled("sync")
 log scheduler.job("sync").nextRun != null
 
-scheduler.disable("sync")
+scheduler.disable("sync").unwrap()
 log scheduler.isEnabled("sync")
 log scheduler.job("sync").nextRun
 
-scheduler.enable("sync")
+scheduler.enable("sync").unwrap()
 log scheduler.isEnabled("sync")
 
 scheduler.remove("sync")
@@ -268,7 +268,7 @@ scheduler.add("download", "0 * * * *", def() -> (
   done.append(outcome.unwrapOr("gave up"))
 ))
 
-scheduler.run("download")
+scheduler.run("download").unwrap()
 log done
 ```
 
@@ -329,8 +329,8 @@ scheduler.add("hello", "*/5 * * * *", def() -> (
   log "hi"
 ))
 
-scheduler.run("hello")
-scheduler.run("hello")
+scheduler.run("hello").unwrap()
+scheduler.run("hello").unwrap()
 log scheduler.job("hello").runCount
 ```
 :::
